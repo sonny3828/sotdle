@@ -1670,3 +1670,294 @@ img, svg { display: block; max-width: 100%; }
   transform: translateY(-1px);
 }
 
+/* ============================================================
+   BOUTON DE SÉLECTION DE LANGUE (FR 🇫🇷 / EN 🇬🇧)
+   ============================================================ */
+.nav-lang-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  background: rgba(0, 210, 223, 0.08);
+  border: 1px solid rgba(0, 210, 223, 0.35);
+  border-radius: 20px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--teal-bright);
+  font-family: var(--font-heading);
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all var(--t-fast);
+  white-space: nowrap;
+}
+
+.nav-lang-btn:hover {
+  background: rgba(0, 210, 223, 0.18);
+  border-color: var(--teal-bright);
+  transform: translateY(-1px);
+  box-shadow: 0 0 12px rgba(0, 210, 223, 0.3);
+}
+
+.lang-flag {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.mobile-nav-lang-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: none;
+  border: none;
+  color: var(--teal-bright);
+  text-align: left;
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(37, 52, 80, 0.5);
+  cursor: pointer;
+}
+
+/* ============================================================
+   BADGE ADMINISTRATEUR (CLASSEMENT & PROFIL)
+   ============================================================ */
+.badge-admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.15rem 0.55rem;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  border: 1px solid #fde68a;
+  border-radius: 100px;
+  color: #040910;
+  font-family: var(--font-heading);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  margin-left: 0.4rem;
+  vertical-align: middle;
+  line-height: 1.2;
+}
+
+.badge-admin::before {
+  content: '👑';
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+/* ============================================================
+   PANNEAU DE TEST / DÉBOGAGE (LOCAL POUR TESTER LES ITEMS)
+   ============================================================ */
+.dev-test-widget {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  font-family: var(--font-body);
+}
+
+.dev-test-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.9rem;
+  background: rgba(11, 19, 31, 0.95);
+  border: 1.5px solid #f59e0b;
+  border-radius: 100px;
+  color: #fbbf24;
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6), 0 0 12px rgba(245, 158, 11, 0.25);
+  transition: all var(--t-fast);
+}
+
+.dev-test-toggle-btn:hover {
+  background: #f59e0b;
+  color: #070e19;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+}
+
+.dev-test-panel {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 12px);
+  right: 0;
+  width: 320px;
+  background: #09101b;
+  border: 1.5px solid #f59e0b;
+  border-radius: 12px;
+  padding: 1.1rem;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.8), 0 0 25px rgba(245, 158, 11, 0.2);
+  animation: fadeUp 0.25s ease both;
+}
+
+.dev-test-panel.open {
+  display: block;
+}
+
+.dev-test-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.dev-test-title {
+  font-family: var(--font-heading);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #fbbf24;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.dev-test-close {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 0.2rem;
+}
+
+.dev-test-close:hover {
+  color: #fff;
+}
+
+.dev-test-disclaimer {
+  font-size: 0.72rem;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 6px;
+  padding: 0.45rem 0.6rem;
+  margin-bottom: 0.75rem;
+  line-height: 1.35;
+}
+
+.dev-test-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: 0.75rem;
+}
+
+.dev-test-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-white);
+  font-family: var(--font-heading);
+}
+
+.dev-test-select {
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  background: #0f172a;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: 6px;
+  color: #fff;
+  font-size: 0.82rem;
+  outline: none;
+}
+
+.dev-test-select:focus {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+}
+
+.dev-test-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.dev-test-btn {
+  width: 100%;
+  padding: 0.5rem;
+  border-radius: 6px;
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--t-fast);
+  border: none;
+  text-align: center;
+}
+
+.dev-test-btn-apply {
+  background: #f59e0b;
+  color: #070e19;
+}
+
+.dev-test-btn-apply:hover {
+  background: #fbbf24;
+}
+
+.dev-test-btn-reset {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.dev-test-btn-reset:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+/* Bannière d'avertissement en haut de l'écran quand un test est actif */
+.dev-test-banner {
+  width: 100%;
+  max-width: 720px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(11, 19, 31, 0.95));
+  border: 1.5px solid #f59e0b;
+  border-radius: 8px;
+  padding: 0.65rem 1rem;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.2);
+  animation: fadeDown 0.3s ease both;
+}
+
+.dev-test-banner-text {
+  font-size: 0.82rem;
+  color: #fef3c7;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dev-test-banner-text strong {
+  color: #fbbf24;
+}
+
+.dev-test-banner-quit {
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid #f59e0b;
+  color: #fbbf24;
+  padding: 0.25rem 0.65rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+
+.dev-test-banner-quit:hover {
+  background: #f59e0b;
+  color: #070e19;
+}
+
+

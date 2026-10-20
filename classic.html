@@ -34,19 +34,27 @@
       </a>
 
       <nav class="nav-links" id="nav-links" aria-label="Navigation principale">
-        <a href="index.html" class="nav-link" id="nav-home">Accueil</a>
+        <a href="index.html" class="nav-link" id="nav-home" data-i18n="nav_home">Accueil</a>
         <span class="nav-separator" aria-hidden="true">☠</span>
-        <a href="classic.html" class="nav-link active" id="nav-classic">Mode Classique</a>
+        <a href="classic.html" class="nav-link active" id="nav-classic" data-i18n="nav_classic">Mode Classique</a>
         <span class="nav-separator" aria-hidden="true">☠</span>
-        <a href="index.html#how-to-play" class="nav-link" id="nav-how">Comment Jouer</a>
+        <a href="silhouette.html" class="nav-link" id="nav-silhouette" data-i18n="nav_silhouette">Mode Silhouette</a>
         <span class="nav-separator" aria-hidden="true">☠</span>
-        <a href="index.html#leaderboard" class="nav-link" id="nav-board">Classement</a>
+        <a href="index.html#how-to-play" class="nav-link" id="nav-how" data-i18n="nav_how">Comment Jouer</a>
+        <span class="nav-separator" aria-hidden="true">☠</span>
+        <a href="index.html#leaderboard" class="nav-link" id="nav-board" data-i18n="nav_board">Classement</a>
       </nav>
+
+      <!-- Bouton Sélecteur de Langue (FR 🇫🇷 / EN 🇬🇧) -->
+      <button class="nav-lang-btn" id="nav-lang-btn" title="Changer de langue / Change language" aria-label="Langue">
+        <span class="lang-flag" id="lang-flag">🇫🇷</span>
+        <span class="lang-code" id="lang-code">FR</span>
+      </button>
 
       <!-- Badge Profil Pirate / Auth -->
       <button class="nav-auth-badge" id="nav-auth-badge" title="Mon Profil Pirate & Sauvegarde" aria-label="Mon Profil Pirate">
         <span class="nav-auth-icon" id="nav-auth-icon">🏴‍☠️</span>
-        <span class="nav-auth-text" id="nav-auth-text">Mon Profil</span>
+        <span class="nav-auth-text" id="nav-auth-text" data-i18n="nav_profile">Mon Profil</span>
       </button>
 
       <button class="hamburger" id="hamburger-btn" aria-label="Ouvrir le menu" aria-expanded="false">
@@ -54,10 +62,14 @@
       </button>
     </div>
     <div class="mobile-nav" id="mobile-nav" aria-hidden="true">
-      <a href="index.html" class="mobile-nav-link">Accueil</a>
-      <a href="classic.html" class="mobile-nav-link">Mode Classique</a>
-      <a href="index.html#how-to-play" class="mobile-nav-link">Comment Jouer</a>
-      <a href="index.html#leaderboard" class="mobile-nav-link">Classement</a>
+      <a href="index.html" class="mobile-nav-link" data-i18n="nav_home">Accueil</a>
+      <a href="classic.html" class="mobile-nav-link active" data-i18n="nav_classic">Mode Classique</a>
+      <a href="silhouette.html" class="mobile-nav-link" data-i18n="nav_silhouette">Mode Silhouette</a>
+      <a href="index.html#how-to-play" class="mobile-nav-link" data-i18n="nav_how">Comment Jouer</a>
+      <a href="index.html#leaderboard" class="mobile-nav-link" data-i18n="nav_board">Classement</a>
+      <button class="mobile-nav-lang-btn" id="mnav-lang-btn">
+        <span id="mnav-lang-flag">🇫🇷</span> <span id="mnav-lang-text">Passer en Anglais (EN)</span>
+      </button>
       <button class="mobile-nav-link" id="mnav-auth-badge" style="background:none; border:none; color:var(--gold-bright); text-align:left; font-family:var(--font-heading); cursor:pointer;">
         🏴‍☠️ <span id="mnav-auth-text">Mon Profil Pirate</span>
       </button>
@@ -87,9 +99,9 @@
         MODE CLASSIQUE • <span id="sotdle-badge-number" class="sotdle-badge-number">#...</span>
       </div>
 
-      <h1 class="game-title">Quel est ce Pirate ?</h1>
+      <h1 class="game-title" data-i18n="classic_title">Quel est ce Pirate ?</h1>
 
-      <p class="game-subtitle">
+      <p class="game-subtitle" data-i18n="classic_subtitle">
         Trouvez le personnage caché des Sept Mers.<br/>
         Chaque indice de couleur vous guide vers la vérité.
       </p>
@@ -98,14 +110,14 @@
       <div class="daily-info" id="daily-info">
         <div class="daily-date" id="daily-date">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          Défi du Jour <span class="sotdle-edition-tag" id="sotdle-edition-tag">#...</span> — <span id="date-display"></span>
+          <span data-i18n="daily_challenge_label">Défi du Jour</span> <span class="sotdle-edition-tag" id="sotdle-edition-tag">#...</span> — <span id="date-display"></span>
         </div>
         <div class="solvers-badge" id="solvers-badge" title="Pirates ayant résolu le défi aujourd'hui">
           <span class="live-pulse" aria-hidden="true"></span>
-          <span id="solvers-count">--</span> pirates ont trouvé aujourd'hui
+          <span id="solvers-count">--</span> <span data-i18n="solvers_today_char">pirates ont trouvé le pirate du jour</span>
         </div>
         <div class="attempt-counter" id="attempt-counter">
-          Tentatives : <span id="attempts-used">0</span> / <span id="attempts-max">∞</span>
+          <span data-i18n="attempts_label">Tentatives :</span> <span id="attempts-used">0</span> / <span id="attempts-max">∞</span>
         </div>
       </div>
 
@@ -114,14 +126,14 @@
         <div class="solved-banner-inner">
           <span class="solved-badge-icon" aria-hidden="true">🏆</span>
           <div class="solved-banner-text">
-            <span class="solved-banner-title">Pirate du jour démasqué !</span>
+            <span class="solved-banner-title" data-i18n="banner_char_found">Pirate du jour démasqué !</span>
             <span class="solved-banner-rank" id="solved-banner-rank" style="display: none;"></span>
             <span class="solved-banner-sub">
               Prochain pirate dans <strong class="next-countdown-val countdown-glow">--:--:--</strong> (Minuit UTC+2)
             </span>
           </div>
-          <button class="solved-reopen-btn" id="reopen-result-btn" aria-label="Revoir le résultat">
-            👁 Revoir le trophée
+          <button class="solved-reopen-btn" id="reopen-result-btn" aria-label="Revoir le résultat" data-i18n="btn_reopen_result">
+            👑 Revoir le résultat du jour
           </button>
         </div>
       </div>
@@ -130,11 +142,11 @@
       <div class="yesterday-card" id="yesterday-card">
         <button type="button" class="yesterday-toggle-btn" id="yesterday-toggle-btn" aria-expanded="false" aria-controls="yesterday-drawer" title="Afficher ou masquer la fiche du pirate d'hier">
           <div class="yesterday-btn-left">
-            <span class="yesterday-tag">📜 HIER • <span id="yesterday-number">#...</span></span>
-            <span class="yesterday-label">Personnage d'hier : <strong id="yesterday-char-name">...</strong></span>
+            <span class="yesterday-tag" data-i18n="yesterday_tag">📜 HIER</span> • <span id="yesterday-number">#...</span>
+            <span class="yesterday-label"><span data-i18n="yesterday_char_prefix">Personnage d'hier :</span> <strong id="yesterday-char-name">...</strong></span>
           </div>
           <div class="yesterday-btn-right">
-            <span class="yesterday-action-text" id="yesterday-action-text">Voir la fiche</span>
+            <span class="yesterday-action-text" id="yesterday-action-text" data-i18n="yesterday_view_sheet">Voir la fiche</span>
             <span class="yesterday-chevron" id="yesterday-chevron" aria-hidden="true">▼</span>
           </div>
         </button>
@@ -151,19 +163,19 @@
               </div>
               <div class="yesterday-attributes-grid">
                 <div class="yesterday-attr-item">
-                  <span class="yesterday-attr-label">Faction</span>
+                  <span class="yesterday-attr-label" data-i18n="col_faction">Faction</span>
                   <span class="yesterday-attr-val" id="yesterday-attr-faction">—</span>
                 </div>
                 <div class="yesterday-attr-item">
-                  <span class="yesterday-attr-label">Région</span>
+                  <span class="yesterday-attr-label" data-i18n="col_region">Région</span>
                   <span class="yesterday-attr-val" id="yesterday-attr-region">—</span>
                 </div>
                 <div class="yesterday-attr-item">
-                  <span class="yesterday-attr-label">Espèce</span>
+                  <span class="yesterday-attr-label" data-i18n="col_species">Espèce</span>
                   <span class="yesterday-attr-val" id="yesterday-attr-species">—</span>
                 </div>
                 <div class="yesterday-attr-item">
-                  <span class="yesterday-attr-label">Genre</span>
+                  <span class="yesterday-attr-label" data-i18n="col_gender">Genre</span>
                   <span class="yesterday-attr-val" id="yesterday-attr-gender">—</span>
                 </div>
               </div>
@@ -177,15 +189,15 @@
     <div class="legend" id="legend" aria-label="Légende des couleurs">
       <div class="legend-item">
         <div class="legend-dot legend-correct" aria-hidden="true"></div>
-        <span>Correct ✓</span>
+        <span data-i18n="clue_correct">Correct ✓</span>
       </div>
       <div class="legend-item">
         <div class="legend-dot legend-close" aria-hidden="true"></div>
-        <span>Proche ~ (espèce non-vivante)</span>
+        <span data-i18n="clue_close">Proche ~ (espèce non-vivante)</span>
       </div>
       <div class="legend-item">
         <div class="legend-dot legend-wrong" aria-hidden="true"></div>
-        <span>Incorrect ✗</span>
+        <span data-i18n="clue_wrong">Incorrect ✗</span>
       </div>
     </div>
 
@@ -202,6 +214,7 @@
             id="search-input"
             class="search-input"
             placeholder="Tapez le nom d'un personnage..."
+            data-i18n="search_char_placeholder"
             autocomplete="off"
             autocorrect="off"
             spellcheck="false"
@@ -215,7 +228,7 @@
         <ul class="suggestions-list" id="suggestions-list" role="listbox" aria-label="Personnages suggérés" hidden></ul>
       </div>
 
-      <button class="guess-btn" id="guess-btn" disabled aria-label="Valider la devinette">
+      <button class="guess-btn" id="guess-btn" disabled aria-label="Valider la devinette" data-i18n="btn_guess">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
         Deviner
       </button>
@@ -223,12 +236,12 @@
 
     <!-- Column headers -->
     <div class="guess-columns" id="guess-columns" aria-hidden="true">
-      <div class="col-header col-name">Personnage</div>
-      <div class="col-header">Faction</div>
-      <div class="col-header">Région</div>
-      <div class="col-header">Rôle</div>
-      <div class="col-header">Espèce</div>
-      <div class="col-header">Genre</div>
+      <div class="col-header col-name" data-i18n="col_char">Personnage</div>
+      <div class="col-header" data-i18n="col_faction">Faction</div>
+      <div class="col-header" data-i18n="col_region">Région</div>
+      <div class="col-header" data-i18n="col_role">Rôle</div>
+      <div class="col-header" data-i18n="col_species">Espèce</div>
+      <div class="col-header" data-i18n="col_gender">Genre</div>
     </div>
 
     <!-- Guess rows area -->
@@ -236,7 +249,7 @@
       <!-- Guess rows are injected here by JS -->
       <div class="empty-state" id="empty-state">
         <div class="empty-icon" aria-hidden="true">🗺️</div>
-        <p>Aucune devinette pour l'instant.<br/>Commencez par chercher un personnage ci-dessus.</p>
+        <p data-i18n="empty_guesses_char">Aucune devinette pour l'instant.<br/>Commencez par chercher un personnage ci-dessus.</p>
       </div>
     </div>
 
@@ -316,6 +329,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite" aria-hidden="true"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/backend.js"></script>
   <script src="js/characters.js"></script>
   <script src="js/classic.js"></script>

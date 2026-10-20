@@ -361,21 +361,37 @@
         return false;
       };
 
+      const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
+
       // Générateur de badge d'authentification
       const getAuthBadge = (provider) => {
         if (provider === 'discord') {
-          return `<span class="auth-badge-pill auth-badge-discord" title="Compte Discord Vérifié">
+          return `<span class="auth-badge-pill auth-badge-discord" title="${isFr ? 'Compte Discord Vérifié' : 'Verified Discord Account'}">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.893.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
             Discord
           </span>`;
         }
         if (provider === 'google') {
-          return `<span class="auth-badge-pill auth-badge-google" title="Compte Google Vérifié">
+          return `<span class="auth-badge-pill auth-badge-google" title="${isFr ? 'Compte Google Vérifié' : 'Verified Google Account'}">
             <svg width="11" height="11" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
             Google
           </span>`;
         }
-        return `<span class="auth-badge-pill auth-badge-guest">Invité</span>`;
+        return `<span class="auth-badge-pill auth-badge-guest">${isFr ? 'Invité' : 'Guest'}</span>`;
+      };
+
+      // Vérificateur d'administrateur strictement basé sur l'UUID du compte Google Supabase
+      const checkAdmin = (p) => {
+        if (!p) return false;
+        // Vérifier par user_id officiel du compte Sonny SIMONE
+        return p.user_id === '5bfbf445-5f28-4a07-8c2e-6868dd3196c6';
+      };
+
+      const getAdminBadgeHtml = (p) => {
+        if (checkAdmin(p)) {
+          return `<span class="badge-admin" title="${isFr ? 'Administrateur du site' : 'Site Administrator'}">ADMIN</span>`;
+        }
+        return '';
       };
 
       // 1. Mettre à jour les 3 emplacements du podium
@@ -399,15 +415,15 @@
             itemEl.classList.add('podium-item-you');
             const tag = document.createElement('div');
             tag.className = 'podium-you-tag';
-            tag.textContent = 'C\'EST VOUS';
+            tag.textContent = isFr ? "C'EST VOUS" : "THAT'S YOU";
             itemEl.appendChild(tag);
           }
 
           if (nameEl) {
-            nameEl.innerHTML = `${player.pseudo} ${getAuthBadge(player.auth_provider)}`;
+            nameEl.innerHTML = `${player.pseudo} ${getAdminBadgeHtml(player)} ${getAuthBadge(player.auth_provider)}`;
           }
           if (scoreEl) {
-            scoreEl.textContent = `${player.score.toLocaleString('fr-FR')} pts`;
+            scoreEl.textContent = `${player.score.toLocaleString(isFr ? 'fr-FR' : 'en-US')} pts`;
           }
           if (avatarEl) {
             if (player.avatar_url) {
@@ -418,7 +434,7 @@
           }
         } else {
           itemEl.classList.add('podium-empty');
-          if (nameEl) nameEl.textContent = 'Place libre';
+          if (nameEl) nameEl.textContent = isFr ? 'Place libre' : 'Open slot';
           if (scoreEl) scoreEl.textContent = '-- pts';
           if (avatarEl) avatarEl.textContent = '⚔️';
         }
@@ -455,12 +471,13 @@
               <span class="lb-name lb-player-cell" role="cell">
                 ${avatarHtml}
                 <span>${p.pseudo}</span>
+                ${getAdminBadgeHtml(p)}
                 ${getAuthBadge(p.auth_provider)}
-                ${isUser ? '<span style="font-size:0.7em;font-weight:700;color:var(--teal-main);margin-left:4px;">(Vous)</span>' : ''}
+                ${isUser ? `<span style="font-size:0.7em;font-weight:700;color:var(--teal-main);margin-left:4px;">(${isFr ? 'Vous' : 'You'})</span>` : ''}
               </span>
               <span role="cell">${p.parties || 1}</span>
               <span role="cell">${winRate}</span>
-              <span class="lb-pts" role="cell">${p.score.toLocaleString('fr-FR')}</span>
+              <span class="lb-pts" role="cell">${p.score.toLocaleString(isFr ? 'fr-FR' : 'en-US')}</span>
             `;
             tableBody.appendChild(row);
           });
@@ -468,7 +485,9 @@
           // Aucun joueur au-delà du podium pour l'instant
           const emptyRow = document.createElement('div');
           emptyRow.className = 'lb-empty-msg';
-          emptyRow.textContent = '⚓ Les prochaines places du classement sont ouvertes ! Joue une partie pour inscrire ton nom.';
+          emptyRow.textContent = isFr 
+            ? '⚓ Les prochaines places du classement sont ouvertes ! Joue une partie pour inscrire ton nom.'
+            : '⚓ Next spots on the leaderboard are wide open! Play a game to carve your name.';
           tableBody.appendChild(emptyRow);
         }
       }
@@ -480,7 +499,6 @@
         if (userInTopList) {
           youRow.style.display = 'none';
         } else {
-          // Si le joueur n'est pas dans le top, on affiche sa ligne avec son vrai rang ou ses stats locales
           try {
             const rawStats = localStorage.getItem('sotdle_player_stats');
             const stats = rawStats ? JSON.parse(rawStats) : { played: 0, wins: 0, maxStreak: 0 };
@@ -495,11 +513,13 @@
             const winsEl = document.getElementById('lb-you-wins');
             const ptsEl = document.getElementById('lb-you-pts');
 
+            const isYouAdmin = Boolean(authUser && authUser.id === '5bfbf445-5f28-4a07-8c2e-6868dd3196c6');
+
             if (rankEl) rankEl.textContent = userRank;
-            if (nameEl) nameEl.innerHTML = `👤 ${currentName || 'Vous'} ${authUser ? getAuthBadge(authUser.provider) : ''}`;
+            if (nameEl) nameEl.innerHTML = `👤 ${currentName || (isFr ? 'Vous' : 'You')} ${isYouAdmin ? '<span class="badge-admin">ADMIN</span>' : ''} ${authUser ? getAuthBadge(authUser.provider) : ''}`;
             if (gamesEl) gamesEl.textContent = stats.played || 0;
             if (winsEl) winsEl.textContent = stats.played > 0 ? `${Math.round(((stats.wins || 0) / stats.played) * 100)}%` : '0%';
-            if (ptsEl) ptsEl.textContent = pts.toLocaleString('fr-FR');
+            if (ptsEl) ptsEl.textContent = pts.toLocaleString(isFr ? 'fr-FR' : 'en-US');
 
             youRow.style.display = 'grid';
           } catch (e) {
@@ -822,8 +842,40 @@ function initProfileModal() {
   document.getElementById('profile-oauth-google')?.addEventListener('click', () => handleOAuth('google'));
 }
 
+// ==========================================================
+// NAVIGATION SUR LES CARTES DE JEU
+// ==========================================================
+function initCardNavigation() {
+  const cardClassic = document.getElementById('card-classic');
+  if (cardClassic) {
+    cardClassic.addEventListener('click', (e) => {
+      if (!e.target.closest('a')) window.location.href = 'classic.html';
+    });
+    cardClassic.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        window.location.href = 'classic.html';
+      }
+    });
+  }
+
+  const cardSilhouette = document.getElementById('card-silhouette');
+  if (cardSilhouette) {
+    cardSilhouette.addEventListener('click', (e) => {
+      if (!e.target.closest('a')) window.location.href = 'silhouette.html';
+    });
+    cardSilhouette.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        window.location.href = 'silhouette.html';
+      }
+    });
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initProfileModal();
   refreshProfileBadge();
+  initCardNavigation();
 });
 

@@ -33,23 +33,31 @@
       </a>
 
       <nav class="nav-links" id="nav-links" aria-label="Navigation principale">
-        <a href="#" class="nav-link active" id="nav-home">Accueil</a>
+        <a href="#" class="nav-link active" id="nav-home" data-i18n="nav_home">Accueil</a>
         <span class="nav-separator" aria-hidden="true">☠</span>
-        <a href="#game-modes" class="nav-link" id="nav-modes">Modes de Jeu</a>
+        <a href="classic.html" class="nav-link" id="nav-classic" data-i18n="nav_classic">Mode Classique</a>
         <span class="nav-separator" aria-hidden="true">☠</span>
-        <a href="#how-to-play" class="nav-link" id="nav-how-to-play">Comment Jouer</a>
+        <a href="silhouette.html" class="nav-link" id="nav-silhouette" data-i18n="nav_silhouette">Mode Silhouette</a>
         <span class="nav-separator" aria-hidden="true">☠</span>
-        <a href="#leaderboard" class="nav-link" id="nav-leaderboard">Classement</a>
+        <a href="#how-to-play" class="nav-link" id="nav-how-to-play" data-i18n="nav_how">Comment Jouer</a>
+        <span class="nav-separator" aria-hidden="true">☠</span>
+        <a href="#leaderboard" class="nav-link" id="nav-leaderboard" data-i18n="nav_board">Classement</a>
       </nav>
+
+      <!-- Bouton Sélecteur de Langue (FR 🇫🇷 / EN 🇬🇧) -->
+      <button class="nav-lang-btn" id="nav-lang-btn" title="Changer de langue / Change language" aria-label="Langue">
+        <span class="lang-flag" id="lang-flag">🇫🇷</span>
+        <span class="lang-code" id="lang-code">FR</span>
+      </button>
 
       <!-- Badge Profil Pirate / Auth -->
       <button class="nav-auth-badge" id="nav-auth-badge" title="Mon Profil Pirate & Sauvegarde" aria-label="Mon Profil Pirate">
         <span class="nav-auth-icon" id="nav-auth-icon">🏴‍☠️</span>
-        <span class="nav-auth-text" id="nav-auth-text">Mon Profil</span>
+        <span class="nav-auth-text" id="nav-auth-text" data-i18n="nav_profile">Mon Profil</span>
       </button>
 
       <a href="classic.html" class="nav-cta" id="nav-cta-play">
-        <span>Jouer</span>
+        <span data-i18n="nav_play">Jouer</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
       </a>
 
@@ -58,10 +66,14 @@
       </button>
     </div>
     <div class="mobile-nav" id="mobile-nav" aria-hidden="true">
-      <a href="#" class="mobile-nav-link" id="mnav-home">Accueil</a>
-      <a href="#game-modes" class="mobile-nav-link" id="mnav-modes">Modes de Jeu</a>
-      <a href="#how-to-play" class="mobile-nav-link" id="mnav-how-to-play">Comment Jouer</a>
-      <a href="#leaderboard" class="mobile-nav-link" id="mnav-leaderboard">Classement</a>
+      <a href="#" class="mobile-nav-link" id="mnav-home" data-i18n="nav_home">Accueil</a>
+      <a href="classic.html" class="mobile-nav-link" id="mnav-classic" data-i18n="nav_classic">Mode Classique</a>
+      <a href="silhouette.html" class="mobile-nav-link" id="mnav-silhouette" data-i18n="nav_silhouette">Mode Silhouette</a>
+      <a href="#how-to-play" class="mobile-nav-link" id="mnav-how-to-play" data-i18n="nav_how">Comment Jouer</a>
+      <a href="#leaderboard" class="mobile-nav-link" id="mnav-leaderboard" data-i18n="nav_board">Classement</a>
+      <button class="mobile-nav-lang-btn" id="mnav-lang-btn">
+        <span id="mnav-lang-flag">🇫🇷</span> <span id="mnav-lang-text">Passer en Anglais (EN)</span>
+      </button>
       <button class="mobile-nav-link" id="mnav-auth-badge" style="background:none; border:none; color:var(--gold-bright); text-align:left; font-family:var(--font-heading); cursor:pointer;">
         🏴‍☠️ <span id="mnav-auth-text">Mon Profil Pirate</span>
       </button>
@@ -93,7 +105,7 @@
 
       <div class="hero-badge" id="hero-badge">
         <span class="badge-dot"></span>
-        DÉFI QUOTIDIEN DISPONIBLE
+        <span data-i18n="hero_badge">DÉFI QUOTIDIEN DISPONIBLE</span>
         <span class="badge-dot"></span>
       </div>
 
@@ -102,7 +114,7 @@
         <span class="hero-title-sub">Sea of Thieves</span>
       </h1>
 
-      <p class="hero-tagline" id="hero-tagline">
+      <p class="hero-tagline" id="hero-tagline" data-i18n="hero_tagline">
         Prouvez que vous êtes un vrai pirate des Sept Mers.<br />
         Devinez le personnage secret et gravez votre nom dans la légende.
       </p>
@@ -110,28 +122,28 @@
       <div class="hero-actions" id="hero-actions">
         <a href="classic.html" class="btn btn-primary" id="btn-play-now">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          Jouer maintenant
+          <span data-i18n="hero_btn_play">Jouer maintenant</span>
         </a>
         <a href="#how-to-play" class="btn btn-secondary" id="btn-how-to">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          Comment jouer
+          <span data-i18n="hero_btn_how">Comment jouer</span>
         </a>
       </div>
 
       <div class="hero-stats" id="hero-stats">
         <div class="stat-item" id="stat-streak">
           <span class="stat-value" id="hero-stat-streak">0</span>
-          <span class="stat-label">Série actuelle</span>
+          <span class="stat-label" data-i18n="hero_stat_streak">Série actuelle</span>
         </div>
         <div class="stat-divider" aria-hidden="true">⚓</div>
         <div class="stat-item" id="stat-played">
           <span class="stat-value" id="hero-stat-played">0</span>
-          <span class="stat-label">Parties jouées</span>
+          <span class="stat-label" data-i18n="hero_stat_played">Parties jouées</span>
         </div>
         <div class="stat-divider" aria-hidden="true">⚓</div>
         <div class="stat-item" id="stat-wins">
           <span class="stat-value" id="hero-stat-wins">0%</span>
-          <span class="stat-label">% de victoires</span>
+          <span class="stat-label" data-i18n="hero_stat_wins">% de victoires</span>
         </div>
       </div>
 
@@ -151,9 +163,9 @@
   <!-- ===================== GAME MODES ===================== -->
   <section class="section game-modes-section" id="game-modes">
     <div class="section-header">
-      <div class="section-eyebrow">☠ EMBARQUEZ ☠</div>
-      <h2 class="section-title">Choisissez votre Défi</h2>
-      <p class="section-subtitle">Trois façons de prouver que vous connaissez les Sept Mers mieux que quiconque</p>
+      <div class="section-eyebrow" data-i18n="modes_eyebrow">☠ EMBARQUEZ ☠</div>
+      <h2 class="section-title" data-i18n="modes_title">Choisissez votre Défi</h2>
+      <p class="section-subtitle" data-i18n="modes_subtitle">Trois façons de prouver que vous connaissez les Sept Mers mieux que quiconque</p>
     </div>
 
     <div class="cards-grid" id="cards-grid">
@@ -184,9 +196,9 @@
             </svg>
           </div>
 
-          <div class="card-badge card-badge-daily">Défi du Jour <span id="home-sotdle-number"></span></div>
+          <div class="card-badge card-badge-daily"><span data-i18n="card_badge_daily">Défi du Jour</span> <span id="home-sotdle-number"></span></div>
           <h3 class="card-title">CLASSIQUE</h3>
-          <p class="card-desc">Devinez le personnage caché à partir d'indices sur sa faction, sa région, et son rôle dans les Sept Mers.</p>
+          <p class="card-desc" data-i18n="mode_classic_card_desc">Devinez le personnage caché à partir d'indices sur sa faction, sa région, et son rôle dans les Sept Mers.</p>
 
           <div class="card-meta">
             <span class="card-meta-item">
@@ -199,7 +211,7 @@
             </span>
           </div>
 
-          <a href="classic.html" class="card-btn" id="btn-classic-play">Jouer ⚓</a>
+          <a href="classic.html" class="card-btn" id="btn-classic-play"><span data-i18n="nav_play">Jouer</span> ⚓</a>
         </div>
       </div>
 
@@ -225,19 +237,19 @@
             </svg>
           </div>
 
-          <div class="card-badge card-badge-new">NOUVEAU</div>
+          <div class="card-badge card-badge-new" data-i18n="card_badge_new">NOUVEAU • DÉFI #1</div>
           <h3 class="card-title">SILHOUETTE</h3>
-          <p class="card-desc">Reconnaissez le navire ou le personnage à partir de sa seule silhouette. Seuls les vrais pirates y arriveront.</p>
+          <p class="card-desc" data-i18n="mode_silhouette_card_desc">Reconnaissez le trésor Sea of Thieves à partir de sa silhouette. Mode Facile avec indices de prix 🪙 et variantes, ou Mode Normal pur !</p>
 
           <div class="card-meta">
             <span class="card-meta-item">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               ~2 min
             </span>
-            <span class="card-meta-item">⭐ Le plus populaire</span>
+            <span class="card-meta-item" data-i18n="meta_loot_chests">💎 Butins & Coffres</span>
           </div>
 
-          <a href="#" class="card-btn" id="btn-silhouette-play">Jouer ⚓</a>
+          <a href="silhouette.html" class="card-btn" id="btn-silhouette-play"><span data-i18n="nav_play">Jouer</span> ⚓</a>
         </div>
       </div>
 
@@ -520,6 +532,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite" aria-hidden="true"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/backend.js"></script>
   <script src="js/characters.js"></script>
   <script src="js/script.js"></script>

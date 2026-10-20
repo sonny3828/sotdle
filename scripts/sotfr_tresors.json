@@ -1,0 +1,2834 @@
+[
+  {
+    "id": 159645,
+    "title": "Coffre antique",
+    "slug": "coffre-antique",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/Coffre-antique.png"
+  },
+  {
+    "id": 156656,
+    "title": "Caisse de munitions brutes",
+    "slug": "caisse-de-munitions-brutes",
+    "img_url": "https://sotfr.net/wp-content/uploads/2026/07/caisse_de_munitions_brutes.webp"
+  },
+  {
+    "id": 156655,
+    "title": "Caisse de matériaux de réparation bruts",
+    "slug": "caisse-de-materiaux-de-reparation-bruts",
+    "img_url": "https://sotfr.net/wp-content/uploads/2026/07/caisse_de_materiaux_de_reparation_bruts.webp"
+  },
+  {
+    "id": 156654,
+    "title": "Caisse de poudre non traitée",
+    "slug": "caisse-de-poudre-non-traitee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2026/07/caisse_de_poudre_non_traitee.webp"
+  },
+  {
+    "id": 156653,
+    "title": "Caisse d’ingrédients non préparés",
+    "slug": "caisse-dingredients-non-prepares",
+    "img_url": "https://sotfr.net/wp-content/uploads/2026/07/caisse_d-ingredients_non_prepares.webp"
+  },
+  {
+    "id": 122378,
+    "title": "Caisse de sucre brut",
+    "slug": "caisse-de-sucre-brut",
+    "img_url": "https://sotfr.net/wp-content/uploads/2026/07/caisse_de_sucre_brut.webp"
+  },
+  {
+    "id": 122377,
+    "title": "Caisse de thé non calibré",
+    "slug": "caisse-de-the-non-calibre",
+    "img_url": "https://sotfr.net/wp-content/uploads/2026/07/caisse_de_the_non_calibre.webp"
+  },
+  {
+    "id": 122376,
+    "title": "Caisse de soie en vrac",
+    "slug": "caisse-de-soie-en-vrac",
+    "img_url": "https://sotfr.net/wp-content/uploads/2026/07/caisse_de_soie_en_vrac.webp"
+  },
+  {
+    "id": 122375,
+    "title": "Caisse d’épices non raffinées",
+    "slug": "caisse-depices-non-raffinees",
+    "img_url": "https://sotfr.net/wp-content/uploads/2026/07/caisse_d-epices_non_rafinees.webp"
+  },
+  {
+    "id": 122374,
+    "title": "Caisse de pierres brisées",
+    "slug": "caisse-de-pierres-brisees",
+    "img_url": "https://sotfr.net/wp-content/uploads/2026/07/caisse_de_pierres_brisees.webp"
+  },
+  {
+    "id": 122373,
+    "title": "Caisse de minéraux bruts",
+    "slug": "caisse-de-mineraux-bruts",
+    "img_url": "https://sotfr.net/wp-content/uploads/2026/07/caisse_de_mineraux_bruts.webp"
+  },
+  {
+    "id": 122372,
+    "title": "Caisse de pierres précieuses non identifiées",
+    "slug": "caisse-de-pierres-precieuses-non-identifiees",
+    "img_url": "https://sotfr.net/wp-content/uploads/2026/07/caisse_de_pierres_precieuses_non_identifiees.webp"
+  },
+  {
+    "id": 154271,
+    "title": "Caisse de cargaison secrète",
+    "slug": "caisse-de-cargaison-secrete",
+    "img_url": "https://sotfr.net/wp-content/uploads/2026/06/Caisse-de-cargaison-secrete.webp"
+  },
+  {
+    "id": 154269,
+    "title": "Caisse de doublons des Fonds de cale",
+    "slug": "caisse-de-doublons-des-fonds-de-cale",
+    "img_url": "https://sotfr.net/wp-content/uploads/2026/06/Caisse-de-doublons-des-Fonds-de-cale.webp"
+  },
+  {
+    "id": 151978,
+    "title": "Caisse des gardiens de la fortune",
+    "slug": "caisse-des-gardiens-de-la-fortune",
+    "img_url": "https://sotfr.net/wp-content/uploads/2026/04/Caisse-des-gardiens-de-la-fortune.webp"
+  },
+  {
+    "id": 151976,
+    "title": "Caisse des serviteurs de la flamme",
+    "slug": "caisse-des-serviteurs-de-la-flamme",
+    "img_url": "https://sotfr.net/wp-content/uploads/2026/04/Caisse-des-serviteurs-de-la-flamme.webp"
+  },
+  {
+    "id": 149739,
+    "title": "Journal de Phare du Serment",
+    "slug": "journal-de-phare-du-serment",
+    "img_url": "https://sotfr.net/wp-content/uploads/2026/03/journal-de-phare-du-serment-scaled.webp"
+  },
+  {
+    "id": 149736,
+    "title": "Journal du Phare du Calice",
+    "slug": "journal-du-phare-du-calice",
+    "img_url": "https://sotfr.net/wp-content/uploads/2026/03/journal-du-phare-du-calice.webp"
+  },
+  {
+    "id": 145838,
+    "title": "Clé de Molten Sands",
+    "slug": "cle-du-lieu-sacre-de-molten-sands",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/12/Cle-du-lieu-sacre-de-molten-sands.webp"
+  },
+  {
+    "id": 145828,
+    "title": "Orbe des bannis",
+    "slug": "orbe-sombre-des-anciens",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/12/Orbe-sombre-des-anciens.webp"
+  },
+  {
+    "id": 145837,
+    "title": "Clé du lieu sacré banni",
+    "slug": "cle-du-lieu-sacre-banni",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/12/Cle-du-lieu-sacre-banni.webp"
+  },
+  {
+    "id": 145827,
+    "title": "Trident du banni",
+    "slug": "trident-du-banni",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/12/Trident-des-bannis.webp"
+  },
+  {
+    "id": 145826,
+    "title": "Tablette runique ancienne bannie",
+    "slug": "tablette-runique-ancienne-bannie",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/12/Tablette-runique-ancienne-bannie.webp"
+  },
+  {
+    "id": 145825,
+    "title": "Coffre du tribut banni",
+    "slug": "coffre-du-tribut-banni",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/12/Coffre-du-tribut-banni.webp"
+  },
+  {
+    "id": 145824,
+    "title": "Tribut de chasse du banni",
+    "slug": "tribut-de-chasse-du-banni",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/12/Tribut-de-chasse-du-banni.webp"
+  },
+  {
+    "id": 145823,
+    "title": "Journal de marchand banni",
+    "slug": "journal-de-marchand-banni",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/12/Journal-de-marchand-banni.webp"
+  },
+  {
+    "id": 145726,
+    "title": "Crâne du bannissement sombre",
+    "slug": "crane-du-bannissement-sombre",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/12/Crane-du-banissement-sombre.webp"
+  },
+  {
+    "id": 144625,
+    "title": "Coffre d’os des cendres",
+    "slug": "coffre-dos-des-cendres",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/10/coffre-d-os-des-cendres.webp"
+  },
+  {
+    "id": 144381,
+    "title": "Crâne d’armes",
+    "slug": "crane-darmes",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/10/crane-d-armes.webp"
+  },
+  {
+    "id": 144380,
+    "title": "Coffret d’os de guerre",
+    "slug": "coffret-dos-de-guerre",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/10/coffret-d-os-de-guerre.webp"
+  },
+  {
+    "id": 144379,
+    "title": "Urne du guerrier de la Faucheuse",
+    "slug": "urne-du-guerrier-de-la-faucheuse",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/10/urne-du-guerrier-de-la-faucheuse.webp"
+  },
+  {
+    "id": 144378,
+    "title": "Crâne du banni des cendres",
+    "slug": "crane-du-banni-des-cendres",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/10/crane-du-banni-des-cendres.webp"
+  },
+  {
+    "id": 144039,
+    "title": "Peinture dorée du Collectionneur",
+    "slug": "peinture-doree-du-collectionneur",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/09/peinture_doree_du_collectionneur.webp"
+  },
+  {
+    "id": 144038,
+    "title": "Peinture plaquée or du Collectionneur",
+    "slug": "peinture-argentee-du-collectionneur",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/09/peinture_argentee_du_collectionneur.webp"
+  },
+  {
+    "id": 143494,
+    "title": "Baril de poudre noire",
+    "slug": "baril-de-poudre-noire",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/08/baril_de_poudre_noire.webp"
+  },
+  {
+    "id": 143493,
+    "title": "Caisse de bouteilles de rhum de Destin floral",
+    "slug": "caisse-de-bouteilles-de-rhum-de-destin-floral",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/08/caisses_de_bouteilles_de_rhum_de_destin_floral.webp"
+  },
+  {
+    "id": 143492,
+    "title": "Caisse de bouteilles de rhum de l’Ombre mortelle",
+    "slug": "caisse-de-bouteilles-de-rhum-de-lombre-mortelle",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/08/caisses_de_bouteilles_de_rhum_de_l_ombre_mortelle.webp"
+  },
+  {
+    "id": 143491,
+    "title": "Caisse de bouteilles de rhum de l’Avidité dorée",
+    "slug": "caisse-de-bouteilles-de-rhum-de-lavidite-doree",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/08/caisses_de_bouteilles_de_rhum_de_l_avidite_doree.webp"
+  },
+  {
+    "id": 143490,
+    "title": "Chronique de contrebandier",
+    "slug": "chronique-de-contrebandier",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/08/chronique_de_contrebandier.webp"
+  },
+  {
+    "id": 143489,
+    "title": "Crâne de la sirène maléfique du chagrin",
+    "slug": "crane-de-la-sirene-malefique-du-chagrin",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/08/crane_de_la_sirene_malefique_du_chagrin.webp"
+  },
+  {
+    "id": 143488,
+    "title": "Peinture classique du contrebandier",
+    "slug": "peinture-classique-du-contrebandier",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/08/peinture_classique_du_contrebandier.webp"
+  },
+  {
+    "id": 143487,
+    "title": "Peinture raffinée du contrebandier",
+    "slug": "peinture-raffinee-du-contrebandier",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/08/peinture_raffinee_du_contrebandier.webp"
+  },
+  {
+    "id": 143486,
+    "title": "Peinture exquise du contrebandier",
+    "slug": "peinture-exquise-du-contrebandier",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/08/peinture_exquise_du_contrebandier.webp"
+  },
+  {
+    "id": 141699,
+    "title": "Coffre d’os",
+    "slug": "coffre-dos",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffre_d_os.webp"
+  },
+  {
+    "id": 141698,
+    "title": "Coffret d’os dorés des cendres",
+    "slug": "coffret-dos-dores-des-cendres",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffret_d_os_dores_cendre.webp"
+  },
+  {
+    "id": 141697,
+    "title": "Coffret d’os ombragés des cendres",
+    "slug": "coffret-dos-ombrages-des-cendres",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffret_d_os_ombrage_cendres.webp"
+  },
+  {
+    "id": 141696,
+    "title": "Coffret d’os verdoyants des cendres",
+    "slug": "coffret-dos-verdoyants-des-cendres",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffret_d_os_verdoyants_cendre.webp"
+  },
+  {
+    "id": 141695,
+    "title": "Coffret d’os tachetés des cendres",
+    "slug": "coffret-dos-tachetes-des-cendres",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffret_d_os_tachetes_cendre.webp"
+  },
+  {
+    "id": 141694,
+    "title": "Urne de maître de la Faucheuse des cendres",
+    "slug": "urne-de-maitre-de-la-faucheuse-des-cendres",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/urne_de_maitre_de_la_faucheuse_cendre.webp"
+  },
+  {
+    "id": 141693,
+    "title": "Urne de disciple de la Faucheuse",
+    "slug": "urne-de-disciple-de-la-faucheuse",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/urne_de_disciple_de_la_faucheuse.webp"
+  },
+  {
+    "id": 141692,
+    "title": "Urne de disciple de la Faucheuse des cendres",
+    "slug": "urne-de-disciple-de-la-faucheuse-des-cendres",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/urne_de_disciple_de_la_faucheuse_cendre.webp"
+  },
+  {
+    "id": 141691,
+    "title": "Urne de serviteur de la Faucheuse",
+    "slug": "urne-de-serviteur-de-la-faucheuse",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/urne_de_serviteur_de_la_faucheuse.webp"
+  },
+  {
+    "id": 141690,
+    "title": "Urne de serviteur de la Faucheuse des cendres",
+    "slug": "urne-de-serviteur-de-la-faucheuse-des-cendres",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/urne_de_serviteur_des_os_de_la_faucheuse_cendre.webp"
+  },
+  {
+    "id": 141689,
+    "title": "Urne de fidèle de la Faucheuse",
+    "slug": "urne-de-fidele-de-la-faucheuse",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/urne_de_fidele_des_os_de_la_faucheuse.webp"
+  },
+  {
+    "id": 141688,
+    "title": "Urne de fidèle de la Faucheuse des cendres",
+    "slug": "urne-de-fidele-de-la-faucheuse-des-cendres",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/urne_de_fidele_de_la_faucheuse_cendre.webp"
+  },
+  {
+    "id": 139204,
+    "title": "Coffret d’os verdoyants",
+    "slug": "coffret-dos-verdoyants",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/06/coffret_d_os_verdoyants.png"
+  },
+  {
+    "id": 138928,
+    "title": "Canon de rage",
+    "slug": "canon-de-rage",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/05/canon_de_rage.png"
+  },
+  {
+    "id": 138927,
+    "title": "Crâne du banni",
+    "slug": "crane-du-banni",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/05/crane_du_banni.png"
+  },
+  {
+    "id": 138926,
+    "title": "Coffret d’os dorés",
+    "slug": "coffret-dos-dores",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/05/coffret_d_os_dores.png"
+  },
+  {
+    "id": 138925,
+    "title": "Coffret d’os ombragés",
+    "slug": "coffret-dos-ombrages",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/05/coffret_d_os_ombrages.png"
+  },
+  {
+    "id": 138924,
+    "title": "Coffret d’os tachetés",
+    "slug": "coffret-dos-tachetes",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/05/coffret_d_os_tachetes.png"
+  },
+  {
+    "id": 138923,
+    "title": "Urne de maître de la Faucheuse",
+    "slug": "urne-de-maitre-de-la-faucheuse",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/05/urne_de_maitre_de_la_faucheuse.png"
+  },
+  {
+    "id": 132026,
+    "title": "Dent effroyable de mégalodon",
+    "slug": "dent-effroyable-de-megalodon",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/03/dent_effroyable_de_megalodon.png"
+  },
+  {
+    "id": 132025,
+    "title": "Dent immaculée de mégalodon",
+    "slug": "dent-immaculee-de-megalodon",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/03/dent_immaculee_de_megalodon.png"
+  },
+  {
+    "id": 132024,
+    "title": "Écaille effroyable de mégalodon",
+    "slug": "ecaille-effroyable-de-megalodon",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/03/ecaille_effroyable_de_megalodon.png"
+  },
+  {
+    "id": 132023,
+    "title": "Écaille immaculée de mégalodon",
+    "slug": "ecaille-immaculee-de-megalodon",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/03/ecaille_immaculee_de_megalodon.png"
+  },
+  {
+    "id": 132022,
+    "title": "Défense effroyable de sanglier",
+    "slug": "defense-effroyable-de-sanglier",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/03/defense_effroyable_de_sanglier.png"
+  },
+  {
+    "id": 132021,
+    "title": "Défense de sanglier immaculée",
+    "slug": "defense-de-sanglier-immaculee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/03/defense_de_sanglier_immaculee.png"
+  },
+  {
+    "id": 136973,
+    "title": "Lance de chasse",
+    "slug": "lance-de-chasse",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/03/lance_de_chasse.webp"
+  },
+  {
+    "id": 132036,
+    "title": "Dent immaculée d’Horreur à coquillages",
+    "slug": "dent-immaculee-dhorreur-a-coquillages",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Dent-immaculee-dHorreur-a-coquille.webp"
+  },
+  {
+    "id": 132035,
+    "title": "Écaille effroyable d’Horreur à coquillages",
+    "slug": "ecaille-effroyable-dhorreur-a-coquillages",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Ecailles-effroyable-dHorreur-a-coquille.webp"
+  },
+  {
+    "id": 132055,
+    "title": "Queue éclaboussante d’obsidienne magnifique",
+    "slug": "queue-eclaboussante-dobsidienne-magnifique",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Queue-eclaboussante-dobsidienne-magnifique.webp"
+  },
+  {
+    "id": 132054,
+    "title": "Houle goutte de rosée magnifique",
+    "slug": "houle-goutte-de-rosee-magnifique",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Houle-goutte-de-rosee-magnifique.webp"
+  },
+  {
+    "id": 132053,
+    "title": "Écumeur des îles iodé magnifique",
+    "slug": "ecumeur-des-iles-iode-magnifique",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Ecumeur-des-iles-iode-magnifique.webp"
+  },
+  {
+    "id": 132052,
+    "title": "Déferlante calico magnifique",
+    "slug": "deferlante-calico-magnifique",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Deferlante-calico-magnifique.webp"
+  },
+  {
+    "id": 132051,
+    "title": "Écaille ancienne fleurie magnifique",
+    "slug": "ecaille-ancienne-fleurie-magnifique",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Ecaille-ancienne-fleurie-magnifique.webp"
+  },
+  {
+    "id": 132050,
+    "title": "Nageoire d’abondance pourpre magnifique",
+    "slug": "nageoire-dabondance-pourpre-magnifique",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Nageoire-dabondance-pourpre-magnifique.webp"
+  },
+  {
+    "id": 132049,
+    "title": "Poisson diable léopard magnifique",
+    "slug": "poisson-diable-leopard-magnifique",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Poisson-diable-leopard-magnifique.webp"
+  },
+  {
+    "id": 132048,
+    "title": "Naufrageur émeraude magnifique",
+    "slug": "naufrageur-emeraude-magnifique",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Naufrageur-emeraude-magnifique.webp"
+  },
+  {
+    "id": 132047,
+    "title": "Branchie belliqueuse de zeste magnifique",
+    "slug": "branchie-belliqueuse-de-zeste-magnifique",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Branchie-belliqueuse-de-zeste-magnifique.webp"
+  },
+  {
+    "id": 132046,
+    "title": "Tempête de mer étoilée magnifique",
+    "slug": "tempete-de-mer-etoilee-magnifique",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Tempete-de-mer-etoilee-magnifique.webp"
+  },
+  {
+    "id": 132045,
+    "title": "Caisse d’écailles de poisson curieuses",
+    "slug": "caisse-decailles-de-poisson-curieuses",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Caisse-decailles-de-poisson-curieuses.webp"
+  },
+  {
+    "id": 132044,
+    "title": "Caisse de dents de requins",
+    "slug": "caisse-de-dents-de-requins",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Caisse-de-dents-de-requins.webp"
+  },
+  {
+    "id": 132043,
+    "title": "Caisse de perles précieuses",
+    "slug": "caisse-de-perles-precieuses",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Caisse-de-perles-precieuses.webp"
+  },
+  {
+    "id": 132042,
+    "title": "Caisse de tentacules de kraken",
+    "slug": "caisse-de-tentacules-de-kraken",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Caisse-de-tentacules-de-kraken.webp"
+  },
+  {
+    "id": 132041,
+    "title": "Paquet d’hameçons de pêche de qualité supérieure",
+    "slug": "paquet-dhamecons-de-peche-de-qualite-superieure",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Paquet-dhamecons-de-peche-de-qualite-superieure.webp"
+  },
+  {
+    "id": 132040,
+    "title": "Paquet de flotteurs de pêche élégants",
+    "slug": "paquet-de-flotteurs-de-peche-elegants",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Paquet-de-flotteurs-de-peche-elegants.webp"
+  },
+  {
+    "id": 132039,
+    "title": "Paquet d’appâts irrésistibles",
+    "slug": "paquet-dappats-irresistibles",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Paquet-dappats-irresistibles.webp"
+  },
+  {
+    "id": 132038,
+    "title": "Paquet de pointes de lance de chasse",
+    "slug": "paquet-de-pointes-de-lance-de-chasse",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Paquet-de-pointes-de-lance-de-chasse.webp"
+  },
+  {
+    "id": 132037,
+    "title": "Dent effroyable d’Horreur à coquillages",
+    "slug": "dent-effroyable-dhorreur-a-coquille",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Dent-effroyable-dHorreur-a-coquille.webp"
+  },
+  {
+    "id": 132034,
+    "title": "Écaille immaculée d’Horreur à coquillages",
+    "slug": "ecaille-immaculee-dhorreur-a-coquille",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Ecaille-immaculee-dHorreur-a-coquille.webp"
+  },
+  {
+    "id": 132033,
+    "title": "Dent effroyable de Gueule rouge redoutée",
+    "slug": "dent-effroyable-de-gueule-rouge-redoutee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Dent-effroyable-de-gueule-rouge-redoutee.webp"
+  },
+  {
+    "id": 132032,
+    "title": "Dent immaculée de Gueule rouge redoutée",
+    "slug": "dent-immaculee-de-gueule-rouge-redoutee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Dent-immaculee-de-gueule-rouge-redoutee.webp"
+  },
+  {
+    "id": 132031,
+    "title": "Écaille effroyable de Gueule rouge redoutée",
+    "slug": "ecaille-effroyable-de-gueule-rouge-redoutee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Ecaille-effroyable-de-gueule-rouge-redoutee.webp"
+  },
+  {
+    "id": 132030,
+    "title": "Écaille immaculée de Gueule rouge redoutée",
+    "slug": "ecaille-immaculee-de-gueule-rouge-redoutee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Ecailles-immaculee-de-gueule-rouge-redoutee.webp"
+  },
+  {
+    "id": 132029,
+    "title": "Oeil de Kraken",
+    "slug": "oeil-de-kraken",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Oeil-de-Kraken.webp"
+  },
+  {
+    "id": 132028,
+    "title": "Oeil de Kraken pitoyable",
+    "slug": "oeil-de-kraken-pitoyable",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Oeil-de-Kraken-pitoyable.webp"
+  },
+  {
+    "id": 132027,
+    "title": "Oeil de Kraken monstrueux",
+    "slug": "oeil-de-kraken-monstrueux",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/02/Oeil-de-Kraken-monstrueux.webp"
+  },
+  {
+    "id": 127392,
+    "title": "Flore d’horizons lointains",
+    "slug": "flore-dhorizons-lointains",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/10/Flore_d-horizons-lointains.webp"
+  },
+  {
+    "id": 127391,
+    "title": "Bouteilles de cognac d’horizons lointains",
+    "slug": "bouteilles-de-cognac-dhorizons-lointains",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/10/Bouteilles_de_cognac_d-horizons-lointains.webp"
+  },
+  {
+    "id": 127390,
+    "title": "Soies d’horizons lointains",
+    "slug": "soies-dhorizons-lointains",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/10/Soies_d-horizons-lointains.webp"
+  },
+  {
+    "id": 127311,
+    "title": "Flore de fortune",
+    "slug": "flore-de-fortune",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/10/Flore_de_fortune.webp"
+  },
+  {
+    "id": 127310,
+    "title": "Bouteilles de cognac de fortune",
+    "slug": "bouteilles-de-cognac-de-fortune",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/10/Bouteilles_de_cognac_de_fortune.webp"
+  },
+  {
+    "id": 127309,
+    "title": "Soies de fortune",
+    "slug": "soies-de-fortune",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/10/Soies_de_fortune.webp"
+  },
+  {
+    "id": 129266,
+    "title": "Crâne d’obsidienne des vents des cendres",
+    "slug": "crane-dobsidienne-des-vents-cendres",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/07/Crane-des-vents-cendres-d-obsidienne.webp"
+  },
+  {
+    "id": 129265,
+    "title": "Sabre des âmes",
+    "slug": "epee-des-ames",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/07/Epee-des-ames.webp"
+  },
+  {
+    "id": 129264,
+    "title": "Orbe des secrets",
+    "slug": "orbe-des-secrets",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/07/Orbe-des-secrets.webp"
+  },
+  {
+    "id": 128604,
+    "title": "Saphir de sirène maléfique",
+    "slug": "saphir-de-sirene-malefique",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/saphir1.png"
+  },
+  {
+    "id": 128607,
+    "title": "Rubis de sirène maléfique",
+    "slug": "rubis-de-sirene-malefique",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/rubis1.png"
+  },
+  {
+    "id": 128606,
+    "title": "Émeraude de sirène maléfique",
+    "slug": "emeraude-de-sirene-malefique",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/Emeraude1.png"
+  },
+  {
+    "id": 127307,
+    "title": "Cor des vents favorables",
+    "slug": "cor-des-vents-favorables",
+    "img_url": null
+  },
+  {
+    "id": 125350,
+    "title": "Reliquaire du collectionneur",
+    "slug": "reliquaire-du-collectionneur",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Reliquaire-du-collectionneur.png"
+  },
+  {
+    "id": 125349,
+    "title": "Couronne de flammes",
+    "slug": "couronne-de-flammes",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Couronne-de-flammes.png"
+  },
+  {
+    "id": 125345,
+    "title": "Couronne de l’espoir",
+    "slug": "couronne-de-lespoir",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Couronne-de-lespoir.png"
+  },
+  {
+    "id": 125344,
+    "title": "Berceau de la vertu",
+    "slug": "berceau-de-la-vertu",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Berceau-de-la-vertu.png"
+  },
+  {
+    "id": 125342,
+    "title": "Vestige du pouvoir",
+    "slug": "vestige-du-pouvoir",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Vestige-du-pouvoir.png"
+  },
+  {
+    "id": 125335,
+    "title": "Coffre du roi",
+    "slug": "coffre-du-roi",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Coffre-de-roi.png"
+  },
+  {
+    "id": 125325,
+    "title": "Caisse de tissu élégant",
+    "slug": "caisse-de-tissu-elegant",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Caisse-de-tissus-elegants.png"
+  },
+  {
+    "id": 125321,
+    "title": "Caisse de plantes exotiques",
+    "slug": "caisse-de-plantes-exotiques",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Caisse-de-plantes-exotiques.png"
+  },
+  {
+    "id": 125320,
+    "title": "Caisse de diamants immaculés",
+    "slug": "caisse-de-diamants-immacules",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Caisse-de-diamants-immacules.png"
+  },
+  {
+    "id": 125310,
+    "title": "Crâne recherché vicieux",
+    "slug": "crane-recherche-vicieux",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Crane-recherche-vicieux.png"
+  },
+  {
+    "id": 125309,
+    "title": "Crâne recherché corrompu",
+    "slug": "crane-recherche-corrompu",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Crane-recherche-corrompu.png"
+  },
+  {
+    "id": 125306,
+    "title": "Talisman des fortunes magnifiques",
+    "slug": "talisman-des-fortunes-magnifiques",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Talisman-des-fortunes-magnifiques.png"
+  },
+  {
+    "id": 125764,
+    "title": "Buire d’enchantement",
+    "slug": "buire-denchantement",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Buire-denchantement.png"
+  },
+  {
+    "id": 125763,
+    "title": "Œil maléfique",
+    "slug": "oeil-malefique",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/OEil-malefique.png"
+  },
+  {
+    "id": 125762,
+    "title": "Crâne du mauvais sort",
+    "slug": "crane-du-mauvais-sort",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Crane-du-mauvais-sort.png"
+  },
+  {
+    "id": 125761,
+    "title": "Poupée de damnation",
+    "slug": "poupee-de-damnation",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Poupee-de-damnation.png"
+  },
+  {
+    "id": 125760,
+    "title": "Effigie de mutinerie",
+    "slug": "effigie-de-mutinerie",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Effigie-de-mutinerie.png"
+  },
+  {
+    "id": 125352,
+    "title": "Reliquaire scintillant du collectionneur",
+    "slug": "reliquaire-scintillant-du-collectionneur",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Reliquaire-scintillant-du-collectionneur.png"
+  },
+  {
+    "id": 125351,
+    "title": "Reliquaire prospère du collectionneur",
+    "slug": "reliquaire-prospere-du-collectionneur",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Reliquaire-prospere-du-collectionneur.png"
+  },
+  {
+    "id": 125348,
+    "title": "Réceptacle de feu",
+    "slug": "receptacle-de-feu",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Receptacle-de-feu.png"
+  },
+  {
+    "id": 125346,
+    "title": "Cendres de la ruine",
+    "slug": "cendres-de-la-ruine",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Cendre-de-la-ruine.png"
+  },
+  {
+    "id": 125341,
+    "title": "Coffre du roi des cendres",
+    "slug": "coffre-du-roi-des-cendres",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/10/Coffre_du_roi_des_cendres.webp"
+  },
+  {
+    "id": 125340,
+    "title": "Coffre du majorataire cendré",
+    "slug": "coffre-du-majorataire-cendre",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Coffre-du-majorataire-des-cendres.png"
+  },
+  {
+    "id": 125339,
+    "title": "Coffre de l’amiral cendré",
+    "slug": "coffre-de-lamiral-cendre",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Coffre-de-lamiral-des-cendres.png"
+  },
+  {
+    "id": 125337,
+    "title": "Coffre de maître des mers cendré",
+    "slug": "coffre-de-maitre-des-mers-cendre",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Coffre-de-maitre-des-mers-des-cendres.png"
+  },
+  {
+    "id": 125336,
+    "title": "Coffre de marin cendré",
+    "slug": "coffre-de-marin-cendre",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Coffre-de-marin-des-cendres.png"
+  },
+  {
+    "id": 125334,
+    "title": "Coffre du majorataire",
+    "slug": "coffre-du-majorataire",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Coffre-du-majorataire.png"
+  },
+  {
+    "id": 125333,
+    "title": "Coffre de l’amiral",
+    "slug": "coffre-de-lamiral",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Coffre-de-lamiral.png"
+  },
+  {
+    "id": 125331,
+    "title": "Coffre de maître des mers",
+    "slug": "coffre-de-maitre-des-mers",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Coffre-de-maitre-des-mers.png"
+  },
+  {
+    "id": 125330,
+    "title": "Coffre de marin",
+    "slug": "coffre-de-marin",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Coffre-de-marin.png"
+  },
+  {
+    "id": 125329,
+    "title": "Parchemin des eaux inconnues",
+    "slug": "parchemin-des-eaux-inconnues",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Parchemin-des-eaux-inconnues.png"
+  },
+  {
+    "id": 125328,
+    "title": "Parchemin des eaux voilées",
+    "slug": "parchemin-des-eaux-voilees",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Parchemin-des-eaux-voilees.png"
+  },
+  {
+    "id": 125327,
+    "title": "Parchemin des eaux cartographiées",
+    "slug": "parchemin-des-eaux-cartographiees",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Parchemin-des-eaux-cartographiees.png"
+  },
+  {
+    "id": 125326,
+    "title": "Caisse de tissu en fibre de feu",
+    "slug": "caisse-de-tissu-en-fibre-de-feu",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Caisse-de-tissu-en-fibres-de-feu.png"
+  },
+  {
+    "id": 125324,
+    "title": "Caisse de rhum sulfureux",
+    "slug": "caisse-de-rhum-sulfureux",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Caisse-de-rhum-sulfureux.png"
+  },
+  {
+    "id": 125323,
+    "title": "Caisse de rhum prestigieux",
+    "slug": "caisse-de-rhum-prestigieux",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Caisse-de-rhum-prestigieux.png"
+  },
+  {
+    "id": 125322,
+    "title": "Caisse de plantes ardentes",
+    "slug": "caisse-de-plantes-ardentes",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Caisse-de-plantes-ardentes.png"
+  },
+  {
+    "id": 125319,
+    "title": "Œil des âmes voilé",
+    "slug": "oeil-des-ames-voile",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/OEil-des-ames-voile.png"
+  },
+  {
+    "id": 125318,
+    "title": "Œil des âmes omniscient",
+    "slug": "oeil-des-ames-omniscient",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/OEil-des-ames-omniscient.png"
+  },
+  {
+    "id": 125317,
+    "title": "Œil des âmes",
+    "slug": "oeil-des-ames",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/OEil-des-ames.png"
+  },
+  {
+    "id": 125316,
+    "title": "Crâne recherché du roi des cendres",
+    "slug": "crane-recherche-du-roi-des-cendres",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Crane-recherche-du-roi-des-cendres.png"
+  },
+  {
+    "id": 125315,
+    "title": "Crâne recherché vicieux des cendres",
+    "slug": "crane-recherche-vicieux-des-cendres",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Crane-recherche-vicieux-cendre.png"
+  },
+  {
+    "id": 125314,
+    "title": "Crâne recherché corrompu des cendres",
+    "slug": "crane-recherche-corrompu-des-cendres",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Crane-recherche-corrompu-cendre.png"
+  },
+  {
+    "id": 125313,
+    "title": "Crâne recherché abominable des cendres",
+    "slug": "crane-recherche-abominable-des-cendres",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Crane-recherche-abominable-cendre.png"
+  },
+  {
+    "id": 125312,
+    "title": "Crâne recherché de l’ombre des cendres",
+    "slug": "crane-recherche-de-lombre-des-cendres",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Crane-recherche-de-l‘ombre-des-cendres.png"
+  },
+  {
+    "id": 125311,
+    "title": "Crâne recherché du roi courroucé",
+    "slug": "crane-recherche-du-roi-courrouce",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Crane-recherche-du-roi-courrouce.png"
+  },
+  {
+    "id": 125308,
+    "title": "Crâne recherché abominable",
+    "slug": "crane-recherche-abominable",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Crane-recherche-abominable.png"
+  },
+  {
+    "id": 125307,
+    "title": "Crâne recherché de l’ombre",
+    "slug": "crane-recherche-de-lombre",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Crane-recherche-de-l‘ombre.png"
+  },
+  {
+    "id": 125305,
+    "title": "Talisman de grande fortune",
+    "slug": "talisman-de-grande-fortune",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Talisman-de-grande-fortune.png"
+  },
+  {
+    "id": 125304,
+    "title": "Talisman de fortune",
+    "slug": "talisman-de-fortune",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/02/Talisman-de-fortune.png"
+  },
+  {
+    "id": 125641,
+    "title": "Caisse de feux d’artifice de Rare",
+    "slug": "caisse-de-feux-dartifice-de-rare",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/caisse_de_feux_d_artifice_de_rare.webp"
+  },
+  {
+    "id": 122383,
+    "title": "Caisse de feux d’artifice de la mer des Damnés",
+    "slug": "caisse-de-feux-dartifice-de-la-mer-des-damnes",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/caisse_de_feux_d_artifice_de_la_mer_des_damnes.webp"
+  },
+  {
+    "id": 125472,
+    "title": "Clé du chant de sirène",
+    "slug": "cle-du-chant-de-sirene",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/01/clef-chant-sirene.png"
+  },
+  {
+    "id": 125353,
+    "title": "Coffre du chant de sirène",
+    "slug": "coffre-du-chant-de-sirene",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/01/coffre-chant-sirene.png"
+  },
+  {
+    "id": 122387,
+    "title": "Caisse de feux d’artifice d’ancien héritage",
+    "slug": "caisse-de-feux-dartifice-dancien-heritage",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/caisse_de_feux_d_artifice_d_ancien_heritage.webp"
+  },
+  {
+    "id": 122386,
+    "title": "Caisse de feux d’artifice du cœur de la nature",
+    "slug": "caisse-de-feux-dartifice-du-coeur-de-la-nature",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/caisse_de_feux_d_artifice_du_coeur_de_la_nature.webp"
+  },
+  {
+    "id": 122385,
+    "title": "Caisse de feux d’artifice de pillage d’océan",
+    "slug": "caisse-de-feux-dartifice-de-pillage-docean",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/caisse_de_feux_d_artifice_de_pillage_d_ocean.webp"
+  },
+  {
+    "id": 122384,
+    "title": "Caisse de feux d’artifice de vie de pirate",
+    "slug": "caisse-de-feux-dartifice-de-vie-de-pirate",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/caisse_de_feux_d_artifice_de_vie_pirate.webp"
+  },
+  {
+    "id": 122382,
+    "title": "Caisse de feux d’artifice d’ennemis sordides",
+    "slug": "caisse-de-feux-dartifice-dennemis-sordides",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/caisse_de_feux_d_artifice_d_ennemis_sordides.webp"
+  },
+  {
+    "id": 122381,
+    "title": "Caisse de feux d’artifice de la Fortune d’Athéna",
+    "slug": "caisse-de-feux-dartifice-de-la-fortune-dathena",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/caisse_de_feux_d_artifice_de_la_fortune_d_athena.webp"
+  },
+  {
+    "id": 122515,
+    "title": "Caisses d’ossements et de guenilles rouge",
+    "slug": "caisses-dossements-et-de-guenilles-rouge",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/Red_BonedustCrate.png"
+  },
+  {
+    "id": 122514,
+    "title": "Caisses d’ossements et de guenilles verte",
+    "slug": "caisses-dossements-et-de-guenilles-verte",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/Green_BonedustCrate.png"
+  },
+  {
+    "id": 122513,
+    "title": "Caisses d’ossements et de guenilles jaune",
+    "slug": "caisses-dossements-et-de-guenilles-jaune",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/Yellow_BonedustCrate.png"
+  },
+  {
+    "id": 122512,
+    "title": "Caisses d’ossements et de guenilles violette",
+    "slug": "caisses-dossements-et-de-guenilles-violette",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/Purple_BonedustCrate.png"
+  },
+  {
+    "id": 122392,
+    "title": "Manifeste de marchant prospère",
+    "slug": "manifeste-de-marchant-prospere",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/manifeste_de_marchand_prospere.webp"
+  },
+  {
+    "id": 122391,
+    "title": "Manifeste de marchand estimé",
+    "slug": "manifeste-de-marchand-estime",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/manifeste_de_marchand_estime.webp"
+  },
+  {
+    "id": 122390,
+    "title": "Manifeste de marchand éminent",
+    "slug": "manifeste-de-marchand-eminent",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/manifeste_de_marchand_eminent.webp"
+  },
+  {
+    "id": 122389,
+    "title": "Manifeste de marchand respecté",
+    "slug": "manifeste-de-marchand-respecte",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/manifeste_de_marchand_respecte.webp"
+  },
+  {
+    "id": 122330,
+    "title": "Coffre de l’éternel chagrin",
+    "slug": "coffre-de-leternel-chagrin",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/01/coffre-chagrin-eternel.png"
+  },
+  {
+    "id": 124358,
+    "title": "Queue éclaboussante rubis",
+    "slug": "queue-eclaboussante-rubis",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/queue-rubi.png"
+  },
+  {
+    "id": 124357,
+    "title": "Queue éclaboussante rubis trophée",
+    "slug": "queue-eclaboussante-rubis-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/queue-rubi.png"
+  },
+  {
+    "id": 124356,
+    "title": "Queue éclaboussante ensoleillée",
+    "slug": "queue-eclaboussante-ensoleillee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/queue-enso.png"
+  },
+  {
+    "id": 124355,
+    "title": "Queue éclaboussante ensoleillée trophée",
+    "slug": "queue-eclaboussante-ensoleillee-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/queue-enso.png"
+  },
+  {
+    "id": 124354,
+    "title": "Queue éclaboussante indigo",
+    "slug": "queue-eclaboussante-indigo",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/queue-indi.png"
+  },
+  {
+    "id": 124353,
+    "title": "Queue éclaboussante indigo trophée",
+    "slug": "queue-eclaboussante-indigo-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/queue-indi.png"
+  },
+  {
+    "id": 124352,
+    "title": "Queue éclaboussante mousseuse",
+    "slug": "queue-eclaboussante-mousseuse",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Queue-emeraude.png"
+  },
+  {
+    "id": 124351,
+    "title": "Queue éclaboussante mousseuse trophée",
+    "slug": "queue-eclaboussante-mousseuse-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Queue-emeraude.png"
+  },
+  {
+    "id": 124350,
+    "title": "Queue éclaboussante ocrée",
+    "slug": "queue-eclaboussante-ocree",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Queue-ocree.png"
+  },
+  {
+    "id": 124349,
+    "title": "Queue éclaboussante ocrée trophée",
+    "slug": "queue-eclaboussante-ocree-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Queue-ocree.png"
+  },
+  {
+    "id": 124348,
+    "title": "Nageoire d’abondance olive",
+    "slug": "nageoire-dabondance-olive",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Abondance-olive.png"
+  },
+  {
+    "id": 124347,
+    "title": "Nageoire d’abondance olive trophée",
+    "slug": "nageoire-dabondance-olive-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Abondance-olive.png"
+  },
+  {
+    "id": 124346,
+    "title": "Nageoire d’abondance ambrée",
+    "slug": "nageoire-dabondance-ambree",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Abondance-ambre.png"
+  },
+  {
+    "id": 124345,
+    "title": "Nageoire d’abondance ambrée trophée",
+    "slug": "nageoire-dabondance-ambree-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Abondance-ambre.png"
+  },
+  {
+    "id": 124344,
+    "title": "Nageoire d’abondance nuageuse",
+    "slug": "nageoire-dabondance-nuageuse",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Abondance-nuage.png"
+  },
+  {
+    "id": 124343,
+    "title": "Nageoire d’abondance nuageuse trophée",
+    "slug": "nageoire-dabondance-nuageuse-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Abondance-nuage.png"
+  },
+  {
+    "id": 124342,
+    "title": "Nageoire d’abondance aqueuse",
+    "slug": "nageoire-dabondance-aqueuse",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Abondance-aqueuse.png"
+  },
+  {
+    "id": 124341,
+    "title": "Nageoire d’abondance aqueuse trophée",
+    "slug": "nageoire-dabondance-aqueuse-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Abondance-aqueuse.png"
+  },
+  {
+    "id": 124340,
+    "title": "Nageoire d’abondance d’os broyés",
+    "slug": "nageoire-dabondance-dos-broyes",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Abondance-os.png"
+  },
+  {
+    "id": 124339,
+    "title": "Nageoire d’abondance d’os broyés trophée",
+    "slug": "nageoire-dabondance-dos-broyes-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Abondance-os.png"
+  },
+  {
+    "id": 124338,
+    "title": "Écaille ancienne amande",
+    "slug": "ecaille-ancienne-amande",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Ecaille-amande.png"
+  },
+  {
+    "id": 124337,
+    "title": "Écaille ancienne amande trophée",
+    "slug": "ecaille-ancienne-amande-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Ecaille-amande.png"
+  },
+  {
+    "id": 124336,
+    "title": "Écaille ancienne saphir",
+    "slug": "ecaille-ancienne-saphir",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Ecaille-saphir.png"
+  },
+  {
+    "id": 124335,
+    "title": "Écaille ancienne saphir trophée",
+    "slug": "ecaille-ancienne-saphir-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Ecaille-saphir.png"
+  },
+  {
+    "id": 124334,
+    "title": "Écaille ancienne de fumée",
+    "slug": "ecaille-ancienne-de-fumee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Ecaille-fumee.png"
+  },
+  {
+    "id": 124333,
+    "title": "Écaille ancienne de fumée trophée",
+    "slug": "ecaille-ancienne-de-fumee-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Ecaille-fumee.png"
+  },
+  {
+    "id": 124332,
+    "title": "Écaille ancienne étoilée",
+    "slug": "ecaille-ancienne-etoilee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Ecaille-etoilee.png"
+  },
+  {
+    "id": 124331,
+    "title": "Écaille ancienne étoilée trophée",
+    "slug": "ecaille-ancienne-etoilee-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Ecaille-etoilee.png"
+  },
+  {
+    "id": 124330,
+    "title": "Écaille ancienne osseuse",
+    "slug": "ecaille-ancienne-osseuse",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Ecaille-os.png"
+  },
+  {
+    "id": 124329,
+    "title": "Écaille ancienne osseuse trophée",
+    "slug": "ecaille-ancienne-osseuse-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Ecaille-os.png"
+  },
+  {
+    "id": 124328,
+    "title": "Déferlante mordorée",
+    "slug": "deferlante-mordoree",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Deferlande-mordo.png"
+  },
+  {
+    "id": 124327,
+    "title": "Déferlante mordorée trophée",
+    "slug": "deferlante-mordoree-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Deferlande-mordo.png"
+  },
+  {
+    "id": 124326,
+    "title": "Déferlante sablonneuse",
+    "slug": "deferlante-sablonneuse",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Deferlande-sablo.png"
+  },
+  {
+    "id": 124325,
+    "title": "Déferlante sablonneuse trophée",
+    "slug": "deferlante-sablonneuse-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Deferlande-sablo.png"
+  },
+  {
+    "id": 124324,
+    "title": "Déferlante océanique",
+    "slug": "deferlante-oceanique",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Deferlande-oce.png"
+  },
+  {
+    "id": 124323,
+    "title": "Déferlante océanique trophée",
+    "slug": "deferlante-oceanique-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Deferlande-oce.png"
+  },
+  {
+    "id": 124322,
+    "title": "Déferlante coralienne",
+    "slug": "deferlante-coralienne",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Deferlande-cora.png"
+  },
+  {
+    "id": 124321,
+    "title": "Déferlante coralienne trophée",
+    "slug": "deferlante-coralienne-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Deferlande-cora.png"
+  },
+  {
+    "id": 124320,
+    "title": "Déferlante vaseuse",
+    "slug": "deferlante-vaseuse",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Deferlande-vaseuse.png"
+  },
+  {
+    "id": 124319,
+    "title": "Déferlante vaseuse trophée",
+    "slug": "deferlante-vaseuse-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Deferlande-vaseuse.png"
+  },
+  {
+    "id": 124318,
+    "title": "Poisson-diable cendreux",
+    "slug": "poisson-diable-cendreux",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Manta-cendre.png"
+  },
+  {
+    "id": 124317,
+    "title": "Poisson-diable cendreux trophée",
+    "slug": "poisson-diable-cendreux-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Manta-cendre.png"
+  },
+  {
+    "id": 124316,
+    "title": "Poisson-diable des coquillages",
+    "slug": "poisson-diable-des-coquillages",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Manta-coquille.png"
+  },
+  {
+    "id": 124315,
+    "title": "Poisson-diable des coquillages trophée",
+    "slug": "poisson-diable-des-coquillages-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Manta-coquille.png"
+  },
+  {
+    "id": 124314,
+    "title": "Poisson-diable de lave",
+    "slug": "poisson-diable-de-lave",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Manta-lave.png"
+  },
+  {
+    "id": 124313,
+    "title": "Poisson-diable de lave trophée",
+    "slug": "poisson-diable-de-lave-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Manta-lave.png"
+  },
+  {
+    "id": 124312,
+    "title": "Poisson-diable embrasé",
+    "slug": "poisson-diable-embrase",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Manta-embra.png"
+  },
+  {
+    "id": 124311,
+    "title": "Poisson-diable embrasé trophée",
+    "slug": "poisson-diable-embrase-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Manta-embra.png"
+  },
+  {
+    "id": 124310,
+    "title": "Poisson-diable de Forsaken",
+    "slug": "poisson-diable-de-forsaken",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Manta-forsaken.png"
+  },
+  {
+    "id": 124309,
+    "title": "Poisson-diable de Forsaken trophée",
+    "slug": "poisson-diable-de-forsaken-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Manta-forsaken.png"
+  },
+  {
+    "id": 124308,
+    "title": "Écumeur des îles de pierre",
+    "slug": "ecumeur-des-iles-de-pierre",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/ecu-pierre.png"
+  },
+  {
+    "id": 124307,
+    "title": "Écumeur des îles de pierre trophée",
+    "slug": "ecumeur-des-iles-de-pierre-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/ecu-pierre.png"
+  },
+  {
+    "id": 124306,
+    "title": "Écumeur des îles de mousse",
+    "slug": "ecumeur-des-iles-de-mousse",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/ecu-mouss.png"
+  },
+  {
+    "id": 124305,
+    "title": "Écumeur des îles de mousse trophée",
+    "slug": "ecumeur-des-iles-de-mousse-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/ecu-mouss.png"
+  },
+  {
+    "id": 124304,
+    "title": "Écumeur des îles de miel",
+    "slug": "ecumeur-des-iles-de-miel",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/ecu-miel.png"
+  },
+  {
+    "id": 124303,
+    "title": "Écumeur des îles de miel trophée",
+    "slug": "ecumeur-des-iles-de-miel-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/ecu-miel.png"
+  },
+  {
+    "id": 124302,
+    "title": "Écumeur des îles d’améthyste",
+    "slug": "ecumeur-des-iles-damethyste",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/ecu-amethyste.png"
+  },
+  {
+    "id": 124301,
+    "title": "Écumeur des îles d’améthyste trophée",
+    "slug": "ecumeur-des-iles-damethyste-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/ecu-amethyste.png"
+  },
+  {
+    "id": 124300,
+    "title": "Écumeur des îles de jais",
+    "slug": "ecumeur-des-iles-de-jais",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/ecu-jais.png"
+  },
+  {
+    "id": 124299,
+    "title": "Écumeur des îles de jais trophée",
+    "slug": "ecumeur-des-iles-de-jais-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/ecu-jais.png"
+  },
+  {
+    "id": 124298,
+    "title": "Houle charbonneuse",
+    "slug": "houle-charbonneuse",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Houle-charb.png"
+  },
+  {
+    "id": 124297,
+    "title": "Houle charbonneuse trophée",
+    "slug": "houle-charbonneuse-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Houle-charb.png"
+  },
+  {
+    "id": 124296,
+    "title": "Houle d’orchidée",
+    "slug": "houle-dorchidee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Houle-orchi.png"
+  },
+  {
+    "id": 124295,
+    "title": "Houle d’orchidée trophée",
+    "slug": "houle-dorchidee-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Houle-orchi.png"
+  },
+  {
+    "id": 124294,
+    "title": "Houle de bronze",
+    "slug": "houle-de-bronze",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Houle-bronze.png"
+  },
+  {
+    "id": 124293,
+    "title": "Houle de bronze trophée",
+    "slug": "houle-de-bronze-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Houle-bronze.png"
+  },
+  {
+    "id": 124292,
+    "title": "Houle lunaire",
+    "slug": "houle-lunaire",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Houle-lunaire.png"
+  },
+  {
+    "id": 124291,
+    "title": "Houle lunaire trophée",
+    "slug": "houle-lunaire-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Houle-lunaire.png"
+  },
+  {
+    "id": 124290,
+    "title": "Houle brillante",
+    "slug": "houle-brillante",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Houle-brillante.png"
+  },
+  {
+    "id": 124289,
+    "title": "Houle brillante trophée",
+    "slug": "houle-brillante-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Houle-brillante.png"
+  },
+  {
+    "id": 124288,
+    "title": "Branchie belliqueuse de jade",
+    "slug": "branchie-belliqueuse-de-jade",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Branch-jade.png"
+  },
+  {
+    "id": 124287,
+    "title": "Branchie belliqueuse de jade trophée",
+    "slug": "branchie-belliqueuse-de-jade-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Branch-jade.png"
+  },
+  {
+    "id": 124286,
+    "title": "Branchie belliqueuse des cieux",
+    "slug": "branchie-belliqueuse-des-cieux",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Branch-cieux.png"
+  },
+  {
+    "id": 124285,
+    "title": "Branchie belliqueuse des cieux trophée",
+    "slug": "branchie-belliqueuse-des-cieux-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Branch-cieux.png"
+  },
+  {
+    "id": 124284,
+    "title": "Branchie belliqueuse de rhum",
+    "slug": "branchie-belliqueuse-de-rhum",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Branch-rhum.png"
+  },
+  {
+    "id": 124283,
+    "title": "Branchie belliqueuse de rhum trophée",
+    "slug": "branchie-belliqueuse-de-rhum-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Branch-rhum.png"
+  },
+  {
+    "id": 124282,
+    "title": "Branchie belliqueuse aigre-douce",
+    "slug": "branchie-belliqueuse-aigre-douce",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Branch-aigre.png"
+  },
+  {
+    "id": 124281,
+    "title": "Branchie belliqueuse aigre-douce trophée",
+    "slug": "branchie-belliqueuse-aigre-douce-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Branch-aigre.png"
+  },
+  {
+    "id": 124280,
+    "title": "Branchie belliqueuse sablonneuse",
+    "slug": "branchie-belliqueuse-sablonneuse",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Branch-sable.png"
+  },
+  {
+    "id": 124279,
+    "title": "Branchie belliqueuse sablonneuse trophée",
+    "slug": "branchie-belliqueuse-sablonneuse-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Branch-sable.png"
+  },
+  {
+    "id": 124278,
+    "title": "Naufrageur de rose",
+    "slug": "naufrageur-de-rose",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Naufra-rose.png"
+  },
+  {
+    "id": 124277,
+    "title": "Naufrageur de rose trophée",
+    "slug": "naufrageur-de-rose-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Naufra-rose.png"
+  },
+  {
+    "id": 124276,
+    "title": "Naufrageur des cieux funestes",
+    "slug": "naufrageur-des-cieux-funestes",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Naufra-cieux.png"
+  },
+  {
+    "id": 124275,
+    "title": "Naufrageur des cieux funestes trophée",
+    "slug": "naufrageur-des-cieux-funestes-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Naufra-cieux.png"
+  },
+  {
+    "id": 124274,
+    "title": "Naufrageur ensoleillé",
+    "slug": "naufrageur-ensoleille",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Naufra-enso.png"
+  },
+  {
+    "id": 124273,
+    "title": "Naufrageur ensoleillé trophée",
+    "slug": "naufrageur-ensoleille-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Naufra-enso.png"
+  },
+  {
+    "id": 124272,
+    "title": "Naufrageur lunaire",
+    "slug": "naufrageur-lunaire",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Naufra-lune.png"
+  },
+  {
+    "id": 124271,
+    "title": "Naufrageur lunaire trophée",
+    "slug": "naufrageur-lunaire-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Naufra-lune.png"
+  },
+  {
+    "id": 124270,
+    "title": "Naufrageur enneigé",
+    "slug": "naufrageur-enneige",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Naufra-neige.png"
+  },
+  {
+    "id": 124269,
+    "title": "Naufrageur enneigé trophée",
+    "slug": "naufrageur-enneige-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Naufra-neige.png"
+  },
+  {
+    "id": 124268,
+    "title": "Tempête des mers ancienne",
+    "slug": "tempete-des-mers-ancienne",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Tempete-ancienne.png"
+  },
+  {
+    "id": 124267,
+    "title": "Tempête des mers ancienne trophée",
+    "slug": "tempete-des-mers-ancienne-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Tempete-ancienne.png"
+  },
+  {
+    "id": 124266,
+    "title": "Tempête des mers sauvage",
+    "slug": "tempete-des-mers-sauvage",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Tempete-sauvage.png"
+  },
+  {
+    "id": 124265,
+    "title": "Tempête des mers sauvage trophée",
+    "slug": "tempete-des-mers-sauvage-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Tempete-sauvage.png"
+  },
+  {
+    "id": 124264,
+    "title": "Tempête des mers côtière",
+    "slug": "tempete-des-mers-cotiere",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Tempete-cotiere.png"
+  },
+  {
+    "id": 124263,
+    "title": "Tempête des mers côtière trophée",
+    "slug": "tempete-des-mers-cotiere-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Tempete-cotiere.png"
+  },
+  {
+    "id": 124262,
+    "title": "Tempête des mers du crépuscule",
+    "slug": "tempete-des-mers-du-crepuscule",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Tempete-crepu.png"
+  },
+  {
+    "id": 124261,
+    "title": "Tempête des mers du crépuscule trophée",
+    "slug": "tempete-des-mers-du-crepuscule-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Tempete-crepu.png"
+  },
+  {
+    "id": 124260,
+    "title": "Tempête des mers d’ombre",
+    "slug": "tempete-des-mers-dombre",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Tempete-ombre.png"
+  },
+  {
+    "id": 124259,
+    "title": "Tempête des mers d’ombre trophée",
+    "slug": "tempete-des-mers-dombre-trophee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Tempete-ombre.png"
+  },
+  {
+    "id": 124258,
+    "title": "Cochon",
+    "slug": "cochon",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Cote-de-porc-cuit-.png"
+  },
+  {
+    "id": 124257,
+    "title": "Poule",
+    "slug": "poule",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/poulet-cuit.png"
+  },
+  {
+    "id": 124256,
+    "title": "Serpent",
+    "slug": "serpent",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/serpent-cuit.png"
+  },
+  {
+    "id": 124255,
+    "title": "Requin",
+    "slug": "requin",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/Shark-cuit.png"
+  },
+  {
+    "id": 124254,
+    "title": "Mégalodon",
+    "slug": "megalodon",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/meg-cuit.png"
+  },
+  {
+    "id": 124253,
+    "title": "Kraken",
+    "slug": "kraken",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/kraken-cuit.png"
+  },
+  {
+    "id": 124252,
+    "title": "Vieux chapeau",
+    "slug": "vieux-chapeau",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/vieux-chapeau.png"
+  },
+  {
+    "id": 124251,
+    "title": "Vieux crâne",
+    "slug": "vieux-crane",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/vieux-crane.png"
+  },
+  {
+    "id": 124250,
+    "title": "Vieille botte",
+    "slug": "vieille-botte",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/vieille-botte.png"
+  },
+  {
+    "id": 124249,
+    "title": "Arêtes",
+    "slug": "aretes",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/11/arete.png"
+  },
+  {
+    "id": 122527,
+    "title": "Boîte des merveilles",
+    "slug": "boite-des-merveilles",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/Box_of_Wondrous_Secrets.png"
+  },
+  {
+    "id": 122526,
+    "title": "Saphir de sirène",
+    "slug": "saphir-de-sirene",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/saphir.png"
+  },
+  {
+    "id": 122525,
+    "title": "Émeraude de sirène",
+    "slug": "emeraude-de-sirene",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/emeraude.png"
+  },
+  {
+    "id": 122524,
+    "title": "Rubis de sirène",
+    "slug": "rubis-de-sirene",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/rubis.png"
+  },
+  {
+    "id": 122520,
+    "title": "Souffle de la mer saphir",
+    "slug": "souffle-de-la-mer-saphir",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/Souffle-de-la-mer-saphir.png"
+  },
+  {
+    "id": 122519,
+    "title": "Souffle de la mer émeraude",
+    "slug": "souffle-de-la-mer-emeraude",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/Souffle-de-la-mer-emeraude.png"
+  },
+  {
+    "id": 122518,
+    "title": "Souffle de la mer rubis",
+    "slug": "souffle-de-la-mer-rubis",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/Souffle-de-la-mer-rubis.png"
+  },
+  {
+    "id": 122517,
+    "title": "Coffre du collectionneur",
+    "slug": "coffre-de-collectionneur",
+    "img_url": "https://sotfr.net/wp-content/uploads/2024/12/deguisement_de_coffre_au_tresor.webp"
+  },
+  {
+    "id": 122516,
+    "title": "Coffre de corail du Collectionneur",
+    "slug": "coffre-de-collectionneur-de-corail",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffre_de_corail_du_collectionneur.webp"
+  },
+  {
+    "id": 122511,
+    "title": "Tridents des Sombres Marées",
+    "slug": "tridents-des-sombres-marees",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/trident.webp"
+  },
+  {
+    "id": 122510,
+    "title": "Crâne du chant de sirène maléfique",
+    "slug": "crane-du-chant-de-sirene-malefique",
+    "img_url": "https://sotfr.net/wp-content/uploads/2023/11/Crane-du-chant-des-sirenes.png"
+  },
+  {
+    "id": 122509,
+    "title": "Coffre cendré",
+    "slug": "coffre-cendre",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffre_cendre.webp"
+  },
+  {
+    "id": 122508,
+    "title": "Clé des cendres",
+    "slug": "cle-des-cendres",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/cle_cendree.webp"
+  },
+  {
+    "id": 122507,
+    "title": "Crâne rituel",
+    "slug": "crane-rituel",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/crane_rituel.webp"
+  },
+  {
+    "id": 122506,
+    "title": "Crâne du Destin",
+    "slug": "crane-du-destin",
+    "img_url": "https://sotfr.net/wp-content/uploads/2023/04/Crane-de-la-destinee.png"
+  },
+  {
+    "id": 122505,
+    "title": "Tome des malédictions I",
+    "slug": "tome-des-maledictions-i",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/tome_de_malediction_i.webp"
+  },
+  {
+    "id": 122504,
+    "title": "Tome des malédictions II",
+    "slug": "tome-des-maledictions-ii",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/tome_de_malediction_ii.webp"
+  },
+  {
+    "id": 122503,
+    "title": "Tome des malédictions III",
+    "slug": "tome-des-maledictions-iii",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/tome_de_malediction_iii.webp"
+  },
+  {
+    "id": 122502,
+    "title": "Tome des malédictions IV",
+    "slug": "tome-des-maledictions-iv",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/tome_de_malediction_iv.webp"
+  },
+  {
+    "id": 122501,
+    "title": "Tome des malédictions V",
+    "slug": "tome-des-maledictions-v",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/tome_de_malediction_v.webp"
+  },
+  {
+    "id": 122500,
+    "title": "Tome de puissance I",
+    "slug": "tome-de-puissance-i",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/tome_de_pouvoir_i.webp"
+  },
+  {
+    "id": 122499,
+    "title": "Tome de puissance II",
+    "slug": "tome-de-puissance-ii",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/tome_de_pouvoir_ii.webp"
+  },
+  {
+    "id": 122498,
+    "title": "Tome de puissance III",
+    "slug": "tome-de-puissance-iii",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/tome_de_pouvoir_iii.webp"
+  },
+  {
+    "id": 122497,
+    "title": "Tome de puissance IV",
+    "slug": "tome-de-puissance-iv",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/tome_de_pouvoir_iv.webp"
+  },
+  {
+    "id": 122496,
+    "title": "Tome de puissance V",
+    "slug": "tome-de-puissance-v",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/tome_de_pouvoir_v.webp"
+  },
+  {
+    "id": 122495,
+    "title": "Tome de feu I",
+    "slug": "tome-de-feu-i",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/tome_de_feu_i.webp"
+  },
+  {
+    "id": 122494,
+    "title": "Tome de feu II",
+    "slug": "tome-de-feu-ii",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/tome_de_feu_ii.webp"
+  },
+  {
+    "id": 122493,
+    "title": "Tome de feu III",
+    "slug": "tome-de-feu-iii",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/tome_de_feu_iii.webp"
+  },
+  {
+    "id": 122492,
+    "title": "Tome de feu IV",
+    "slug": "tome-de-feu-iv",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/tome_de_feu_iv.webp"
+  },
+  {
+    "id": 122491,
+    "title": "Tome de feu V",
+    "slug": "tome-de-feu-v",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/tome_de_feu_v.webp"
+  },
+  {
+    "id": 122490,
+    "title": "Tome de résurrection I",
+    "slug": "tome-de-resurrection-i",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/tome_de_resurrection_i.webp"
+  },
+  {
+    "id": 122489,
+    "title": "Tome de résurrection II",
+    "slug": "tome-de-resurrection-ii",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/tome_de_resurrection_ii.webp"
+  },
+  {
+    "id": 122488,
+    "title": "Tome de résurrection III",
+    "slug": "tome-de-resurrection-iii",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/tome_de_resurrection_iii.webp"
+  },
+  {
+    "id": 122487,
+    "title": "Tome de résurrection IV",
+    "slug": "tome-de-resurrection-iv",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/tome_de_resurrection_iv.webp"
+  },
+  {
+    "id": 122486,
+    "title": "Tome de résurrection V",
+    "slug": "tome-de-resurrection-v",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/tome_de_resurrection_v.webp"
+  },
+  {
+    "id": 122485,
+    "title": "Coffre de la faucheuse",
+    "slug": "coffre-de-la-mort",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/coffre_de_la_mort.png"
+  },
+  {
+    "id": 122484,
+    "title": "Prime de la faucheuse",
+    "slug": "prime-de-la-mort",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/Prime_de_la_mort.png"
+  },
+  {
+    "id": 122483,
+    "title": "Modeste présent",
+    "slug": "modeste-present",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/modeste_present.webp"
+  },
+  {
+    "id": 122482,
+    "title": "Présent généreux",
+    "slug": "present-genereux",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/present_genereux.webp"
+  },
+  {
+    "id": 122481,
+    "title": "Pavillon d’émissaire brisé (Le vôtre)",
+    "slug": "pavillon-demissaire-brise-le-votre",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/pavillon_d_emissaire_brise.webp"
+  },
+  {
+    "id": 122480,
+    "title": "Pavillon d’émissaire brisé (Niveau I)",
+    "slug": "pavillon-demissaire-brise-niveau-i",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/pavillon_d_emissaire_brise.webp"
+  },
+  {
+    "id": 122479,
+    "title": "Pavillon d’émissaire brisé (Niveau II)",
+    "slug": "pavillon-demissaire-brise-niveau-ii",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/pavillon_d_emissaire_brise.webp"
+  },
+  {
+    "id": 122478,
+    "title": "Pavillon d’émissaire brisé (Niveau III)",
+    "slug": "pavillon-demissaire-brise-niveau-iii",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/pavillon_d_emissaire_brise.webp"
+  },
+  {
+    "id": 122477,
+    "title": "Pavillon d’émissaire brisé (Niveau IV)",
+    "slug": "pavillon-demissaire-brise-niveau-vi",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/pavillon_d_emissaire_brise.webp"
+  },
+  {
+    "id": 122476,
+    "title": "Pavillon d’émissaire brisé (Niveau V)",
+    "slug": "pavillon-demissaire-brise-niveau-v",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/pavillon_d_emissaire_brise.webp"
+  },
+  {
+    "id": 122475,
+    "title": "Journal de capitaine (Le vôtre)",
+    "slug": "journal-de-capitaine-le-votre",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/09/Journal-de-capitaine-Notoire.png"
+  },
+  {
+    "id": 122474,
+    "title": "Journal de capitaine remarquable",
+    "slug": "journal-de-capitaine-remarquable",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/09/Journal-de-capitaine-Notoire.png"
+  },
+  {
+    "id": 122473,
+    "title": "Journal de capitaine accompli",
+    "slug": "journal-de-capitaine-accompli",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/09/Journal-de-capitaine-Notoire.png"
+  },
+  {
+    "id": 122472,
+    "title": "Journal de capitaine admirable",
+    "slug": "journal-de-capitaine-admirable",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/09/Journal-de-capitaine-Notoire.png"
+  },
+  {
+    "id": 122471,
+    "title": "Journal de capitaine extraordinaire",
+    "slug": "journal-de-capitaine-extraordinaire",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/09/Journal-de-capitaine-Notoire.png"
+  },
+  {
+    "id": 122470,
+    "title": "Coffre des légendes",
+    "slug": "coffre-des-legendes",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/01/Athena.png"
+  },
+  {
+    "id": 122469,
+    "title": "Coffre des légendes des cendres",
+    "slug": "coffre-des-legendes-des-cendres",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/01/Athena-cendre.png"
+  },
+  {
+    "id": 122468,
+    "title": "Calice d’ancienne fortune",
+    "slug": "calice-dancienne-fortune",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/calice-dancienne-fortune.png"
+  },
+  {
+    "id": 122467,
+    "title": "Relique dorée d’ancienne fortune",
+    "slug": "relique-doree-dancienne-fortune",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/Relique-dancienne-fortune.png"
+  },
+  {
+    "id": 122466,
+    "title": "Crâne d’ancienne fortune",
+    "slug": "crane-dancienne-fortune",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/crane_dancienne_fortune.png"
+  },
+  {
+    "id": 122465,
+    "title": "Crâne sordide d’ancienne fortune",
+    "slug": "crane-sordide-dancienne-fortune",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/crane_sordide_dancienne_fortune.png"
+  },
+  {
+    "id": 122464,
+    "title": "Caisse de voyages légendaires",
+    "slug": "caisse-de-voyages-legendaires",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/athena_crate.png"
+  },
+  {
+    "id": 122463,
+    "title": "Baril d’ancienne poudre noire",
+    "slug": "baril-dancienne-pourdre-noire",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/athena_keg.png"
+  },
+  {
+    "id": 122462,
+    "title": "Urne de fortune légendaire",
+    "slug": "urne-de-fortune-legendaire",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/04/Sentinelle-de-la-fortune-legendaire.png"
+  },
+  {
+    "id": 122461,
+    "title": "Relique d’Athéna",
+    "slug": "relique-dathena",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/04/Relique-dathena.png"
+  },
+  {
+    "id": 122460,
+    "title": "Artéfact de faim légendaire",
+    "slug": "artefact-de-faim-legendaire",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/04/Artefact-davidite-legendaire.png"
+  },
+  {
+    "id": 122459,
+    "title": "Crâne de la bénédiction d’Athéna",
+    "slug": "crane-de-la-benediction-dathena",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/04/Crane-de-la-benediction-legendaire.png"
+  },
+  {
+    "id": 122458,
+    "title": "Jarre d’encens d’Athéna",
+    "slug": "jarre-dencens-dathena",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/04/Jarre-dencens-dathena.png"
+  },
+  {
+    "id": 122457,
+    "title": "Offrande de marchandises légendaires",
+    "slug": "offrande-de-marchandises-legendaires",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/04/Offrande-de-marchandises-legendaire.png"
+  },
+  {
+    "id": 122456,
+    "title": "Pavillon d’émissaire des os de la faucheuse brisé (Niveau I)",
+    "slug": "pavillon-demissaire-des-os-de-la-faucheuse-brise-niveau-i",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/pavillon_d_emissaire_des_os_de_la_faucheuse_brise.webp"
+  },
+  {
+    "id": 122455,
+    "title": "Pavillon d’émissaire des os de la faucheuse brisé (Niveau II)",
+    "slug": "pavillon-demissaire-des-os-de-la-faucheuse-brise-niveau-ii",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/pavillon_d_emissaire_des_os_de_la_faucheuse_brise.webp"
+  },
+  {
+    "id": 122454,
+    "title": "Pavillon d’émissaire des os de la faucheuse brisé (Niveau III)",
+    "slug": "pavillon-demissaire-des-os-de-la-faucheuse-brise-niveau-iii",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/pavillon_d_emissaire_des_os_de_la_faucheuse_brise.webp"
+  },
+  {
+    "id": 122453,
+    "title": "Pavillon d’émissaire des os de la faucheuse brisé (Niveau IV)",
+    "slug": "pavillon-demissaire-des-os-de-la-faucheuse-brise-niveau-iv",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/pavillon_d_emissaire_des_os_de_la_faucheuse_brise.webp"
+  },
+  {
+    "id": 122452,
+    "title": "Pavillon d’émissaire des os de la faucheuse brisé (Niveau V)",
+    "slug": "pavillon-demissaire-des-os-de-la-faucheuse-brise-niveau-v",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/pavillon_d_emissaire_des_os_de_la_faucheuse_brise.webp"
+  },
+  {
+    "id": 122451,
+    "title": "Crâne recherché abject",
+    "slug": "crane-recherche-abject",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/crane_recherche_abject.webp"
+  },
+  {
+    "id": 122450,
+    "title": "Crâne recherché vil",
+    "slug": "crane-recherche-vil",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/crane_recherche_disgracieux.webp"
+  },
+  {
+    "id": 122449,
+    "title": "Crâne recherché infâme",
+    "slug": "crane-recherche-infame",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/crane_recherche_infame-1.webp"
+  },
+  {
+    "id": 122448,
+    "title": "Crâne recherché sordide",
+    "slug": "crane-recherche-sordide",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/crane_recherche_sordide.webp"
+  },
+  {
+    "id": 122447,
+    "title": "Crâne corail abject",
+    "slug": "crane-corail-abject",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/crane_corail_abject.webp"
+  },
+  {
+    "id": 122446,
+    "title": "Crâne corail vil",
+    "slug": "crane-corail-vil",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/crane_corail_vil.webp"
+  },
+  {
+    "id": 122445,
+    "title": "Crâne corail infâme",
+    "slug": "crane-corail-infame",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/crane_corail_infame.webp"
+  },
+  {
+    "id": 122444,
+    "title": "Crâne corail sordide",
+    "slug": "crane-corail-sordide",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/crane_corail_sordide.webp"
+  },
+  {
+    "id": 122443,
+    "title": "Crâne recherché abject cendré",
+    "slug": "crane-recherche-abject-cendre",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/crane_recherche_abject_cendre.webp"
+  },
+  {
+    "id": 122442,
+    "title": "Crâne recherché vil cendré",
+    "slug": "crane-recherche-vil-cendre",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/crane_recherche_disgracieux_cendre.webp"
+  },
+  {
+    "id": 122441,
+    "title": "Crâne recherché infâme cendré",
+    "slug": "crane-recherche-infame-cendre",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/crane_recherche_infame_cendre.webp"
+  },
+  {
+    "id": 122440,
+    "title": "Crâne recherché sordide cendré",
+    "slug": "crane-recherche-sordide-cendre",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/crane_recherche_sordide_cendre.webp"
+  },
+  {
+    "id": 122439,
+    "title": "Crâne des damnés",
+    "slug": "crane-des-damnes",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/crane_des_damnes.webp"
+  },
+  {
+    "id": 122438,
+    "title": "Crâne de capitaine des Damnés",
+    "slug": "crane-de-capitaine-des-damnes",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/crane_de_capitaine_des_damnes.webp"
+  },
+  {
+    "id": 122437,
+    "title": "Crâne de capitaine squelette",
+    "slug": "crane-de-capitaine-squelette",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/crane_de_capitaine_squelette.webp"
+  },
+  {
+    "id": 122436,
+    "title": "Crâne de place forte",
+    "slug": "crane-de-place-forte",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/crane_de_place_forte.webp"
+  },
+  {
+    "id": 122435,
+    "title": "Crâne des vents cendrés",
+    "slug": "crane-des-vents-des-cendres",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/crane_des_vents_des_cendres.webp"
+  },
+  {
+    "id": 122434,
+    "title": "Crâne du Collectionneur d’Or",
+    "slug": "crane-du-collectionneur-dor",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/crane_du_collectionneur_d_or.webp"
+  },
+  {
+    "id": 122433,
+    "title": "Minicoffre de grog vieilli",
+    "slug": "minicoffre-de-grog-vieilli",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/minicoffre_de_grog_vieilli.webp"
+  },
+  {
+    "id": 122432,
+    "title": "Minicoffre de café de jadis",
+    "slug": "minicoffre-de-cafe-de-jadis",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/minicoffre_de_cafe_de_jadis.webp"
+  },
+  {
+    "id": 122431,
+    "title": "Minicoffre de métaux galvaudés",
+    "slug": "minicoffre-de-metaux-galvaudes",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/minicoffre_de_metaux_galvaudes.webp"
+  },
+  {
+    "id": 122430,
+    "title": "Minicoffre de joyaux oubliés",
+    "slug": "minicoffre-de-joyaux-oublies",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/minicoffre_de_joyaux_oublies.webp"
+  },
+  {
+    "id": 122429,
+    "title": "Caisse de sucre raffiné",
+    "slug": "caisse-de-sucre-raffine",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/caisse_de_sucre_raffine.webp"
+  },
+  {
+    "id": 122428,
+    "title": "Caisse de thé rare",
+    "slug": "caisse-de-the-rare",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/caisse_de_the_rare.webp"
+  },
+  {
+    "id": 122427,
+    "title": "Caisse de soie exotique",
+    "slug": "caisse-de-soie-exotique",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/caisse_de_soie_exotique.webp"
+  },
+  {
+    "id": 122426,
+    "title": "Caisse d’épices exquises",
+    "slug": "caisse-depices-exquises",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/caisse_d_epices_exquises.webp"
+  },
+  {
+    "id": 122425,
+    "title": "Caisse de vieille poudre d’os",
+    "slug": "caisse-de-vieille-poudre-dos",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/caisse_de_vieille_poudre_d_os.webp"
+  },
+  {
+    "id": 122424,
+    "title": "Cendres des damnés",
+    "slug": "cendres-de-damnes",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/Caisse-cendre-damnes.png"
+  },
+  {
+    "id": 122423,
+    "title": "Caisse de boulets des damnés",
+    "slug": "caisse-de-boulets-des-damnes",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/01/Caisse-de-boulets-des-damnes.png"
+  },
+  {
+    "id": 122422,
+    "title": "Caisse de stockage des damnés",
+    "slug": "caisse-de-stockage-des-damnes",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/Caisse-de-stockage-des-damnes.png"
+  },
+  {
+    "id": 122421,
+    "title": "Caisse de pierres volcaniques",
+    "slug": "caisse-de-pierres-volcaniques",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/Pierre-volca.png"
+  },
+  {
+    "id": 122420,
+    "title": "Caisse de minerai raffiné",
+    "slug": "caisse-de-minerai-raffine",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/Minerais-raf.png"
+  },
+  {
+    "id": 122419,
+    "title": "Caisse de minéraux extraordinaires",
+    "slug": "caisse-de-mineraux-extraordinaires",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/minerai-extra.png"
+  },
+  {
+    "id": 122418,
+    "title": "Caisse de pierres précieuses",
+    "slug": "caisse-de-pierres-precieuses",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/Pierre-precieuses.png"
+  },
+  {
+    "id": 122417,
+    "title": "Caisse de plantes",
+    "slug": "caisse-de-plantes",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/Plantes.png"
+  },
+  {
+    "id": 122416,
+    "title": "Caisse de tissu",
+    "slug": "caisse-de-tissu",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/tissu_normal.png"
+  },
+  {
+    "id": 122415,
+    "title": "Caisse de bouteilles de rhum",
+    "slug": "caisse-de-bouteilles-de-rhum",
+    "img_url": null
+  },
+  {
+    "id": 122414,
+    "title": "Caisse de plantes diaboliques",
+    "slug": "caisse-de-plantes-diaboliques",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/caisse_de_plantes_diaboliques.png"
+  },
+  {
+    "id": 122413,
+    "title": "Caisse de tissu diabolique",
+    "slug": "caisse-de-tissu-diapolique",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/caisse_en_tissu_diabolique.png"
+  },
+  {
+    "id": 122412,
+    "title": "Caisse de bouteilles de rhum diaboliques",
+    "slug": "caisse-de-bouteilles-de-rhum-diaboliques",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/caisse_de_bouteilles_de_rhum_diaboliques.png"
+  },
+  {
+    "id": 122411,
+    "title": "Caisse de fruits",
+    "slug": "caisse-de-fruits",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/caisse_de_fruits.webp"
+  },
+  {
+    "id": 122410,
+    "title": "Caisse de boulets de canon",
+    "slug": "caisse-de-boulets-de-canon",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/caisse_de_boulets_de_canon.webp"
+  },
+  {
+    "id": 122409,
+    "title": "Caisse de bois",
+    "slug": "caisse-de-bois",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/caisse_de_bois.webp"
+  },
+  {
+    "id": 122408,
+    "title": "Poule à plumage blanc",
+    "slug": "poule-a-plumage-blanc",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/poule_a_plumage_blanc.webp"
+  },
+  {
+    "id": 122407,
+    "title": "Poule rouge tachetée",
+    "slug": "poule-rouge-tachetee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/poule_rouge_tachetee.webp"
+  },
+  {
+    "id": 122406,
+    "title": "Poule à plumage noir",
+    "slug": "poule-a-plumage-noir",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/poule_a_plumage_noir.webp"
+  },
+  {
+    "id": 122405,
+    "title": "Poule dorée",
+    "slug": "poule-doree",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/poule_doree.webp"
+  },
+  {
+    "id": 122404,
+    "title": "Cochon rose",
+    "slug": "cochon-rose",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/cochon_rose.webp"
+  },
+  {
+    "id": 122403,
+    "title": "Cochon à robe noire et rose",
+    "slug": "cochon-a-robe-noire-et-rose",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/cochon_a_robe_noire_et_rose.webp"
+  },
+  {
+    "id": 122402,
+    "title": "Cochon à robe noire",
+    "slug": "cochon-a-robe-noire",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/cochon_a_robe_noire.webp"
+  },
+  {
+    "id": 122401,
+    "title": "Cochon zébré d’or",
+    "slug": "cochon-zebre-dor",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/cochon_zebre_d_or.webp"
+  },
+  {
+    "id": 122400,
+    "title": "Serpent à rayures rouges",
+    "slug": "serpent-a-rayures-rouges",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/serpent_a_rayures_rouges.webp"
+  },
+  {
+    "id": 122399,
+    "title": "Serpent à reflets bleus",
+    "slug": "serpent-a-reflets-bleus",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/serpent_a_reflets_bleus.webp"
+  },
+  {
+    "id": 122398,
+    "title": "Serpent à écailles noires",
+    "slug": "serpent-a-ecailles-noires",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/serpent_a_ecailles_noires.webp"
+  },
+  {
+    "id": 122397,
+    "title": "Serpent d’or",
+    "slug": "serpent-dor",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/serpent_d_or.webp"
+  },
+  {
+    "id": 122396,
+    "title": "Baril de poudre",
+    "slug": "baril-de-poudre",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/01/Baril-de-poudre.png"
+  },
+  {
+    "id": 122395,
+    "title": "Baril de poudre de place forte",
+    "slug": "baril-de-poudre-de-place-forte",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/01/baril-de-place-forte.png"
+  },
+  {
+    "id": 122394,
+    "title": "Caisse de boulets incendiaires",
+    "slug": "caisse-de-boulets-incendiaires",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/caisses-boulets-enfla.png"
+  },
+  {
+    "id": 122393,
+    "title": "Caisse de munitions",
+    "slug": "caisse-de-munitions",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/caisse_de_munitions.webp"
+  },
+  {
+    "id": 122388,
+    "title": "Caisse d’appâts",
+    "slug": "caisse-dappats",
+    "img_url": "https://sotfr.net/wp-content/uploads/2023/04/Caisse-dappats.png"
+  },
+  {
+    "id": 122380,
+    "title": "Tabouret",
+    "slug": "tabouret",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/09/Tabouret.png"
+  },
+  {
+    "id": 122379,
+    "title": "Clé de capitaine",
+    "slug": "cle-de-capitaine",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/cle_de_capitaine.webp"
+  },
+  {
+    "id": 122371,
+    "title": "Caisse de stockage",
+    "slug": "caisse-de-stockage",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/01/Stockage.png"
+  },
+  {
+    "id": 122368,
+    "title": "Coffre de fortune",
+    "slug": "coffre-de-fortune",
+    "img_url": "https://sotfr.net/wp-content/uploads/2023/04/Coffre-de-fortune.png"
+  },
+  {
+    "id": 122352,
+    "title": "Coffre de naufragé",
+    "slug": "coffre-de-naufrage",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffre_de_naufrage.webp"
+  },
+  {
+    "id": 122351,
+    "title": "Coffre d’aventurier",
+    "slug": "coffre-daventurier",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffre_d_aventurier.webp"
+  },
+  {
+    "id": 122350,
+    "title": "Coffre de maraudeur",
+    "slug": "coffre-de-maraudeur",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffre_de_maraudeur.webp"
+  },
+  {
+    "id": 122349,
+    "title": "Coffre de capitaine",
+    "slug": "coffre-de-capitaine",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffre_de_capitaine.webp"
+  },
+  {
+    "id": 122348,
+    "title": "Coffre d’épave de naufragé",
+    "slug": "coffre-depave-de-naufrage",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffre_d_epave_de_naufrage.webp"
+  },
+  {
+    "id": 122347,
+    "title": "Coffre d’épave d’aventurier",
+    "slug": "coffre-depave-daventurier",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffre_d_epave_d_aventurier.webp"
+  },
+  {
+    "id": 122346,
+    "title": "Coffre d’épave de maraudeur",
+    "slug": "coffre-depave-de-maraudeur",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffre_d_epave_de_maraudeur.webp"
+  },
+  {
+    "id": 122345,
+    "title": "Coffre d’épave de capitaine",
+    "slug": "coffre-depave-de-capitaine",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffre_d_epave_de_capitaine.webp"
+  },
+  {
+    "id": 122344,
+    "title": "Coffre de corail de naufragé",
+    "slug": "coffre-de-corail-de-naufrage",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffre_de_corail_de_naufrage.webp"
+  },
+  {
+    "id": 122343,
+    "title": "Coffre de corail d’aventurier",
+    "slug": "coffre-de-corail-daventurier",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffre_de_corail_d_aventurier.webp"
+  },
+  {
+    "id": 122342,
+    "title": "Coffre de corail de maraudeur",
+    "slug": "coffre-de-corail-de-maraudeur",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffre_de_corail_de_maraudeur.webp"
+  },
+  {
+    "id": 122341,
+    "title": "Coffre de corail de capitaine",
+    "slug": "coffre-de-corail-de-capitaine",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffre_de_corail_de_capitaine.webp"
+  },
+  {
+    "id": 122340,
+    "title": "Coffre cendré de naufragé",
+    "slug": "coffre-cendre-de-naufrage",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffre_cendre_de_naufrage.webp"
+  },
+  {
+    "id": 122339,
+    "title": "Coffre cendré d’aventurier",
+    "slug": "coffre-cendre-daventurier",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffre_cendre_d_aventurier.webp"
+  },
+  {
+    "id": 122338,
+    "title": "Coffre cendré de maraudeur",
+    "slug": "coffre-cendre-de-maraudeur",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffre_cendre_de_maraudeur.webp"
+  },
+  {
+    "id": 122337,
+    "title": "Coffre cendré de capitaine",
+    "slug": "coffre-cendre-de-capitaine",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffre_cendre_de_capitaine.webp"
+  },
+  {
+    "id": 122336,
+    "title": "Coffre des Damnés",
+    "slug": "coffre-des-damnes",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/coffre_des_damnes.webp"
+  },
+  {
+    "id": 122335,
+    "title": "Coffre de capitaine squelette",
+    "slug": "coffre-de-capitaine-squelette",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/01/capitaine-squelette.png"
+  },
+  {
+    "id": 122334,
+    "title": "Coffre de place forte",
+    "slug": "coffre-de-place-forte",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/01/place-forte.png"
+  },
+  {
+    "id": 122333,
+    "title": "Coffre d’anciens tributs",
+    "slug": "coffre-danciens-tributs",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/01/Ancien-tribut.png"
+  },
+  {
+    "id": 122332,
+    "title": "Coffre des mille grogs",
+    "slug": "coffre-des-mille-grogs",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/01/mille-grogs.png"
+  },
+  {
+    "id": 122331,
+    "title": "Coffre du chagrin",
+    "slug": "coffre-du-chagrin",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/01/chagrin.png"
+  },
+  {
+    "id": 122329,
+    "title": "Coffre de rage",
+    "slug": "coffre-de-rage",
+    "img_url": "https://sotfr.net/wp-content/uploads/2022/01/rage.png"
+  },
+  {
+    "id": 122328,
+    "title": "Coupe ancienne",
+    "slug": "coupe-ancienne",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/coupe_ancienne.png"
+  },
+  {
+    "id": 122327,
+    "title": "Huche en bronze",
+    "slug": "huche-en-bronze",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/huche.png"
+  },
+  {
+    "id": 122326,
+    "title": "Buire mystérieuse",
+    "slug": "buire-mysterieuse",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/buire_mysterieuse.webp"
+  },
+  {
+    "id": 122325,
+    "title": "Coupe argentée",
+    "slug": "coupe-argentee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/coupe-argentee.png"
+  },
+  {
+    "id": 122324,
+    "title": "Cruchon élaboré",
+    "slug": "cruchon-elabore",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/cruchon_elabore.png"
+  },
+  {
+    "id": 122323,
+    "title": "Minicoffre décoratif",
+    "slug": "minicoffre-decoratif",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/coffre-deco.png"
+  },
+  {
+    "id": 122322,
+    "title": "Calice doré",
+    "slug": "calice-dore",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/calice_dore.png"
+  },
+  {
+    "id": 122321,
+    "title": "Carafe décorée",
+    "slug": "carafe-decoree",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/carafe-or.png"
+  },
+  {
+    "id": 122320,
+    "title": "Reliquaire doré",
+    "slug": "reliquaire-dore",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/relique-doree.png"
+  },
+  {
+    "id": 122319,
+    "title": "Réceptacle ouvragé",
+    "slug": "receptacle-ouvrage",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/receptacle_ouvrage.png"
+  },
+  {
+    "id": 122318,
+    "title": "Bibelot diapré",
+    "slug": "bibelot-diapre",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/bibelot-diapre.png"
+  },
+  {
+    "id": 122317,
+    "title": "Relique inimitable",
+    "slug": "relique-inimitable",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/relique_inimitable.png"
+  },
+  {
+    "id": 122316,
+    "title": "Buire corail mystérieuse",
+    "slug": "buire-corail-mysterieuse",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/buire_corail_mysterieuse.png.png"
+  },
+  {
+    "id": 122315,
+    "title": "Coupe corail argentée",
+    "slug": "coupe-corail-argentee",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/Coupe-corail-argentee.png"
+  },
+  {
+    "id": 122314,
+    "title": "Reliquaire en corail doré",
+    "slug": "relique-dore-en-corail",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/reliquaire_en_corail_dore.webp"
+  },
+  {
+    "id": 122313,
+    "title": "Relique corail inimitable",
+    "slug": "relique-corail-inimitable",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/relique_corail_inimitable.webp"
+  },
+  {
+    "id": 122312,
+    "title": "Coupe hurlante",
+    "slug": "coupe-hurlante",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/Coupe-hurlante.png"
+  },
+  {
+    "id": 122311,
+    "title": "Coffret de soufre",
+    "slug": "coffret-de-soufre",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/soufre.png"
+  },
+  {
+    "id": 122310,
+    "title": "Part du diable",
+    "slug": "part-du-diable",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/Part-du-diable.png"
+  },
+  {
+    "id": 122309,
+    "title": "Graal de magma",
+    "slug": "graal-de-magma",
+    "img_url": "https://sotfr.net/wp-content/uploads/2021/09/graal-magma.png"
+  },
+  {
+    "id": 122308,
+    "title": "Calice de la malédiction cendrée",
+    "slug": "calice-de-la-malediction-cendree",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/calice_de_la_malediction_cendree.webp"
+  },
+  {
+    "id": 122307,
+    "title": "Urne de la malédiction cendrée",
+    "slug": "coffret-de-la-malediction-cendree",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/urne_de_la_malediction_des_cendres.webp"
+  },
+  {
+    "id": 122306,
+    "title": "Graal de la malédiction cendrée",
+    "slug": "graal-de-la-malediction-cendree",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/graal_de_la_malediction_cendree.webp"
+  },
+  {
+    "id": 122305,
+    "title": "Clé de cache en pierre",
+    "slug": "cle-de-cache-en-pierre",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/cle_de_cache_en_pierre.webp"
+  },
+  {
+    "id": 122304,
+    "title": "Clé de cache en argent",
+    "slug": "cle-de-cache-en-argent",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/cle_de_cache_en_argent.webp"
+  },
+  {
+    "id": 122303,
+    "title": "Clé de cache en or",
+    "slug": "cle-de-cache-en-or",
+    "img_url": "https://sotfr.net/wp-content/uploads/2025/07/cle_de_cache_en_or.webp"
+  }
+]

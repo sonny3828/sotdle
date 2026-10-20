@@ -320,7 +320,18 @@ function initAuthAutoSync() {
 
   try {
     sb.auth.onAuthStateChange(async (event, session) => {
-      if ((event === 'SIGNED_IN' || event === 'USER_UPDATED') && session && session.user) {
+      // 1. Déconnexion : retirer immédiatement le widget admin et rafraîchir
+      if (event === 'SIGNED_OUT' || !session || !session.user) {
+        const widget = document.getElementById('dev-test-widget');
+        if (widget) widget.remove();
+        const banner = document.getElementById('dev-test-banner');
+        if (banner) banner.remove();
+        if (typeof refreshProfileBadge === 'function') refreshProfileBadge();
+        return;
+      }
+
+      // 2. Connexion ou mise à jour
+      if ((event === 'SIGNED_IN' || event === 'USER_UPDATED') && session.user) {
         const authUser = await getSupabaseAuthUser();
         if (authUser) {
           try {
@@ -332,11 +343,67 @@ function initAuthAutoSync() {
           if (typeof refreshProfileBadge === 'function') {
             refreshProfileBadge();
           }
+
+          // Initialiser le widget si et seulement si c'est Sonny SIMONE
+          if (session.user.id === SOTDLE_ADMIN_UID && typeof initTestModeWidget === 'function') {
+            initTestModeWidget();
+          }
         }
       }
     });
   } catch (e) {
     console.warn('Erreur écoute auth:', e);
+  }
+}
+
+// ==========================================================
+// VÉRIFICATION STRICTEMENT SÉCURISÉE DU RÔLE ADMINISTRATEUR
+// Basée exclusivement sur l'UUID du compte Google Supabase de Sonny SIMONE
+// ==========================================================
+
+const SOTDLE_ADMIN_UID = '5bfbf445-5f28-4a07-8c2e-6868dd3196c6';
+
+// Nettoyage immédiat et systématique des anciens flags de test insécurisés
+try {
+  sessionStorage.removeItem('sotdle_admin_auth');
+  localStorage.removeItem('sotdle_admin_auth');
+} catch (e) {}
+
+/**
+ * Lit de façon synchrone le jeton de session Supabase stocké dans le navigateur.
+ * Renvoie true UNIQUEMENT si l'utilisateur est authentifié avec l'UUID de Sonny SIMONE.
+ * Ne peut JAMAIS être contourné par un changement de pseudo ou par un invité non connecté.
+ */
+function isSotdleAdmin() {
+  try {
+    const sbKey = 'sb-urmkjycevfgizsfxroky-auth-token';
+    const raw = localStorage.getItem(sbKey);
+    if (!raw) return false;
+
+    const data = JSON.parse(raw);
+    const user = data && (data.user || (data.currentSession && data.currentSession.user));
+    if (user && user.id === SOTDLE_ADMIN_UID) {
+      return true;
+    }
+  } catch (e) {}
+
+  return false;
+}
+
+/**
+ * Vérification asynchrone sécurisée interrogeant directement la session Supabase Auth.
+ */
+async function checkSupabaseAdmin() {
+  const sb = getSupabase();
+  if (!sb || !sb.auth) return false;
+
+  try {
+    const { data: { session }, error } = await sb.auth.getSession();
+    if (error || !session || !session.user) return false;
+
+    return session.user.id === SOTDLE_ADMIN_UID;
+  } catch (e) {
+    return false;
   }
 }
 

@@ -89,36 +89,202 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(updateCountdown, 1000);
 });
 
+// ==========================================================
+// SYSTÈME DE TEST / DÉBOGAGE LOCAL DU MODE CLASSIQUE
+// ==========================================================
+
+function getActiveTestCharacter() {
+  // Seul l'administrateur Sonny SIMONE a accès au mode test
+  if (typeof isSotdleAdmin === 'function' && !isSotdleAdmin()) {
+    return null;
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const paramVal = params.get('test') || params.get('char');
+  const sessionVal = sessionStorage.getItem('sotdle_test_char_id');
+  const raw = paramVal || sessionVal;
+
+  if (raw) {
+    const found = CHARACTERS.find(c => 
+      String(c.id) === String(raw) || 
+      c.name.toLowerCase() === raw.toLowerCase() ||
+      (c.aliases && c.aliases.some(a => a.toLowerCase() === raw.toLowerCase()))
+    );
+    if (found) return found;
+  }
+  return null;
+}
+
+function renderTestBanner(target) {
+  const existing = document.getElementById('dev-test-banner');
+  if (existing) existing.remove();
+
+  if (!state.isTestMode) return;
+
+  const main = document.getElementById('game-main');
+  if (!main) return;
+
+  const banner = document.createElement('div');
+  banner.className = 'dev-test-banner';
+  banner.id = 'dev-test-banner';
+  banner.innerHTML = `
+    <div class="dev-test-banner-text">
+      <span>👑</span>
+      <span><strong>PANNEAU ADMIN (Sonny SIMONE) :</strong> Vous testez "<strong>${target.name}</strong>". Aucune statistique n'est envoyée au classement.</span>
+    </div>
+    <button type="button" class="dev-test-banner-quit" id="btn-quit-test">Quitter le test ✕</button>
+  `;
+
+  main.insertBefore(banner, main.firstChild);
+
+  const quitBtn = document.getElementById('btn-quit-test');
+  if (quitBtn) {
+    quitBtn.addEventListener('click', () => {
+      sessionStorage.removeItem('sotdle_test_char_id');
+      const url = new URL(window.location.href);
+      url.searchParams.delete('test');
+      url.searchParams.delete('char');
+      window.location.href = url.pathname;
+    });
+  }
+}
+
+async function initTestModeWidget() {
+  // Vérifier si l'utilisateur est admin (Sonny SIMONE)
+  let isAdmin = typeof isSotdleAdmin === 'function' && isSotdleAdmin();
+  if (!isAdmin && typeof checkSupabaseAdmin === 'function') {
+    isAdmin = await checkSupabaseAdmin();
+  }
+
+  // Si pas administrateur, ne RIEN afficher aux joueurs
+  if (!isAdmin) {
+    const existing = document.getElementById('dev-test-widget');
+    if (existing) existing.remove();
+    return;
+  }
+
+  if (document.getElementById('dev-test-widget')) return;
+
+  const widget = document.createElement('div');
+  widget.className = 'dev-test-widget';
+  widget.id = 'dev-test-widget';
+  widget.innerHTML = `
+    <button type="button" class="dev-test-toggle-btn" id="dev-test-toggle-btn" title="Panneau Admin (Sonny SIMONE)">
+      👑 Test Admin
+    </button>
+    <div class="dev-test-panel" id="dev-test-panel">
+      <div class="dev-test-header">
+        <div class="dev-test-title">👑 Test Admin (Sonny)</div>
+        <button type="button" class="dev-test-close" id="dev-test-close" aria-label="Fermer">✕</button>
+      </div>
+      <div class="dev-test-disclaimer">
+        ⚡ <strong>Réservé à Sonny SIMONE :</strong> Choisissez n'importe quel personnage pour tester ses indices en direct. <em>Les autres joueurs voient toujours le vrai défi du jour.</em>
+      </div>
+      <div class="dev-test-form-group">
+        <label class="dev-test-label" for="dev-test-select">Choisir un Personnage (${CHARACTERS.length} dispo) :</label>
+        <select class="dev-test-select" id="dev-test-select"></select>
+      </div>
+      <div class="dev-test-actions">
+        <button type="button" class="dev-test-btn dev-test-btn-apply" id="dev-test-apply-btn">
+          🎯 Charger ce Personnage
+        </button>
+        <button type="button" class="dev-test-btn dev-test-btn-reset" id="dev-test-reset-btn">
+          🔄 Revenir au Pirate du Jour
+        </button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(widget);
+
+  const select = document.getElementById('dev-test-select');
+  const sorted = [...CHARACTERS].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  sorted.forEach(char => {
+    const opt = document.createElement('option');
+    opt.value = char.id;
+    opt.textContent = `${char.emoji || '🏴‍☠️'} ${char.name} (${char.faction} • ${char.role})`;
+    if (state.answer && state.answer.id === char.id) {
+      opt.selected = true;
+    }
+    select.appendChild(opt);
+  });
+
+  const toggleBtn = document.getElementById('dev-test-toggle-btn');
+  const panel = document.getElementById('dev-test-panel');
+  const closeBtn = document.getElementById('dev-test-close');
+
+  toggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    panel.classList.toggle('open');
+  });
+
+  closeBtn.addEventListener('click', () => {
+    panel.classList.remove('open');
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!widget.contains(e.target)) {
+      panel.classList.remove('open');
+    }
+  });
+
+  document.getElementById('dev-test-apply-btn').addEventListener('click', () => {
+    const chosenId = select.value;
+    sessionStorage.setItem('sotdle_test_char_id', chosenId);
+    const url = new URL(window.location.href);
+    url.searchParams.set('test', chosenId);
+    window.location.href = url.toString();
+  });
+
+  document.getElementById('dev-test-reset-btn').addEventListener('click', () => {
+    sessionStorage.removeItem('sotdle_test_char_id');
+    const url = new URL(window.location.href);
+    url.searchParams.delete('test');
+    url.searchParams.delete('char');
+    window.location.href = url.pathname;
+  });
+}
+
 function initGame() {
-  // Charger le personnage du jour (déterminé par minuit UTC+2)
-  state.answer = getDailyCharacter();
+  const testChar = getActiveTestCharacter();
+  if (testChar) {
+    state.answer = testChar;
+    state.isTestMode = true;
+  } else {
+    state.answer = getDailyCharacter();
+    state.isTestMode = false;
+  }
 
-  const today  = getTodayString();
-  const saved  = loadState();
+  renderTestBanner(state.answer);
 
-  if (saved && saved.date === today) {
-    // Reprendre la partie du jour
+  const today = getTodayString();
+  const saved = loadState();
+
+  if (saved && (state.isTestMode || saved.date === today)) {
+    // Reprendre la partie
     state.guesses  = saved.guesses  || [];
     state.gameOver = saved.gameOver || false;
     state.won      = saved.won      || false;
     state.date     = today;
   } else {
     // Nouvelle partie
-    state = { answer: state.answer, guesses: [], gameOver: false, won: false, date: today };
+    state = { answer: state.answer, guesses: [], gameOver: false, won: false, date: today, isTestMode: state.isTestMode };
   }
 
   // Rendre toutes les devinettes précédentes (sans animation)
   state.guesses.forEach(g => renderGuessRow(g, false));
   updateAttemptCounter();
 
-  // Si la partie est déjà terminée, appliquer l'UI, s'assurer que la victoire est comptée et afficher l'overlay
+  // Si la partie est déjà terminée, appliquer l'UI
   if (state.gameOver) {
     applyGameOverUI();
-    if (state.won) {
+    if (state.won && !state.isTestMode) {
       recordRealDailyWin();
     }
     setTimeout(() => showResultOverlay(), 600);
   }
+
+  // Initialiser le panneau de test
+  initTestModeWidget();
 }
 
 // ==========================================================
@@ -162,8 +328,9 @@ function getTodayString() {
 function initDate() {
   const el = document.getElementById('date-display');
   if (!el) return;
+  const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
   const utc2 = new Date(Date.now() + 2 * 3600000);
-  el.textContent = utc2.toLocaleDateString('fr-FR', {
+  el.textContent = utc2.toLocaleDateString(isFr ? 'fr-FR' : 'en-US', {
     timeZone: 'UTC',
     weekday: 'long',
     day: 'numeric',
@@ -192,31 +359,33 @@ function initYesterdayCharacter() {
   const toggleBtn = document.getElementById('yesterday-toggle-btn');
   const drawer = document.getElementById('yesterday-drawer');
   const actionText = document.getElementById('yesterday-action-text');
+  const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
 
   // Si nous sommes au Jour 1 (lancement), il n'y a pas encore de personnage d'hier
   if (sotdleNum <= 1) {
     const numEl = document.getElementById('yesterday-number');
-    if (numEl) numEl.textContent = 'Jour 1';
+    if (numEl) numEl.textContent = isFr ? 'Jour 1' : 'Day 1';
     const nameEl = document.getElementById('yesterday-char-name');
-    if (nameEl) nameEl.textContent = 'Premier jour de Sotdle ! 🎉';
-    if (actionText) actionText.textContent = 'Lancement';
+    if (nameEl) nameEl.textContent = isFr ? 'Premier jour de Sotdle ! 🎉' : 'First day of Sotdle! 🎉';
+    if (actionText) actionText.textContent = isFr ? 'Lancement' : 'Launch';
 
     if (drawer) {
       drawer.innerHTML = `
         <div style="text-align: center; padding: 0.6rem 0.5rem; color: var(--gold-bright); font-family: var(--font-heading); font-size: 0.88rem; line-height: 1.5;">
-          ⚓ Bienvenue moussaillon ! Aujourd'hui marque le tout premier jour officiel de Sotdle (Défi #1).<br/>
-          <span style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-body);">Le personnage d'hier et ses indices apparaîtront ici dès demain à minuit (UTC+2) !</span>
+          ${isFr ? `⚓ Bienvenue moussaillon ! Aujourd'hui marque le tout premier jour officiel de Sotdle (Défi #1).<br/>
+          <span style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-body);">Le personnage d'hier et ses indices apparaîtront ici dès demain à minuit (UTC+2) !</span>` : `⚓ Welcome sailor! Today marks the very first official day of Sotdle (Challenge #1).<br/>
+          <span style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-body);">Yesterday's character and clues will appear here starting tomorrow at midnight (UTC+2)!</span>`}
         </div>
       `;
     }
 
     if (toggleBtn && drawer && card) {
-      toggleBtn.addEventListener('click', () => {
+      toggleBtn.onclick = () => {
         const isOpen = card.classList.toggle('open');
         drawer.style.display = isOpen ? 'block' : 'none';
         toggleBtn.setAttribute('aria-expanded', String(isOpen));
-        if (actionText) actionText.textContent = isOpen ? 'Masquer' : 'Lancement';
-      });
+        if (actionText) actionText.textContent = isOpen ? (isFr ? 'Masquer' : 'Hide') : (isFr ? 'Lancement' : 'Launch');
+      };
     }
     return;
   }
@@ -229,12 +398,19 @@ function initYesterdayCharacter() {
 
   if (!yesterdayChar) return;
 
+  const primaryName = isFr ? (yesterdayChar.nameFr || yesterdayChar.name) : yesterdayChar.name;
+  const roleText = typeof getLocalizedField === 'function' ? getLocalizedField(yesterdayChar, 'role') : yesterdayChar.role;
+  const factionText = typeof getLocalizedField === 'function' ? getLocalizedField(yesterdayChar, 'faction') : yesterdayChar.faction;
+  const regionText = typeof getLocalizedField === 'function' ? getLocalizedField(yesterdayChar, 'region') : yesterdayChar.region;
+  const speciesText = typeof getLocalizedField === 'function' ? getLocalizedField(yesterdayChar, 'species') : yesterdayChar.species;
+  const genderText = typeof getLocalizedField === 'function' ? getLocalizedField(yesterdayChar, 'gender') : yesterdayChar.gender;
+
   const nameEl = document.getElementById('yesterday-char-name');
-  if (nameEl) nameEl.textContent = yesterdayChar.name;
+  if (nameEl) nameEl.textContent = primaryName;
   const fullNameEl = document.getElementById('yesterday-full-name');
-  if (fullNameEl) fullNameEl.textContent = yesterdayChar.name;
+  if (fullNameEl) fullNameEl.textContent = primaryName;
   const pillEl = document.getElementById('yesterday-role-pill');
-  if (pillEl) pillEl.textContent = yesterdayChar.role;
+  if (pillEl) pillEl.textContent = roleText;
 
   const imgEl = document.getElementById('yesterday-avatar-img');
   const fallbackEl = document.getElementById('yesterday-avatar-fallback');
@@ -244,7 +420,7 @@ function initYesterdayCharacter() {
 
   if (yesterdayChar.image && imgEl) {
     imgEl.src = yesterdayChar.image;
-    imgEl.alt = yesterdayChar.name;
+    imgEl.alt = primaryName;
     imgEl.style.display = 'block';
     if (fallbackEl) fallbackEl.style.display = 'none';
     imgEl.onerror = () => {
@@ -257,32 +433,40 @@ function initYesterdayCharacter() {
   }
 
   const fEl = document.getElementById('yesterday-attr-faction');
-  if (fEl) fEl.textContent = yesterdayChar.faction || '—';
+  if (fEl) fEl.textContent = factionText || '—';
   const rEl = document.getElementById('yesterday-attr-region');
-  if (rEl) rEl.textContent = yesterdayChar.region || '—';
+  if (rEl) rEl.textContent = regionText || '—';
   const sEl = document.getElementById('yesterday-attr-species');
-  if (sEl) sEl.textContent = yesterdayChar.species || '—';
+  if (sEl) sEl.textContent = speciesText || '—';
   const gEl = document.getElementById('yesterday-attr-gender');
-  if (gEl) gEl.textContent = yesterdayChar.gender || '—';
+  if (gEl) gEl.textContent = genderText || '—';
 
   // Toggle accordéon fiche d'hier
   if (toggleBtn && drawer && card) {
-    toggleBtn.addEventListener('click', () => {
+    toggleBtn.onclick = () => {
       const isOpen = card.classList.toggle('open');
       drawer.style.display = isOpen ? 'block' : 'none';
       toggleBtn.setAttribute('aria-expanded', String(isOpen));
-      if (actionText) actionText.textContent = isOpen ? 'Masquer' : 'Voir la fiche';
-    });
+      if (actionText) actionText.textContent = isOpen ? (isFr ? 'Masquer' : 'Hide') : (isFr ? 'Voir la fiche' : 'View sheet');
+    };
   }
 }
 
 /**
- * Formatage ordinal français (1er, 2ème, 20ème...).
+ * Formatage ordinal (1er / 1st, 2ème / 2nd, etc.).
  */
 function formatOrdinal(n) {
   const num = parseInt(n, 10);
-  if (isNaN(num) || num <= 1) return '1er';
-  return `${num}ème`;
+  const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
+  if (isFr) {
+    if (isNaN(num) || num <= 1) return '1er';
+    return `${num}ème`;
+  } else {
+    if (num === 1) return '1st';
+    if (num === 2) return '2nd';
+    if (num === 3) return '3rd';
+    return `${num}th`;
+  }
 }
 
 /**
@@ -410,6 +594,12 @@ function updateWinRankBadge(myRank) {
  * Sauvegarde le rang du joueur (1er, 2ème, 20ème...) pour aujourd'hui.
  */
 async function recordRealDailyWin() {
+  if (state.isTestMode) {
+    updateSolversUI(dailySolversCount, 1);
+    showToast("🧪 Mode Test : Victoire test validée ! (Non enregistrée au serveur)");
+    return 1;
+  }
+
   const key = SOLVERS_CONFIG.getDailyKey();
   const today = getTodayString();
   const wonKey = `sotdle_won_${today}`;
@@ -515,6 +705,8 @@ function getYesterdayString() {
 
 function recordPlayerStats(won) {
   const stats = getPlayerStats();
+  if (state.isTestMode) return stats; // Ne pas altérer les statistiques réelles du joueur
+
   const today = getTodayString();
   const recordedKey = `sotdle_stats_recorded_${today}`;
 
@@ -619,11 +811,13 @@ function showSuggestions(query) {
   if (!list) return;
 
   const q       = query.toLowerCase();
+  const isFr    = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
   const guessed = new Set(state.guesses.map(g => g.name));
 
-  // Récupérer tous les personnages qui contiennent la recherche (dans le nom ou un alias)
+  // Récupérer tous les personnages qui contiennent la recherche (nom FR, nom EN ou alias)
   const matches = CHARACTERS.filter(c =>
-    c.name.toLowerCase().includes(q) ||
+    (c.name && c.name.toLowerCase().includes(q)) ||
+    (c.nameFr && c.nameFr.toLowerCase().includes(q)) ||
     (c.aliases && c.aliases.some(a => a.toLowerCase().includes(q)))
   );
 
@@ -632,12 +826,12 @@ function showSuggestions(query) {
     return;
   }
 
-  // Trier : personnages commençant par la lettre en premier, puis mot commençant par la lettre, puis autres
+  // Trier : correspondances prioritaires selon la langue active
   matches.sort((a, b) => {
-    const aName = a.name.toLowerCase();
-    const bName = b.name.toLowerCase();
+    const aMain = (isFr ? (a.nameFr || a.name) : a.name).toLowerCase();
+    const bMain = (isFr ? (b.nameFr || b.name) : b.name).toLowerCase();
 
-    const getScore = (c, name) => {
+    const getScore = (name) => {
       if (name.startsWith(q)) return 0;
       const words = name.split(/\s+/);
       if (words.some(w => w.startsWith(q))) return 1;
@@ -645,9 +839,9 @@ function showSuggestions(query) {
       return 3;
     };
 
-    const diff = getScore(a, aName) - getScore(b, bName);
+    const diff = getScore(aMain) - getScore(bMain);
     if (diff !== 0) return diff;
-    return aName.localeCompare(bName);
+    return aMain.localeCompare(bMain);
   });
 
   list.innerHTML = '';
@@ -660,24 +854,22 @@ function showSuggestions(query) {
     li.setAttribute('id', `suggestion-${i}`);
     li.setAttribute('aria-selected', 'false');
 
-    // Highlight matching part
-    const re = new RegExp(`(${escapeRegex(query)})`, 'gi');
-    let nameHtml = char.name.replace(re, '<span class="suggestion-highlight">$1</span>');
+    const primaryName = isFr ? (char.nameFr || char.name) : char.name;
+    const secondaryName = isFr ? char.name : (char.nameFr || '');
 
-    // Si le match vient d'un alias (ex: "Gold Hoarder" pour Captain Rathbone)
-    if (!char.name.toLowerCase().includes(q) && char.aliases) {
-      const matchAlias = char.aliases.find(a => a.toLowerCase().includes(q));
-      if (matchAlias) {
-        const aliasHtml = matchAlias.replace(re, '<span class="suggestion-highlight">$1</span>');
-        nameHtml += ` <span class="suggestion-alias">(${aliasHtml})</span>`;
-      }
+    const re = new RegExp(`(${escapeRegex(query)})`, 'gi');
+    let nameHtml = primaryName.replace(re, '<span class="suggestion-highlight">$1</span>');
+
+    if (secondaryName && secondaryName !== primaryName) {
+      const aliasHighlighted = secondaryName.replace(re, '<span class="suggestion-highlight">$1</span>');
+      nameHtml += ` <span class="suggestion-alias">(${aliasHighlighted})</span>`;
     }
 
     const hasImg = Boolean(char.image);
 
     li.innerHTML = `
       <div class="suggestion-avatar">
-        ${hasImg ? `<img src="${char.image}" alt="${char.name}" class="suggestion-img" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />` : ''}
+        ${hasImg ? `<img src="${char.image}" alt="${primaryName}" class="suggestion-img" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />` : ''}
         <span class="suggestion-emoji" style="${hasImg ? 'display:none;' : 'display:flex;'}" aria-hidden="true">${char.emoji}</span>
       </div>
       <div class="suggestion-info">
@@ -693,7 +885,7 @@ function showSuggestions(query) {
     li.addEventListener('click', (e) => {
       e.stopPropagation();
       if (guessed.has(char.name)) {
-        showToast('Ce personnage a déjà été deviné !', 'error');
+        showToast(isFr ? 'Ce personnage a déjà été deviné !' : 'This character has already been guessed!', 'error');
         return;
       }
       selectCharacter(char);
@@ -725,9 +917,10 @@ function selectCharacter(char) {
   selectedCharacter = char;
   const input    = document.getElementById('search-input');
   const guessBtn = document.getElementById('guess-btn');
+  const isFr     = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
 
   if (input) {
-    input.value = char.name;
+    input.value = isFr ? (char.nameFr || char.name) : char.name;
     input.classList.add('has-value');
   }
 
@@ -748,7 +941,8 @@ function submitGuess() {
 
   const already = state.guesses.some(g => g.name === selectedCharacter.name);
   if (already) {
-    showToast('Ce personnage a déjà été deviné !', 'error');
+    const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
+    showToast(isFr ? 'Ce personnage a déjà été deviné !' : 'This character has already been guessed!', 'error');
     return;
   }
 
@@ -799,6 +993,8 @@ function renderGuessRow(result, animate) {
   const area = document.getElementById('guesses-area');
   if (!area) return;
 
+  const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
+
   // Masquer l'état vide
   const emptyState = document.getElementById('empty-state');
   if (emptyState) emptyState.style.display = 'none';
@@ -811,33 +1007,45 @@ function renderGuessRow(result, animate) {
   const nameCell = document.createElement('div');
   nameCell.className = 'guess-cell-name';
   nameCell.setAttribute('role', 'cell');
-  const charData = typeof CHARACTERS !== 'undefined' ? CHARACTERS.find(c => c.name === result.name) : null;
+  const charData = typeof CHARACTERS !== 'undefined' ? CHARACTERS.find(c => c.name === result.name || c.id === result.id) : null;
+  const primaryName = isFr ? (charData?.nameFr || result.nameFr || result.name) : (charData?.name || result.name);
+  const secondaryName = isFr ? (charData?.name || result.name) : (charData?.nameFr || '');
   const imageSrc = result.image || (charData && charData.image) || '';
   const hasImg   = Boolean(imageSrc);
+
   nameCell.innerHTML = `
     <div class="guess-char-avatar">
-      ${hasImg ? `<img src="${imageSrc}" alt="${result.name}" class="guess-char-img" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />` : ''}
+      ${hasImg ? `<img src="${imageSrc}" alt="${primaryName}" class="guess-char-img" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />` : ''}
       <span class="guess-char-emoji" style="${hasImg ? 'display:none;' : 'display:flex;'}" aria-hidden="true">${result.emoji}</span>
     </div>
-    <span class="guess-char-name" title="${result.name}">${result.name}</span>
+    <div style="display:flex; flex-direction:column; line-height:1.2;">
+      <span class="guess-char-name" title="${primaryName}">${primaryName}</span>
+      ${secondaryName && secondaryName !== primaryName ? `<span style="font-size:0.65rem; color:var(--text-dim); font-family:var(--font-heading);">${secondaryName}</span>` : ''}
+    </div>
   `;
   row.appendChild(nameCell);
 
   // Attributs
   const attrs = [
-    { key: 'faction', label: 'Faction' },
-    { key: 'region',  label: 'Région' },
-    { key: 'role',    label: 'Rôle' },
-    { key: 'species', label: 'Espèce' },
-    { key: 'gender',  label: 'Genre' },
+    { key: 'faction', label: isFr ? 'Faction' : 'Faction' },
+    { key: 'region',  label: isFr ? 'Région' : 'Region' },
+    { key: 'role',    label: isFr ? 'Rôle' : 'Role' },
+    { key: 'species', label: isFr ? 'Espèce' : 'Species' },
+    { key: 'gender',  label: isFr ? 'Genre' : 'Gender' },
   ];
 
-  attrs.forEach(({ key }, idx) => {
+  attrs.forEach(({ key, label }, idx) => {
     const attr = result[key];
     const cell = document.createElement('div');
     cell.className = `guess-cell cell-${attr.status}`;
     cell.setAttribute('role', 'cell');
-    cell.setAttribute('aria-label', `${key}: ${attr.value} - ${attr.status}`);
+
+    let localizedValue = attr.value;
+    if (typeof getLocalizedField === 'function' && charData) {
+      localizedValue = getLocalizedField(charData, key);
+    }
+
+    cell.setAttribute('aria-label', `${label}: ${localizedValue} - ${attr.status}`);
 
     // Icône de statut
     const statusIcon = document.createElement('span');
@@ -847,7 +1055,7 @@ function renderGuessRow(result, animate) {
 
     // Texte
     const text = document.createElement('span');
-    text.textContent = attr.value;
+    text.textContent = localizedValue;
 
     cell.appendChild(statusIcon);
     cell.appendChild(text);
@@ -869,6 +1077,30 @@ function renderGuessRow(result, animate) {
     }, 200);
   }
 }
+
+function rerenderAllGuesses() {
+  const area = document.getElementById('guesses-area');
+  if (!area) return;
+  area.querySelectorAll('.guess-row').forEach(r => r.remove());
+  state.guesses.forEach(g => renderGuessRow(g, false));
+  const emptyState = document.getElementById('empty-state');
+  if (emptyState) {
+    emptyState.style.display = state.guesses.length === 0 ? 'block' : 'none';
+  }
+}
+
+// Réagir immédiatement aux changements de langue
+window.addEventListener('languagechange', () => {
+  try { initDate(); } catch (e) {}
+  try { rerenderAllGuesses(); } catch (e) {}
+  try { initYesterdayCharacter(); } catch (e) {}
+  if (state.gameOver) {
+    const overlay = document.getElementById('result-overlay');
+    if (overlay && overlay.classList.contains('visible')) {
+      showResultOverlay();
+    }
+  }
+});
 
 function updateAttemptCounter() {
   const el = document.getElementById('attempts-used');
@@ -1142,7 +1374,8 @@ function showToast(message, type = 'info') {
 // ==========================================================
 
 function saveState() {
-  Storage.setJSON(STORAGE_KEY, {
+  const key = state.isTestMode && state.answer ? `sotdle_classic_test_${state.answer.id}` : STORAGE_KEY;
+  Storage.setJSON(key, {
     date:     state.date,
     guesses:  state.guesses,
     gameOver: state.gameOver,
@@ -1151,7 +1384,8 @@ function saveState() {
 }
 
 function loadState() {
-  return Storage.getJSON(STORAGE_KEY);
+  const key = state.isTestMode && state.answer ? `sotdle_classic_test_${state.answer.id}` : STORAGE_KEY;
+  return Storage.getJSON(key);
 }
 
 // ==========================================================

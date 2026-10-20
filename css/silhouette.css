@@ -1,0 +1,898 @@
+/* ============================================================
+   SOTDLE — css/silhouette.css
+   Feuille de styles dédiée au Mode Silhouette (Loot & Trésors)
+   ============================================================ */
+
+/* ---------- UTILITAIRES D'ACCESSIBILITÉ ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- ZONE PRINCIPALE DU JEU ---------- */
+.silhouette-main {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 5.5rem 1rem 4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: calc(100vh - 120px);
+  z-index: 2;
+}
+
+/* Background vagues subtiles */
+.game-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.game-bg-wave {
+  position: absolute;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(ellipse at 50% 120%, rgba(0, 210, 223, 0.05) 0%, transparent 65%);
+  animation: bgWave 25s linear infinite;
+}
+
+.game-bg-wave-2 {
+  animation: bgWave 40s linear infinite reverse;
+  opacity: 0.6;
+}
+
+@keyframes bgWave {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ---------- EN-TÊTE DU JEU ---------- */
+.game-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.game-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.95rem;
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid var(--gold-main);
+  border-radius: 100px;
+  color: var(--gold-bright);
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sotdle-badge-number {
+  color: var(--teal-bright, #00d2df);
+  font-weight: 800;
+}
+
+.game-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 4.5vw, 2.7rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  margin: 0.2rem 0;
+  background: linear-gradient(180deg, var(--gold-bright) 0%, var(--gold-main) 60%, var(--teal-main) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.75));
+}
+
+.game-subtitle {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  max-width: 600px;
+}
+
+/* ---------- SÉLECTEUR DE DIFFICULTÉ ---------- */
+.difficulty-selector-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+
+.difficulty-tabs {
+  display: inline-flex;
+  background: rgba(11, 19, 31, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 100px;
+  padding: 0.3rem;
+  gap: 0.3rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), inset 0 0 10px rgba(0, 0, 0, 0.6);
+}
+
+.diff-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 1.15rem;
+  background: none;
+  border: none;
+  border-radius: 100px;
+  color: var(--text-muted);
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+
+.diff-tab:hover:not(.active) {
+  color: var(--text-white);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.diff-tab.active {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(0, 210, 223, 0.18));
+  border: 1px solid var(--gold-main);
+  color: var(--gold-bright);
+  box-shadow: 0 2px 10px rgba(212, 175, 55, 0.25);
+}
+
+.diff-badge-rec {
+  background: var(--teal-main);
+  color: #040910;
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 0.1rem 0.45rem;
+  border-radius: 10px;
+  letter-spacing: 0.04em;
+}
+
+.difficulty-hint {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+/* ---------- INFOS DU JOUR ---------- */
+.daily-info {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 0.2rem;
+}
+
+.daily-date {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--teal-main);
+  font-family: var(--font-heading);
+  letter-spacing: 0.05em;
+}
+
+.sotdle-edition-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.45rem;
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 4px;
+  color: var(--gold-bright);
+  font-weight: 700;
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  margin: 0 0.2rem;
+}
+
+.solvers-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.32rem 0.85rem;
+  background: rgba(0, 210, 223, 0.08);
+  border: 1px solid rgba(0, 210, 223, 0.3);
+  border-radius: 100px;
+  font-size: 0.78rem;
+  color: var(--teal-bright, #00d2df);
+  font-family: var(--font-heading);
+  letter-spacing: 0.03em;
+  transition: all var(--t-mid);
+}
+
+.live-pulse {
+  width: 8px;
+  height: 8px;
+  background: #10b981;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  animation: livePulse 2s infinite;
+  flex-shrink: 0;
+}
+
+@keyframes livePulse {
+  0%   { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70%  { transform: scale(1); box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.attempt-counter {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-family: var(--font-heading);
+}
+
+.attempt-counter span {
+  color: var(--gold-main);
+  font-weight: 700;
+}
+
+/* ---------- CARTE DE BANNIÈRE VICTOIRE ---------- */
+.solved-banner {
+  width: 100%;
+  max-width: 680px;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.18), rgba(7, 14, 25, 0.95));
+  border: 1.5px solid var(--gold-main);
+  border-radius: 10px;
+  padding: 0.9rem 1.4rem;
+  margin-top: 0.2rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 20px rgba(212, 175, 55, 0.2);
+  animation: fadeDown 0.5s ease both;
+}
+
+.solved-banner-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.solved-badge-icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.solved-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+  min-width: 220px;
+}
+
+.solved-banner-title {
+  font-family: var(--font-heading);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.solved-banner-rank {
+  font-size: 0.86rem;
+  color: var(--teal-bright);
+  font-family: var(--font-heading);
+  letter-spacing: 0.03em;
+}
+
+.solved-banner-rank strong {
+  color: var(--gold-bright);
+  font-weight: 800;
+  text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+}
+
+.solved-banner-sub {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.countdown-glow {
+  color: var(--gold-main);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.solved-reopen-btn {
+  background: rgba(212, 175, 55, 0.15);
+  border: 1px solid var(--gold-main);
+  color: var(--gold-bright);
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.55rem 1.1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all var(--t-fast);
+  white-space: nowrap;
+}
+
+.solved-reopen-btn:hover {
+  background: var(--gold-main);
+  color: var(--ocean-deep);
+  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.35);
+}
+
+/* ---------- CARTE DU TRÉSOR D'HIER ---------- */
+.yesterday-card {
+  width: 100%;
+  max-width: 680px;
+  background: linear-gradient(135deg, rgba(16, 26, 46, 0.85), rgba(7, 14, 25, 0.95));
+  border: 1px solid rgba(0, 210, 223, 0.25);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  margin-top: 0.2rem;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+}
+
+.yesterday-card:hover {
+  border-color: rgba(0, 210, 223, 0.5);
+  box-shadow: 0 8px 24px rgba(0, 210, 223, 0.15);
+}
+
+.yesterday-toggle-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.75rem 1.2rem;
+  background: none;
+  border: none;
+  color: var(--text-white);
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--t-fast);
+}
+
+.yesterday-toggle-btn:hover {
+  background: rgba(0, 210, 223, 0.05);
+}
+
+.yesterday-btn-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.yesterday-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  background: rgba(212, 175, 55, 0.15);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 100px;
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.yesterday-label {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.yesterday-label strong {
+  color: var(--text-white);
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+.yesterday-btn-right {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--teal-main);
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.yesterday-chevron {
+  font-size: 0.65rem;
+  transition: transform var(--t-mid);
+}
+
+.yesterday-card.open .yesterday-chevron {
+  transform: rotate(180deg);
+}
+
+.yesterday-drawer {
+  border-top: 1px solid rgba(37, 52, 80, 0.6);
+  background: rgba(4, 9, 16, 0.65);
+  padding: 1rem 1.2rem;
+  animation: fadeDown 0.35s ease both;
+}
+
+.yesterday-loot-content {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+}
+
+.yesterday-avatar-box {
+  width: 75px;
+  height: 75px;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 30%, rgba(0, 210, 223, 0.15), rgba(7, 14, 25, 0.95));
+  border: 1.5px solid var(--gold-dark);
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.yesterday-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 6px;
+}
+
+.yesterday-avatar-fallback {
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.yesterday-info-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 220px;
+}
+
+.yesterday-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.yesterday-name {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+.yesterday-pill {
+  padding: 0.15rem 0.55rem;
+  background: rgba(0, 210, 223, 0.12);
+  border: 1px solid rgba(0, 210, 223, 0.35);
+  border-radius: 100px;
+  color: var(--teal-main);
+  font-size: 0.68rem;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.yesterday-attributes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 0.45rem;
+}
+
+.yesterday-attr-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 0.3rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.yesterday-attr-label {
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  font-family: var(--font-heading);
+  letter-spacing: 0.08em;
+}
+
+.yesterday-attr-val {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-white);
+}
+
+/* ============================================================
+   PIÉDESTAL DU TRÉSOR (CANVAS DE SILHOUETTE)
+   ============================================================ */
+.pedestal-section {
+  width: 100%;
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.treasure-pedestal {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  height: 380px;
+  background: radial-gradient(circle at 50% 50%, rgba(0, 210, 223, 0.08) 0%, rgba(7, 14, 25, 0.95) 75%);
+  border: 2px solid var(--gold-main);
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6), inset 0 0 30px rgba(0, 0, 0, 0.9), 0 0 25px rgba(212, 175, 55, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: all var(--t-mid);
+}
+
+.treasure-pedestal::before,
+.treasure-pedestal::after {
+  content: '☠';
+  position: absolute;
+  font-size: 1rem;
+  color: var(--gold-dim);
+  opacity: 0.4;
+  z-index: 3;
+}
+.treasure-pedestal::before { top: 12px; left: 14px; }
+.treasure-pedestal::after  { bottom: 12px; right: 14px; }
+
+/* Halo sous-marin / néon du trésor */
+.pedestal-aura {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 210, 223, 0.22) 0%, rgba(212, 175, 55, 0.1) 40%, transparent 70%);
+  filter: blur(20px);
+  animation: auraFloat 4s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes auraFloat {
+  0%   { transform: scale(0.9) translateY(4px); opacity: 0.7; }
+  100% { transform: scale(1.1) translateY(-6px); opacity: 1; }
+}
+
+/* Canvas anti-triche */
+#silhouette-canvas {
+  position: relative;
+  width: 320px;
+  height: 320px;
+  object-fit: contain;
+  z-index: 2;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.8));
+  transition: transform 0.3s ease, filter 0.5s ease;
+}
+
+/* Image révélée en couleur après victoire */
+.revealed-loot-img {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  object-fit: contain;
+  z-index: 4;
+  animation: revealShine 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  filter: drop-shadow(0 0 25px rgba(212, 175, 55, 0.6));
+}
+
+@keyframes revealShine {
+  0% {
+    transform: scale(0.85);
+    opacity: 0;
+    filter: brightness(3) drop-shadow(0 0 50px #fff);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(1.5) drop-shadow(0 0 40px var(--gold-bright));
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+    filter: drop-shadow(0 0 25px rgba(212, 175, 55, 0.6));
+  }
+}
+
+.pedestal-caption {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-family: var(--font-heading);
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* ---------- LÉGENDE DES COULEURS (MODE FACILE) ---------- */
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 0.6rem 1.2rem;
+  background: var(--ocean-mid, #0b131f);
+  border: 1px solid var(--ocean-border, #172338);
+  border-radius: 6px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.legend-correct { background: #16a34a; }
+.legend-close   { background: #ca8a04; }
+.legend-wrong   { background: #dc2626; }
+
+/* ============================================================
+   TABLEAU DES GUESSES (INDICES COMPARATIFS)
+   Style épuré et fidèle au Mode Classique (sans encadré sur les titres)
+   ============================================================ */
+.guesses-section {
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* En-têtes de colonnes : Typographie sobre, élégante et sans fond comme en mode classique */
+.guess-columns {
+  display: grid;
+  grid-template-columns: 200px repeat(5, 1fr);
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0 0.25rem;
+  position: relative;
+  z-index: 1;
+  animation: fadeDown 0.7s 0.2s ease both;
+}
+
+.col-header {
+  text-align: center;
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 0.4rem 0.25rem;
+}
+
+.col-name {
+  text-align: left;
+  padding-left: 0.75rem;
+}
+
+.guesses-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+/* Ligne de guess et cellules identiques au mode classique */
+.guess-row {
+  display: grid;
+  grid-template-columns: 200px repeat(5, 1fr);
+  gap: 0.4rem;
+  animation: guessSlideIn 0.4s ease;
+}
+
+.guess-cell-name {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--ocean-card);
+  border: 1px solid var(--ocean-border);
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-white);
+  overflow: hidden;
+}
+
+.guess-cell-name .guess-char-avatar {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 6px;
+  background: radial-gradient(circle at center, rgba(0, 210, 223, 0.15), rgba(7, 14, 25, 0.85));
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.5);
+}
+
+.guess-cell-name .guess-char-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+}
+
+.guess-cell-name .guess-char-emoji {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.guess-cell-name .guess-char-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.guess-cell-name .guess-char-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-heading);
+  letter-spacing: 0.02em;
+  font-size: 0.85rem;
+  color: var(--text-white);
+}
+
+.guess-cell-name .guess-char-sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+/* Indicateur de prix dans la cellule */
+.price-sub {
+  display: block;
+  font-size: 0.72rem;
+  margin-top: 0.2rem;
+  font-weight: 600;
+}
+.price-sub.up {
+  color: #fde047;
+}
+.price-sub.down {
+  color: #93c5fd;
+}
+.price-sub.exact {
+  color: #86efac;
+}
+
+.price-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.76rem;
+  margin-top: 0.15rem;
+}
+
+.price-indicator.up {
+  color: #fef08a;
+  font-weight: 800;
+}
+
+.price-indicator.down {
+  color: #bfdbfe;
+  font-weight: 800;
+}
+
+/* Mode Normal : Liste épurée des tentatives */
+.pure-guesses-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  padding: 0.5rem;
+}
+
+.pure-guess-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 100px;
+  background: rgba(185, 28, 28, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* ---------- ÉTAT VIDE (AUCUNE DEVINETTE) ---------- */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--text-dim);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.empty-icon {
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+/* ---------- RESPONSIVE MOBILE ---------- */
+@media (max-width: 768px) {
+  .guess-columns {
+    display: none;
+  }
+  .guess-row {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: auto auto;
+    background: rgba(11, 19, 31, 0.6);
+    border: 1px solid rgba(37, 52, 80, 0.6);
+    border-radius: 8px;
+    padding: 0.4rem;
+  }
+  .guess-cell-name {
+    grid-column: span 3;
+  }
+  .treasure-pedestal {
+    width: 280px;
+    height: 280px;
+  }
+  #silhouette-canvas {
+    width: 260px;
+    height: 260px;
+  }
+}
