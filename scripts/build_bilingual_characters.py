@@ -147,16 +147,16 @@ CHARACTERS_DATA = [
   },
   {
     "id": 12,
-    "name": "Wanda",
-    "nameFr": "Wanda",
-    "faction": "Reaper's Bones",
-    "region": "The Devil's Roar",
+    "name": "The Masked Stranger",
+    "nameFr": "L'Étrangère Masquée",
+    "faction": "Dark Brethren",
+    "region": "Inconnue",
     "role": "Antagoniste",
     "species": "Squelette",
     "gender": "Femme",
-    "emoji": "⚔️",
-    "image": "images/characters/wanda.png",
-    "aliases": ["The Warsmith", "Warsmith", "La Maîtresse des Armes"]
+    "emoji": "🎭",
+    "image": "images/characters/masked-stranger.png",
+    "aliases": ["L'Etrangere Masquee", "Etrangere Masquee", "Étrangère Masquée", "Masked Stranger", "Wanda", "The Warsmith", "Warsmith", "La Maîtresse des Armes"]
   },
   {
     "id": 13,
@@ -303,19 +303,6 @@ CHARACTERS_DATA = [
   },
   {
     "id": 24,
-    "name": "The Masked Stranger",
-    "nameFr": "L'Étrangère Masquée",
-    "faction": "Reaper's Bones",
-    "region": "The Ancient Isles",
-    "role": "Mystérieuse",
-    "species": "Humain",
-    "gender": "Femme",
-    "emoji": "🎭",
-    "image": "images/characters/masked-stranger.png",
-    "aliases": ["Masked Stranger", "Amaranta masked"]
-  },
-  {
-    "id": 25,
     "name": "The Ferryman",
     "nameFr": "Le Passeur",
     "faction": "Indépendant",
@@ -328,7 +315,7 @@ CHARACTERS_DATA = [
     "aliases": ["Ferryman", "Passeur des Damnés"]
   },
   {
-    "id": 26,
+    "id": 25,
     "name": "Lord Graymarrow",
     "nameFr": "Seigneur Graymarrow",
     "faction": "Indépendant",
@@ -341,7 +328,7 @@ CHARACTERS_DATA = [
     "aliases": ["Graymarrow"]
   },
   {
-    "id": 27,
+    "id": 26,
     "name": "Mysterious Stranger",
     "nameFr": "Le Mystérieux Étranger",
     "faction": "Athena's Fortune",
@@ -354,7 +341,7 @@ CHARACTERS_DATA = [
     "aliases": ["Stranger"]
   },
   {
-    "id": 28,
+    "id": 27,
     "name": "Amaranta",
     "nameFr": "Amaranta",
     "faction": "Sea Dogs",
@@ -367,7 +354,7 @@ CHARACTERS_DATA = [
     "aliases": []
   },
   {
-    "id": 29,
+    "id": 28,
     "name": "Wild Rose",
     "nameFr": "Rose Sauvage",
     "faction": "Indépendant",
@@ -380,7 +367,7 @@ CHARACTERS_DATA = [
     "aliases": ["Rose"]
   },
   {
-    "id": 30,
+    "id": 29,
     "name": "George",
     "nameFr": "George",
     "faction": "Indépendant",
@@ -393,7 +380,7 @@ CHARACTERS_DATA = [
     "aliases": []
   },
   {
-    "id": 31,
+    "id": 30,
     "name": "Davy Jones",
     "nameFr": "Davy Jones",
     "faction": "Dark Brethren",
@@ -406,7 +393,7 @@ CHARACTERS_DATA = [
     "aliases": []
   },
   {
-    "id": 32,
+    "id": 31,
     "name": "Captain Jack Sparrow",
     "nameFr": "Capitaine Jack Sparrow",
     "faction": "Indépendant",
@@ -419,7 +406,7 @@ CHARACTERS_DATA = [
     "aliases": ["Jack Sparrow", "Jack"]
   },
   {
-    "id": 33,
+    "id": 32,
     "name": "Joshamee Gibbs",
     "nameFr": "Joshamee Gibbs",
     "faction": "Indépendant",
@@ -432,7 +419,7 @@ CHARACTERS_DATA = [
     "aliases": ["Gibbs"]
   },
   {
-    "id": 34,
+    "id": 33,
     "name": "Calypso",
     "nameFr": "Calypso",
     "faction": "Indépendant",
@@ -445,7 +432,7 @@ CHARACTERS_DATA = [
     "aliases": ["Tia Dalma"]
   },
   {
-    "id": 35,
+    "id": 34,
     "name": "The Siren Queen",
     "nameFr": "La Reine des Sirènes",
     "faction": "Indépendant",
@@ -458,7 +445,7 @@ CHARACTERS_DATA = [
     "aliases": ["Siren Queen"]
   },
   {
-    "id": 36,
+    "id": 35,
     "name": "Humphrey the Hoarder",
     "nameFr": "Humphrey le Collectionneur",
     "faction": "Gold Hoarders",
@@ -471,7 +458,7 @@ CHARACTERS_DATA = [
     "aliases": ["Humphrey"]
   },
   {
-    "id": 37,
+    "id": 36,
     "name": "Madame Olive",
     "nameFr": "Madame Olive",
     "faction": "Order of Souls",
@@ -484,7 +471,7 @@ CHARACTERS_DATA = [
     "aliases": ["Olive"]
   },
   {
-    "id": 38,
+    "id": 37,
     "name": "Sovereign Margot",
     "nameFr": "Margot la Souveraine",
     "faction": "Sovereigns",
@@ -497,7 +484,7 @@ CHARACTERS_DATA = [
     "aliases": ["Margot"]
   },
   {
-    "id": 39,
+    "id": 38,
     "name": "The Bonesmith",
     "nameFr": "Le Forgeron d'Os",
     "faction": "Reaper's Bones",
@@ -510,7 +497,7 @@ CHARACTERS_DATA = [
     "aliases": ["Bonesmith"]
   },
   {
-    "id": 40,
+    "id": 39,
     "name": "Blind Bob",
     "nameFr": "Bob l'Aveugle",
     "faction": "Athena's Fortune",

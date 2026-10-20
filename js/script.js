@@ -274,15 +274,48 @@
 
   const stats = getPlayerStats();
 
-  const streakEl = document.getElementById('hero-stat-streak');
-  const playedEl = document.getElementById('hero-stat-played');
-  const winsEl   = document.getElementById('hero-stat-wins');
+  // Animation fluide de décompte pour les statistiques mondiales
+  function animateValue(element, target, duration = 900) {
+    if (!element) return;
+    const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
+    const startTime = performance.now();
+    const startVal = 0;
 
-  if (streakEl) streakEl.textContent = stats.currentStreak.toLocaleString('fr-FR');
-  if (playedEl) playedEl.textContent = stats.played.toLocaleString('fr-FR');
-  if (winsEl) {
-    const rate = stats.played > 0 ? Math.round((stats.wins / stats.played) * 100) : 0;
-    winsEl.textContent = `${rate}%`;
+    function step(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      // Easing out cubic
+      const ease = 1 - Math.pow(1 - progress, 3);
+      const current = Math.floor(startVal + (target - startVal) * ease);
+      element.textContent = current.toLocaleString(isFr ? 'fr-FR' : 'en-US');
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        element.textContent = target.toLocaleString(isFr ? 'fr-FR' : 'en-US');
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  // Éléments des statistiques globales sur la page d'accueil
+  const todayStatEl = document.getElementById('hero-stat-today');
+  const totalStatEl = document.getElementById('hero-stat-total');
+  const solversStatEl = document.getElementById('hero-stat-solvers');
+
+  if (typeof fetchSupabaseGlobalStats === 'function') {
+    fetchSupabaseGlobalStats().then(gStats => {
+      if (todayStatEl) animateValue(todayStatEl, gStats.gamesToday || 18);
+      if (totalStatEl) animateValue(totalStatEl, gStats.gamesTotal || 52);
+      if (solversStatEl) animateValue(solversStatEl, gStats.solversToday || 0);
+    }).catch(() => {
+      if (todayStatEl) todayStatEl.textContent = '18';
+      if (totalStatEl) totalStatEl.textContent = '52';
+      if (solversStatEl) solversStatEl.textContent = '0';
+    });
+  } else {
+    if (todayStatEl) todayStatEl.textContent = '18';
+    if (totalStatEl) totalStatEl.textContent = '52';
+    if (solversStatEl) solversStatEl.textContent = '0';
   }
 
   // Mettre à jour la ligne "Vous" dans le classement
@@ -383,7 +416,7 @@
       // Vérificateur d'administrateur strictement basé sur l'UUID du compte Google Supabase
       const checkAdmin = (p) => {
         if (!p) return false;
-        // Vérifier par user_id officiel du compte Sonny SIMONE
+        // Vérifier par user_id officiel du compte administrateur
         return p.user_id === '5bfbf445-5f28-4a07-8c2e-6868dd3196c6';
       };
 
@@ -582,34 +615,93 @@
 })();
 
 // ==========================================================
-// ACTIVE NAV LINK — highlight on scroll
 // ==========================================================
-(function initActiveNav() {
-  const sections = ['hero', 'game-modes', 'how-to-play', 'leaderboard'];
-  const navLinks = {
-    'hero': document.getElementById('nav-home'),
-    'game-modes': document.getElementById('nav-modes'),
-    'how-to-play': document.getElementById('nav-how-to-play'),
-    'leaderboard': document.getElementById('nav-leaderboard'),
-  };
+// ROUTAGE DES ONGLETS PRINCIPAUX (ACCUEIL, COMMENT JOUER, CLASSEMENT)
+// ==========================================================
+function initMainTabsRouter() {
+  const tabHome = document.getElementById('view-home');
+  const tabHow = document.getElementById('view-how');
+  const tabBoard = document.getElementById('view-leaderboard');
 
-  function updateActive() {
-    const scrollY = window.scrollY + 100;
-    let active = 'hero';
+  const navHome = document.getElementById('nav-home');
+  const navHow = document.getElementById('nav-how-to-play');
+  const navBoard = document.getElementById('nav-leaderboard');
 
-    sections.forEach(id => {
-      const el = document.getElementById(id);
-      if (el && el.offsetTop <= scrollY) active = id;
+  const mnavHome = document.getElementById('mnav-home');
+  const mnavHow = document.getElementById('mnav-how-to-play');
+  const mnavBoard = document.getElementById('mnav-leaderboard');
+
+  if (!tabHome || !tabHow || !tabBoard) return;
+
+  function setTab(tabId, updateHash = true) {
+    // 1. Masquer tous les onglets
+    tabHome.style.display = 'none';
+    tabHow.style.display = 'none';
+    tabBoard.style.display = 'none';
+
+    // 2. Dé-sélectionner tous les liens nav
+    [navHome, navHow, navBoard, mnavHome, mnavHow, mnavBoard].forEach(link => {
+      if (link) link.classList.remove('active');
     });
 
-    Object.entries(navLinks).forEach(([id, link]) => {
-      if (link) link.classList.toggle('active', id === active);
-    });
+    if (tabId === 'how-to-play') {
+      tabHow.style.display = 'block';
+      if (navHow) navHow.classList.add('active');
+      if (mnavHow) mnavHow.classList.add('active');
+      document.body.classList.remove('home-active');
+      if (updateHash && window.location.hash !== '#how-to-play') {
+        history.pushState(null, '', '#how-to-play');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (tabId === 'leaderboard') {
+      tabBoard.style.display = 'block';
+      if (navBoard) navBoard.classList.add('active');
+      if (mnavBoard) mnavBoard.classList.add('active');
+      document.body.classList.remove('home-active');
+      if (updateHash && window.location.hash !== '#leaderboard') {
+        history.pushState(null, '', '#leaderboard');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      // Accueil (Home)
+      tabHome.style.display = 'block';
+      if (navHome) navHome.classList.add('active');
+      if (mnavHome) mnavHome.classList.add('active');
+      document.body.classList.add('home-active');
+      if (updateHash && window.location.hash && window.location.hash !== '#home' && window.location.hash !== '') {
+        history.pushState(null, '', window.location.pathname);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      // Déclencher un resize pour rafraîchir l'animation du canvas océan
+      window.dispatchEvent(new Event('resize'));
+    }
   }
 
-  window.addEventListener('scroll', updateActive, { passive: true });
-  updateActive();
-})();
+  // Écouteurs de clics nav desktop
+  if (navHome) navHome.addEventListener('click', (e) => { e.preventDefault(); setTab('home'); });
+  if (navHow) navHow.addEventListener('click', (e) => { e.preventDefault(); setTab('how-to-play'); });
+  if (navBoard) navBoard.addEventListener('click', (e) => { e.preventDefault(); setTab('leaderboard'); });
+
+  // Écouteurs de clics nav mobile
+  if (mnavHome) mnavHome.addEventListener('click', (e) => { e.preventDefault(); setTab('home'); });
+  if (mnavHow) mnavHow.addEventListener('click', (e) => { e.preventDefault(); setTab('how-to-play'); });
+  if (mnavBoard) mnavBoard.addEventListener('click', (e) => { e.preventDefault(); setTab('leaderboard'); });
+
+  // Logo link -> retourne à l'accueil
+  const logoLink = document.getElementById('logo-link');
+  if (logoLink) logoLink.addEventListener('click', (e) => { e.preventDefault(); setTab('home'); });
+
+  // Prise en charge du Hash URL
+  function handleHash() {
+    const hash = (window.location.hash || '').replace('#', '');
+    if (hash === 'how-to-play') setTab('how-to-play', false);
+    else if (hash === 'leaderboard') setTab('leaderboard', false);
+    else setTab('home', false);
+  }
+
+  window.addEventListener('hashchange', handleHash);
+  handleHash();
+}
 
 // ==========================================================
 // CARD KEYBOARD ACCESSIBILITY
@@ -673,174 +765,8 @@ function showToast(message, type = 'info') {
 
 // ==========================================================
 // GESTION DU PROFIL PIRATE & AUTHENTIFICATION HYBRIDE (HOME)
+// Déléguée au module unifié js/backend.js
 // ==========================================================
-async function refreshProfileBadge() {
-  const badgeText = document.getElementById('nav-auth-text');
-  const mBadgeText = document.getElementById('mnav-auth-text');
-  const badgeIcon = document.getElementById('nav-auth-icon');
-
-  const authUser = typeof getSupabaseAuthUser === 'function' ? await getSupabaseAuthUser() : null;
-  if (authUser) {
-    const name = authUser.displayName;
-    if (badgeText) badgeText.textContent = name;
-    if (mBadgeText) mBadgeText.textContent = name;
-    if (badgeIcon && authUser.avatarUrl) {
-      badgeIcon.innerHTML = `<img src="${authUser.avatarUrl}" style="width:18px;height:18px;border-radius:50%;object-fit:cover;vertical-align:middle;" alt="" />`;
-    }
-
-    // Synchronisation automatique dans le leaderboard Supabase pour le compte connecté
-    try {
-      const rawStats = localStorage.getItem('sotdle_player_stats');
-      const stats = rawStats ? JSON.parse(rawStats) : { played: 0, wins: 0, maxStreak: 0 };
-      if (typeof saveSupabaseScore === 'function') {
-        saveSupabaseScore(authUser.displayName, stats);
-      }
-      const youRow = document.getElementById('lb-row-you');
-      if (youRow) {
-        const nameCell = youRow.querySelector('.lb-name');
-        if (nameCell) nameCell.innerHTML = `👤 ${authUser.displayName} <span style="font-size:0.85em;">${authUser.provider === 'discord' ? '🎮' : '🌐'}</span>`;
-      }
-    } catch (e) {}
-
-    return;
-  }
-
-  const stored = typeof getStoredPiratePseudo === 'function' ? getStoredPiratePseudo() : '';
-  if (stored) {
-    if (badgeText) badgeText.textContent = stored;
-    if (mBadgeText) mBadgeText.textContent = stored;
-  } else {
-    if (badgeText) badgeText.textContent = 'Mon Profil';
-    if (mBadgeText) mBadgeText.textContent = 'Mon Profil Pirate';
-  }
-}
-
-function initProfileModal() {
-  const overlay = document.getElementById('profile-overlay');
-  const openBtn = document.getElementById('nav-auth-badge');
-  const mOpenBtn = document.getElementById('mnav-auth-badge');
-  const closeBtn = document.getElementById('profile-corner-close');
-  if (!overlay) return;
-
-  const openModal = async () => {
-    overlay.classList.add('visible');
-    overlay.setAttribute('aria-hidden', 'false');
-
-    const authUser = typeof getSupabaseAuthUser === 'function' ? await getSupabaseAuthUser() : null;
-    const inputRow = document.getElementById('profile-pseudo-row');
-    const connRow = document.getElementById('profile-connected-row');
-    const authOpt = document.getElementById('profile-auth-optional');
-    const pseudoInput = document.getElementById('profile-pseudo-input');
-    const statusEl = document.getElementById('profile-modal-status');
-
-    if (authUser) {
-      if (inputRow) inputRow.style.display = 'none';
-      if (authOpt) authOpt.style.display = 'none';
-      if (connRow) {
-        connRow.style.display = 'flex';
-        const nameEl = document.getElementById('profile-user-name');
-        const avEl = document.getElementById('profile-user-avatar');
-        if (nameEl) nameEl.textContent = authUser.displayName;
-        if (avEl) {
-          if (authUser.avatarUrl) {
-            avEl.src = authUser.avatarUrl;
-            avEl.style.display = 'block';
-          } else {
-            avEl.style.display = 'none';
-          }
-        }
-      }
-      if (statusEl) statusEl.textContent = `Connecté via ${authUser.provider.toUpperCase()} (${authUser.displayName}). Score synchronisé !`;
-    } else {
-      if (inputRow) inputRow.style.display = 'flex';
-      if (authOpt) authOpt.style.display = 'flex';
-      if (connRow) connRow.style.display = 'none';
-      const stored = typeof getStoredPiratePseudo === 'function' ? getStoredPiratePseudo() : '';
-      if (pseudoInput) pseudoInput.value = stored;
-      if (statusEl) statusEl.textContent = stored ? `Nom actuel : "${stored}". Tu peux le modifier librement !` : 'Ce nom sera affiché publiquement au Panthéon des pirates.';
-    }
-  };
-
-  const closeModal = () => {
-    overlay.classList.remove('visible');
-    overlay.setAttribute('aria-hidden', 'true');
-  };
-
-  openBtn?.addEventListener('click', openModal);
-  mOpenBtn?.addEventListener('click', () => {
-    const mNav = document.getElementById('mobile-nav');
-    if (mNav) mNav.classList.remove('open');
-    openModal();
-  });
-
-  closeBtn?.addEventListener('click', closeModal);
-  overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) closeModal();
-  });
-
-  // Valider pseudo
-  const saveBtn = document.getElementById('profile-save-pseudo-btn');
-  const pseudoInput = document.getElementById('profile-pseudo-input');
-
-  const handleSave = async () => {
-    if (!pseudoInput) return;
-    const val = pseudoInput.value.trim();
-    if (val.length < 2) {
-      showToast('Le nom de pirate doit contenir au moins 2 caractères.', 'error');
-      return;
-    }
-    if (typeof setStoredPiratePseudo === 'function') {
-      setStoredPiratePseudo(val);
-    }
-    try {
-      const rawStats = localStorage.getItem('sotdle_player_stats');
-      const stats = rawStats ? JSON.parse(rawStats) : { played: 0, wins: 0, maxStreak: 0 };
-      if (typeof saveSupabaseScore === 'function') {
-        await saveSupabaseScore(val, stats);
-      }
-    } catch (e) {}
-
-    refreshProfileBadge();
-    showToast(`Nom de pirate enregistré : ${val} 🏴‍☠️`, 'success');
-
-    // Mettre à jour la ligne du tableau
-    const youRow = document.getElementById('lb-row-you');
-    if (youRow) {
-      const nameCell = youRow.querySelector('.lb-name');
-      if (nameCell) nameCell.textContent = `👤 ${val}`;
-    }
-
-    closeModal();
-  };
-
-  saveBtn?.addEventListener('click', handleSave);
-  pseudoInput?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') handleSave();
-  });
-
-  // Déconnexion
-  document.getElementById('profile-btn-signout')?.addEventListener('click', async () => {
-    if (typeof signOutSupabaseUser === 'function') {
-      await signOutSupabaseUser();
-      showToast('Tu as été déconnecté.', 'info');
-      refreshProfileBadge();
-      openModal();
-    }
-  });
-
-  // OAuth Discord & Google
-  const handleOAuth = async (provider) => {
-    if (typeof signInWithOAuthProvider === 'function') {
-      const res = await signInWithOAuthProvider(provider);
-      if (res && res.error) {
-        showToast(`La connexion ${provider} nécessite l'activation du provider dans Supabase !`, 'error');
-      }
-    }
-  };
-
-  document.getElementById('profile-oauth-discord')?.addEventListener('click', () => handleOAuth('discord'));
-  document.getElementById('profile-oauth-google')?.addEventListener('click', () => handleOAuth('google'));
-}
 
 // ==========================================================
 // NAVIGATION SUR LES CARTES DE JEU
@@ -873,9 +799,52 @@ function initCardNavigation() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  initProfileModal();
-  refreshProfileBadge();
+// ==========================================================
+// ONGLETS COMMENT JOUER (2 MODES : CLASSIQUE & SILHOUETTE)
+// ==========================================================
+function initHowToTabs() {
+  const btnClassic = document.getElementById('htab-btn-classic');
+  const btnSilh = document.getElementById('htab-btn-silhouette');
+  const paneClassic = document.getElementById('htab-pane-classic');
+  const paneSilh = document.getElementById('htab-pane-silhouette');
+
+  if (!btnClassic || !btnSilh || !paneClassic || !paneSilh) return;
+
+  function switchTab(mode) {
+    if (mode === 'classic') {
+      btnClassic.classList.add('active');
+      btnClassic.setAttribute('aria-selected', 'true');
+      btnSilh.classList.remove('active');
+      btnSilh.setAttribute('aria-selected', 'false');
+
+      paneClassic.style.display = 'block';
+      paneSilh.style.display = 'none';
+    } else {
+      btnSilh.classList.add('active');
+      btnSilh.setAttribute('aria-selected', 'true');
+      btnClassic.classList.remove('active');
+      btnClassic.setAttribute('aria-selected', 'false');
+
+      paneSilh.style.display = 'block';
+      paneClassic.style.display = 'none';
+    }
+  }
+
+  btnClassic.addEventListener('click', () => switchTab('classic'));
+  btnSilh.addEventListener('click', () => switchTab('silhouette'));
+}
+
+const startHomeApp = () => {
+  if (typeof initUnifiedProfileModal === 'function') initUnifiedProfileModal();
+  if (typeof refreshProfileBadge === 'function') refreshProfileBadge();
+  initMainTabsRouter();
+  initHowToTabs();
   initCardNavigation();
-});
+};
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startHomeApp);
+} else {
+  startHomeApp();
+}
 

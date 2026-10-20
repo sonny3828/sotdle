@@ -9,27 +9,22 @@
 // GESTIONNAIRE DE PERSISTANCE UNIFIÉ (LOCALSTORAGE + COOKIES)
 // ==========================================================
 
-function setCookie(name, value, days = 365) {
+// Nettoyage immédiat des anciens cookies volumineux pour éliminer l'erreur HTTP 431
+(function cleanLegacyBloatedCookies() {
   try {
-    const d = new Date();
-    d.setTime(d.getTime() + (days * 24 * 60 * 60 * 1000));
-    const expires = "expires=" + d.toUTCString();
-    document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)};${expires};path=/;SameSite=Lax`;
-  } catch (e) {}
-}
-
-function getCookie(name) {
-  try {
-    const cname = encodeURIComponent(name) + "=";
-    const decoded = decodeURIComponent(document.cookie);
-    const parts = decoded.split(';');
-    for (let i = 0; i < parts.length; i++) {
-      let c = parts[i].trim();
-      if (c.indexOf(cname) === 0) return c.substring(cname.length, c.length);
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      const eqPos = cookie.indexOf('=');
+      const name = eqPos > -1 ? cookie.substr(0, eqPos) : cookie;
+      const cleanName = decodeURIComponent(name.trim());
+      if (cleanName.startsWith('sotdle_') && cleanName !== 'sotdle_pirate_pseudo') {
+        document.cookie = `${encodeURIComponent(cleanName)}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;SameSite=Lax`;
+        document.cookie = `${encodeURIComponent(cleanName)}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=;SameSite=Lax`;
+      }
     }
   } catch (e) {}
-  return null;
-}
+})();
 
 const Storage = {
   get(key) {
@@ -37,19 +32,28 @@ const Storage = {
       const val = localStorage.getItem(key);
       if (val !== null) return val;
     } catch (e) {}
-    return getCookie(key);
+    return null;
   },
-  set(key, val, days = 365) {
-    try { localStorage.setItem(key, String(val)); } catch (e) {}
-    setCookie(key, String(val), days);
+  set(key, val) {
+    try {
+      localStorage.setItem(key, String(val));
+    } catch (e) {}
+  },
+  remove(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch (e) {}
+    try {
+      document.cookie = `${encodeURIComponent(key)}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;SameSite=Lax`;
+    } catch (e) {}
   },
   getJSON(key) {
     const raw = this.get(key);
     if (!raw) return null;
     try { return JSON.parse(raw); } catch (e) { return null; }
   },
-  setJSON(key, obj, days = 365) {
-    this.set(key, JSON.stringify(obj), days);
+  setJSON(key, obj) {
+    this.set(key, JSON.stringify(obj));
   }
 };
 
@@ -94,7 +98,6 @@ document.addEventListener('DOMContentLoaded', () => {
 // ==========================================================
 
 function getActiveTestCharacter() {
-  // Seul l'administrateur Sonny SIMONE a accès au mode test
   if (typeof isSotdleAdmin === 'function' && !isSotdleAdmin()) {
     return null;
   }
@@ -107,7 +110,8 @@ function getActiveTestCharacter() {
   if (raw) {
     const found = CHARACTERS.find(c => 
       String(c.id) === String(raw) || 
-      c.name.toLowerCase() === raw.toLowerCase() ||
+      c.name.toLowerCase() === raw.toLowerCase() || 
+      (c.englishName && c.englishName.toLowerCase() === raw.toLowerCase()) ||
       (c.aliases && c.aliases.some(a => a.toLowerCase() === raw.toLowerCase()))
     );
     if (found) return found;
@@ -124,15 +128,21 @@ function renderTestBanner(target) {
   const main = document.getElementById('game-main');
   if (!main) return;
 
+  const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
+  const targetName = isFr ? target.name : (target.englishName || target.name);
+
   const banner = document.createElement('div');
   banner.className = 'dev-test-banner';
   banner.id = 'dev-test-banner';
   banner.innerHTML = `
     <div class="dev-test-banner-text">
       <span>👑</span>
-      <span><strong>PANNEAU ADMIN (Sonny SIMONE) :</strong> Vous testez "<strong>${target.name}</strong>". Aucune statistique n'est envoyée au classement.</span>
+      <span><strong>${isFr ? 'PANNEAU ADMIN :' : 'ADMIN PANEL:'}</strong> ${isFr ? `Vous testez "<strong>${targetName}</strong>". Aucune statistique n'est envoyée au classement.` : `Testing "<strong>${targetName}</strong>". No stats sent to leaderboard.`}</span>
     </div>
-    <button type="button" class="dev-test-banner-quit" id="btn-quit-test">Quitter le test ✕</button>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <button type="button" class="dev-test-banner-quit" id="btn-banner-random" title="Tirer un personnage aléatoire">🎲 ${isFr ? 'Aléatoire' : 'Random'}</button>
+      <button type="button" class="dev-test-banner-quit" id="btn-quit-test">${isFr ? 'Quitter le test ✕' : 'Quit test ✕'}</button>
+    </div>
   `;
 
   main.insertBefore(banner, main.firstChild);
@@ -147,16 +157,26 @@ function renderTestBanner(target) {
       window.location.href = url.pathname;
     });
   }
+
+  const randomBannerBtn = document.getElementById('btn-banner-random');
+  if (randomBannerBtn) {
+    randomBannerBtn.addEventListener('click', () => {
+      const rand = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
+      sessionStorage.setItem('sotdle_test_char_id', String(rand.id));
+      const url = new URL(window.location.href);
+      url.searchParams.set('test', String(rand.id));
+      window.location.href = url.toString();
+    });
+  }
 }
 
 async function initTestModeWidget() {
-  // Vérifier si l'utilisateur est admin (Sonny SIMONE)
   let isAdmin = typeof isSotdleAdmin === 'function' && isSotdleAdmin();
   if (!isAdmin && typeof checkSupabaseAdmin === 'function') {
     isAdmin = await checkSupabaseAdmin();
   }
 
-  // Si pas administrateur, ne RIEN afficher aux joueurs
+  // Si pas administrateur, ne rien afficher aux joueurs
   if (!isAdmin) {
     const existing = document.getElementById('dev-test-widget');
     if (existing) existing.remove();
@@ -165,31 +185,36 @@ async function initTestModeWidget() {
 
   if (document.getElementById('dev-test-widget')) return;
 
+  const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
+
   const widget = document.createElement('div');
   widget.className = 'dev-test-widget';
   widget.id = 'dev-test-widget';
   widget.innerHTML = `
-    <button type="button" class="dev-test-toggle-btn" id="dev-test-toggle-btn" title="Panneau Admin (Sonny SIMONE)">
-      👑 Test Admin
+    <button type="button" class="dev-test-toggle-btn" id="dev-test-toggle-btn" title="${isFr ? 'Panneau Administrateur' : 'Admin Panel'}">
+      👑 ${isFr ? 'Test Admin' : 'Admin Test'}
     </button>
     <div class="dev-test-panel" id="dev-test-panel">
       <div class="dev-test-header">
-        <div class="dev-test-title">👑 Test Admin (Sonny)</div>
+        <div class="dev-test-title">👑 ${isFr ? 'Panneau Administrateur' : 'Admin Panel'}</div>
         <button type="button" class="dev-test-close" id="dev-test-close" aria-label="Fermer">✕</button>
       </div>
       <div class="dev-test-disclaimer">
-        ⚡ <strong>Réservé à Sonny SIMONE :</strong> Choisissez n'importe quel personnage pour tester ses indices en direct. <em>Les autres joueurs voient toujours le vrai défi du jour.</em>
+        ⚡ <strong>${isFr ? 'Espace Administrateur :' : 'Administrator Area:'}</strong> ${isFr ? 'Choisissez un personnage pour tester ses indices en direct. <em>Les autres joueurs voient toujours le vrai défi du jour.</em>' : 'Pick any character to test clues in real time. <em>Other players still see the real daily challenge.</em>'}
       </div>
       <div class="dev-test-form-group">
-        <label class="dev-test-label" for="dev-test-select">Choisir un Personnage (${CHARACTERS.length} dispo) :</label>
+        <label class="dev-test-label" for="dev-test-select">${isFr ? `Choisir un Personnage (${CHARACTERS.length} dispo) :` : `Choose Character (${CHARACTERS.length} available):`}</label>
         <select class="dev-test-select" id="dev-test-select"></select>
       </div>
       <div class="dev-test-actions">
         <button type="button" class="dev-test-btn dev-test-btn-apply" id="dev-test-apply-btn">
-          🎯 Charger ce Personnage
+          🎯 ${isFr ? 'Charger ce Personnage' : 'Load Character'}
+        </button>
+        <button type="button" class="dev-test-btn" id="dev-test-random-btn" style="background: linear-gradient(135deg, #8b5cf6, #6366f1); color: #fff; font-weight: 700;">
+          🎲 ${isFr ? 'Aléatoire' : 'Random'}
         </button>
         <button type="button" class="dev-test-btn dev-test-btn-reset" id="dev-test-reset-btn">
-          🔄 Revenir au Pirate du Jour
+          🔄 ${isFr ? 'Revenir au Défi du Jour' : 'Return to Daily'}
         </button>
       </div>
     </div>
@@ -230,8 +255,19 @@ async function initTestModeWidget() {
   document.getElementById('dev-test-apply-btn').addEventListener('click', () => {
     const chosenId = select.value;
     sessionStorage.setItem('sotdle_test_char_id', chosenId);
+    Storage.remove(`sotdle_classic_test_${chosenId}`);
     const url = new URL(window.location.href);
     url.searchParams.set('test', chosenId);
+    window.location.href = url.toString();
+  });
+
+  document.getElementById('dev-test-random-btn').addEventListener('click', () => {
+    const rand = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
+    select.value = rand.id;
+    sessionStorage.setItem('sotdle_test_char_id', String(rand.id));
+    Storage.remove(`sotdle_classic_test_${rand.id}`);
+    const url = new URL(window.location.href);
+    url.searchParams.set('test', String(rand.id));
     window.location.href = url.toString();
   });
 
@@ -869,7 +905,7 @@ function showSuggestions(query) {
 
     li.innerHTML = `
       <div class="suggestion-avatar">
-        ${hasImg ? `<img src="${char.image}" alt="${primaryName}" class="suggestion-img" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />` : ''}
+        ${hasImg ? `<img src="${char.image}" alt="${primaryName}" class="suggestion-img" onerror="if(this.src.endsWith('.webp')){ this.src=this.src.replace('.webp','.png'); } else { this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex'; }" />` : ''}
         <span class="suggestion-emoji" style="${hasImg ? 'display:none;' : 'display:flex;'}" aria-hidden="true">${char.emoji}</span>
       </div>
       <div class="suggestion-info">
@@ -952,12 +988,30 @@ function submitGuess() {
   // Ajouter à l'état
   state.guesses.push(result);
 
+  // Comptabiliser la partie jouée au niveau mondial
+  if (typeof incrementSupabaseGamesPlayed === 'function') {
+    incrementSupabaseGamesPlayed('classic');
+  }
+
   if (result.isCorrect) {
     state.gameOver = true;
     state.won      = true;
     applyGameOverUI();
     recordRealDailyWin();
     recordPlayerStats(true);
+    if (typeof recordGameHistory === 'function') {
+      const char = state.answer || selectedCharacter;
+      recordGameHistory({
+        mode: 'classic',
+        date: state.date || (typeof getTodayString === 'function' ? getTodayString() : new Date().toISOString().split('T')[0]),
+        name: char.nameFr || char.name,
+        englishName: char.name,
+        image: char.image || '',
+        sub: `${char.role || ''} • ${char.faction || ''}`.replace(/^ • | • $/g, ''),
+        attempts: state.guesses.length,
+        won: true
+      });
+    }
   }
 
   // Sauvegarder
@@ -1015,7 +1069,7 @@ function renderGuessRow(result, animate) {
 
   nameCell.innerHTML = `
     <div class="guess-char-avatar">
-      ${hasImg ? `<img src="${imageSrc}" alt="${primaryName}" class="guess-char-img" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />` : ''}
+      ${hasImg ? `<img src="${imageSrc}" alt="${primaryName}" class="guess-char-img" onerror="if(this.src.endsWith('.webp')){ this.src=this.src.replace('.webp','.png'); } else { this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex'; }" />` : ''}
       <span class="guess-char-emoji" style="${hasImg ? 'display:none;' : 'display:flex;'}" aria-hidden="true">${result.emoji}</span>
     </div>
     <div style="display:flex; flex-direction:column; line-height:1.2;">
@@ -1121,6 +1175,50 @@ function showResultOverlay() {
   const stats     = getPlayerStats();
   const sotdleNum = typeof getSotdleNumber === 'function' ? getSotdleNumber(0) : 1;
   const myRank    = getDailySolverRank() || dailySolversCount || 1;
+  const isFr      = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
+
+  // Détection LoLdle du statut du Mode Silhouette (2 jeux en 1 : Normal et Difficile)
+  const silhNormal = typeof isSilhouetteNormalSolvedToday === 'function' ? isSilhouetteNormalSolvedToday() : false;
+  const silhHard = typeof isSilhouetteHardSolvedToday === 'function' ? isSilhouetteHardSolvedToday() : false;
+  const silhBoth = silhNormal && silhHard;
+  const silhDoneCount = (silhNormal ? 1 : 0) + (silhHard ? 1 : 0);
+
+  // Carte LoLdle du Défi Suivant : pointe toujours vers le Mode Silhouette
+  const nextModeHtml = won ? (
+    !silhBoth ? `
+      <div class="result-next-mode-card">
+        <div class="next-mode-badge">${silhDoneCount === 1 ? (isFr ? 'DÉFI SUIVANT (1/2 FAIT)' : 'NEXT CHALLENGE (1/2 DONE)') : (isFr ? 'DÉFI SUIVANT (2 EN 1)' : 'NEXT CHALLENGE (2 IN 1)')}</div>
+        <div class="next-mode-content">
+          <div class="next-mode-left">
+            <div class="next-mode-icon">💎</div>
+            <div class="next-mode-info">
+              <div class="next-mode-title">${isFr ? 'Mode Silhouette' : 'Silhouette Mode'} ${silhDoneCount === 1 ? '• 1/2' : ''}</div>
+              <div class="next-mode-desc">${silhDoneCount === 1 ? (isFr ? 'Le Mode Difficile vous attend !' : 'Hard Mode awaits you!') : (isFr ? '2 silhouettes distinctes à deviner (Normal & Difficile) !' : '2 distinct silhouettes to guess (Normal & Hard)!')}</div>
+            </div>
+          </div>
+          <a href="silhouette.html" class="btn-next-mode-action" id="btn-next-mode-action">
+            <span>${isFr ? 'Jouer' : 'Play'}</span> ➔
+          </a>
+        </div>
+      </div>
+    ` : `
+      <div class="result-next-mode-card">
+        <div class="next-mode-badge" style="background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.5); color: #10b981;">${isFr ? 'MODE SUIVANT • DÉJÀ RÉUSSI ✓ (2/2)' : 'NEXT MODE • ALREADY SOLVED ✓ (2/2)'}</div>
+        <div class="next-mode-content">
+          <div class="next-mode-left">
+            <div class="next-mode-icon">💎</div>
+            <div class="next-mode-info">
+              <div class="next-mode-title">${isFr ? 'Mode Silhouette' : 'Silhouette Mode'} <span style="color: #10b981; font-weight: 700;">✓ (2/2)</span></div>
+              <div class="next-mode-desc">${isFr ? 'Les 2 trésors du jour ont déjà été démasqués !' : 'Both treasures already uncovered today!'}</div>
+            </div>
+          </div>
+          <a href="silhouette.html" class="btn-next-mode-action" id="btn-next-mode-action">
+            <span>${isFr ? 'Voir' : 'View'}</span> ➔
+          </a>
+        </div>
+      </div>
+    `
+  ) : '';
 
   // Construire la grille emoji à partager
   const emojiGrid = buildShareGrid();
@@ -1134,7 +1232,7 @@ function showResultOverlay() {
     <div class="result-header">
       <div class="result-emoji" aria-hidden="true">${won ? '🏆' : '💀'}</div>
       <h2 class="result-title ${won ? 'win' : 'lose'}">
-        ${won ? 'Victoire, Légende !' : 'Défaite, Pirate...'}
+        ${won ? (isFr ? 'Victoire !' : 'Victory!') : (isFr ? 'Défaite...' : 'Defeat...')}
       </h2>
       ${won ? `
       <div class="result-solver-rank-badge" id="result-solver-rank-badge">
@@ -1149,7 +1247,7 @@ function showResultOverlay() {
     <div class="result-answer">
       <div class="result-char-showcase">
         <div class="result-char-card">
-          ${hasAnsImg ? `<img src="${ans.image}" alt="${ans.name}" class="result-char-full-img" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />` : ''}
+          ${hasAnsImg ? `<img src="${ans.image}" alt="${ans.name}" class="result-char-full-img" onerror="if(this.src.endsWith('.webp')){ this.src=this.src.replace('.webp','.png'); } else { this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex'; }" />` : ''}
           <span class="result-char-fallback-emoji" style="${hasAnsImg ? 'display:none;' : 'display:flex;'}" aria-hidden="true">${ans ? ans.emoji : '🏴‍☠️'}</span>
         </div>
         <div class="result-answer-details">
@@ -1180,6 +1278,9 @@ function showResultOverlay() {
       </div>
     </div>
 
+    <!-- Enchainement séquentiel LoLdle -->
+    ${nextModeHtml}
+
     <div class="result-share-grid" aria-label="Résultat à partager">${emojiGrid}</div>
 
     <!-- Carte communauté et compte à rebours minuit UTC+2 -->
@@ -1194,23 +1295,12 @@ function showResultOverlay() {
       </div>
     </div>
 
-    <!-- Carte Profil Pirate & Classement -->
-    <div class="result-pirate-card">
-      <div class="pirate-card-header">
-        <span class="pirate-card-icon">🏴‍☠️</span>
-        <div class="pirate-card-title-group">
-          <div class="pirate-card-title">Classement des Pirates</div>
-          <div class="pirate-card-sub" id="modal-pirate-status">Enregistre ton nom pour figurer au Panthéon mondial !</div>
-        </div>
-      </div>
-
-      <!-- Saisie du pseudo libre -->
+    <!-- Carte Profil Pirate & Classement (Épurée) -->
+    <div class="result-pirate-card" style="margin-top: 0.6rem;">
       <div class="pirate-pseudo-input-row" id="modal-pseudo-row">
-        <input type="text" id="modal-pseudo-input" class="pirate-pseudo-input" placeholder="Ton nom de pirate..." maxlength="22" autocomplete="off" />
-        <button type="button" id="modal-save-pseudo-btn" class="save-pseudo-btn">Enregistrer</button>
+        <input type="text" id="modal-pseudo-input" class="pirate-pseudo-input" placeholder="${isFr ? 'Ton nom de pirate (classement)...' : 'Your pirate name (leaderboard)...'}" maxlength="22" autocomplete="off" />
+        <button type="button" id="modal-save-pseudo-btn" class="save-pseudo-btn">${isFr ? 'Enregistrer' : 'Save'}</button>
       </div>
-
-      <!-- État connecté -->
       <div class="pirate-connected-row" id="modal-connected-row" style="display: none;">
         <img id="modal-user-avatar" class="connected-user-avatar" src="" alt="Avatar" />
         <div class="connected-user-info">
@@ -1219,39 +1309,15 @@ function showResultOverlay() {
         </div>
         <button type="button" id="modal-btn-signout" class="btn-signout" title="Se déconnecter">Déconnexion</button>
       </div>
-
-      <!-- Connexion facultative Discord & Google -->
-      <div class="pirate-auth-optional" id="modal-auth-optional">
-        <div class="auth-optional-divider">
-          <span>OU LIER UN COMPTE (FACULTATIF)</span>
-        </div>
-        <p class="auth-optional-desc">Pour sécuriser ton pseudo et synchroniser tes victoires sur tous tes appareils :</p>
-        <div class="auth-oauth-btns">
-          <button type="button" class="btn-oauth btn-oauth-discord" id="modal-oauth-discord">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.893.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
-            </svg>
-            <span>Discord</span>
-          </button>
-          <button type="button" class="btn-oauth btn-oauth-google" id="modal-oauth-google">
-            <svg width="18" height="18" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-            </svg>
-            <span>Google</span>
-          </button>
-        </div>
-      </div>
+      <div class="pirate-card-sub" id="modal-pirate-status" style="font-size:0.75rem; text-align:center; margin-top:0.35rem;"></div>
     </div>
 
     <div class="result-actions">
       <button class="result-btn result-btn-share" id="share-btn">
-        📋 Copier résultat
+        📋 ${isFr ? 'Copier résultat' : 'Copy result'}
       </button>
       <button class="result-btn result-btn-retry" id="close-overlay-btn">
-        👁 Voir mes réponses
+        ${isFr ? 'Continuer' : 'Continue'}
       </button>
     </div>
   `;
@@ -1260,6 +1326,7 @@ function showResultOverlay() {
   overlay.setAttribute('aria-hidden', 'false');
   updateCountdown();
   updateSolversUI(dailySolversCount);
+  if (typeof updateLoldleModesBar === 'function') updateLoldleModesBar();
 
   // Initialiser la carte pirate du modal de victoire
   setupResultPirateCard(stats);
@@ -1415,157 +1482,8 @@ function applyGameOverUI() {
 
 // ==========================================================
 // GESTION DU PROFIL PIRATE & AUTHENTIFICATION HYBRIDE
+// Déléguée au module unifié js/backend.js
 // ==========================================================
-
-async function refreshProfileBadge() {
-  const badgeText = document.getElementById('nav-auth-text');
-  const mBadgeText = document.getElementById('mnav-auth-text');
-  const badgeIcon = document.getElementById('nav-auth-icon');
-
-  const authUser = typeof getSupabaseAuthUser === 'function' ? await getSupabaseAuthUser() : null;
-  if (authUser) {
-    const name = authUser.displayName;
-    if (badgeText) badgeText.textContent = name;
-    if (mBadgeText) mBadgeText.textContent = name;
-    if (badgeIcon && authUser.avatarUrl) {
-      badgeIcon.innerHTML = `<img src="${authUser.avatarUrl}" style="width:18px;height:18px;border-radius:50%;object-fit:cover;vertical-align:middle;" alt="" />`;
-    }
-
-    // Synchronisation automatique dans le leaderboard Supabase pour le compte connecté
-    try {
-      const stats = getPlayerStats();
-      if (typeof saveSupabaseScore === 'function') {
-        saveSupabaseScore(authUser.displayName, stats);
-      }
-    } catch (e) {}
-
-    return;
-  }
-
-  const stored = typeof getStoredPiratePseudo === 'function' ? getStoredPiratePseudo() : '';
-  if (stored) {
-    if (badgeText) badgeText.textContent = stored;
-    if (mBadgeText) mBadgeText.textContent = stored;
-  } else {
-    if (badgeText) badgeText.textContent = 'Mon Profil';
-    if (mBadgeText) mBadgeText.textContent = 'Mon Profil Pirate';
-  }
-}
-
-function initProfileModal() {
-  const overlay = document.getElementById('profile-overlay');
-  const openBtn = document.getElementById('nav-auth-badge');
-  const mOpenBtn = document.getElementById('mnav-auth-badge');
-  const closeBtn = document.getElementById('profile-corner-close');
-  if (!overlay) return;
-
-  const openModal = async () => {
-    overlay.classList.add('visible');
-    overlay.setAttribute('aria-hidden', 'false');
-
-    const authUser = typeof getSupabaseAuthUser === 'function' ? await getSupabaseAuthUser() : null;
-    const inputRow = document.getElementById('profile-pseudo-row');
-    const connRow = document.getElementById('profile-connected-row');
-    const authOpt = document.getElementById('profile-auth-optional');
-    const pseudoInput = document.getElementById('profile-pseudo-input');
-    const statusEl = document.getElementById('profile-modal-status');
-
-    if (authUser) {
-      if (inputRow) inputRow.style.display = 'none';
-      if (authOpt) authOpt.style.display = 'none';
-      if (connRow) {
-        connRow.style.display = 'flex';
-        const nameEl = document.getElementById('profile-user-name');
-        const avEl = document.getElementById('profile-user-avatar');
-        if (nameEl) nameEl.textContent = authUser.displayName;
-        if (avEl) {
-          if (authUser.avatarUrl) {
-            avEl.src = authUser.avatarUrl;
-            avEl.style.display = 'block';
-          } else {
-            avEl.style.display = 'none';
-          }
-        }
-      }
-      if (statusEl) statusEl.textContent = `Connecté via ${authUser.provider.toUpperCase()} (${authUser.displayName}). Score synchronisé !`;
-    } else {
-      if (inputRow) inputRow.style.display = 'flex';
-      if (authOpt) authOpt.style.display = 'flex';
-      if (connRow) connRow.style.display = 'none';
-      const stored = typeof getStoredPiratePseudo === 'function' ? getStoredPiratePseudo() : '';
-      if (pseudoInput) pseudoInput.value = stored;
-      if (statusEl) statusEl.textContent = stored ? `Nom actuel : "${stored}". Tu peux le modifier librement !` : 'Ce nom sera affiché publiquement au Panthéon des pirates.';
-    }
-  };
-
-  const closeModal = () => {
-    overlay.classList.remove('visible');
-    overlay.setAttribute('aria-hidden', 'true');
-  };
-
-  openBtn?.addEventListener('click', openModal);
-  mOpenBtn?.addEventListener('click', () => {
-    const mNav = document.getElementById('mobile-nav');
-    if (mNav) mNav.classList.remove('open');
-    openModal();
-  });
-
-  closeBtn?.addEventListener('click', closeModal);
-  overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) closeModal();
-  });
-
-  // Valider pseudo
-  const saveBtn = document.getElementById('profile-save-pseudo-btn');
-  const pseudoInput = document.getElementById('profile-pseudo-input');
-
-  const handleSave = async () => {
-    if (!pseudoInput) return;
-    const val = pseudoInput.value.trim();
-    if (val.length < 2) {
-      showToast('Le nom de pirate doit contenir au moins 2 caractères.', 'error');
-      return;
-    }
-    if (typeof setStoredPiratePseudo === 'function') {
-      setStoredPiratePseudo(val);
-    }
-    const stats = getPlayerStats();
-    if (typeof saveSupabaseScore === 'function') {
-      await saveSupabaseScore(val, stats);
-    }
-    refreshProfileBadge();
-    showToast(`Nom de pirate enregistré : ${val} 🏴‍☠️`, 'success');
-    closeModal();
-  };
-
-  saveBtn?.addEventListener('click', handleSave);
-  pseudoInput?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') handleSave();
-  });
-
-  // Déconnexion
-  document.getElementById('profile-btn-signout')?.addEventListener('click', async () => {
-    if (typeof signOutSupabaseUser === 'function') {
-      await signOutSupabaseUser();
-      showToast('Tu as été déconnecté.', 'info');
-      refreshProfileBadge();
-      openModal();
-    }
-  });
-
-  // OAuth Discord & Google
-  const handleOAuth = async (provider) => {
-    if (typeof signInWithOAuthProvider === 'function') {
-      const res = await signInWithOAuthProvider(provider);
-      if (res && res.error) {
-        showToast(`La connexion ${provider} nécessite l'activation du provider dans Supabase !`, 'error');
-      }
-    }
-  };
-
-  document.getElementById('profile-oauth-discord')?.addEventListener('click', () => handleOAuth('discord'));
-  document.getElementById('profile-oauth-google')?.addEventListener('click', () => handleOAuth('google'));
-}
 
 async function setupResultPirateCard(stats) {
   const authUser = typeof getSupabaseAuthUser === 'function' ? await getSupabaseAuthUser() : null;

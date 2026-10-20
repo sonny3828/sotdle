@@ -17,7 +17,7 @@ const CHARACTERS = [
     "species": "Squelette",
     "gender": "Homme",
     "emoji": "🔥",
-    "image": "images/characters/flameheart.png",
+    "image": "images/characters/flameheart.webp",
     "aliases": [
       "Flameheart",
       "Flamme-du-cœur"
@@ -33,7 +33,7 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Femme",
     "emoji": "🧭",
-    "image": "images/characters/belle.png",
+    "image": "images/characters/belle.webp",
     "aliases": [
       "The Legend of the Deep"
     ]
@@ -48,7 +48,7 @@ const CHARACTERS = [
     "species": "Spectre",
     "gender": "Homme",
     "emoji": "👑",
-    "image": "images/characters/ramsey.png",
+    "image": "images/characters/ramsey.webp",
     "aliases": [
       "Ramsey",
       "Ramsey Singh",
@@ -65,7 +65,7 @@ const CHARACTERS = [
     "species": "Squelette",
     "gender": "Homme",
     "emoji": "💀",
-    "image": "images/characters/rathbone.png",
+    "image": "images/characters/rathbone.webp",
     "aliases": [
       "Captain Rathbone",
       "Rathbone",
@@ -82,7 +82,7 @@ const CHARACTERS = [
     "species": "Squelette",
     "gender": "Femme",
     "emoji": "🗡️",
-    "image": "images/characters/briggsy.png",
+    "image": "images/characters/briggsy.webp",
     "aliases": [
       "Briggsy"
     ]
@@ -97,7 +97,7 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Homme",
     "emoji": "🐍",
-    "image": "images/characters/stitcher-jim.png",
+    "image": "images/characters/stitcher-jim.webp",
     "aliases": [
       "Jim",
       "Herald of the Flame"
@@ -113,7 +113,7 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Femme",
     "emoji": "🔮",
-    "image": "images/characters/madame-olivia.png",
+    "image": "images/characters/madame-olivia.webp",
     "aliases": [
       "Olivia"
     ]
@@ -128,7 +128,7 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Homme",
     "emoji": "🍺",
-    "image": "images/characters/duke.png",
+    "image": "images/characters/duke.webp",
     "aliases": [
       "Bilge Rat Duke"
     ]
@@ -143,7 +143,7 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Femme",
     "emoji": "📜",
-    "image": "images/characters/larinna.png",
+    "image": "images/characters/larinna.webp",
     "aliases": []
   },
   {
@@ -156,7 +156,7 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Homme",
     "emoji": "🦈",
-    "image": "images/characters/merrick.png",
+    "image": "images/characters/merrick.webp",
     "aliases": [
       "Old Merrick"
     ]
@@ -171,7 +171,7 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Femme",
     "emoji": "📦",
-    "image": "images/characters/mollie.png",
+    "image": "images/characters/mollie.webp",
     "aliases": [
       "Senior Trader Mollie",
       "Mollie"
@@ -179,16 +179,21 @@ const CHARACTERS = [
   },
   {
     "id": 12,
-    "name": "Wanda",
-    "nameFr": "Wanda",
-    "faction": "Reaper's Bones",
-    "region": "The Devil's Roar",
+    "name": "The Masked Stranger",
+    "nameFr": "L'Étrangère Masquée",
+    "faction": "Dark Brethren",
+    "region": "Inconnue",
     "role": "Antagoniste",
     "species": "Squelette",
     "gender": "Femme",
-    "emoji": "⚔️",
-    "image": "images/characters/wanda.png",
+    "emoji": "🎭",
+    "image": "images/characters/masked-stranger.webp",
     "aliases": [
+      "L'Etrangere Masquee",
+      "Etrangere Masquee",
+      "Étrangère Masquée",
+      "Masked Stranger",
+      "Wanda",
       "The Warsmith",
       "Warsmith",
       "La Maîtresse des Armes"
@@ -204,7 +209,7 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Femme",
     "emoji": "📖",
-    "image": "images/characters/umbra.png",
+    "image": "images/characters/umbra.webp",
     "aliases": [
       "The Chronicler"
     ]
@@ -219,7 +224,7 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Homme",
     "emoji": "🕯️",
-    "image": "images/characters/servant-of-the-flame.png",
+    "image": "images/characters/servant-of-the-flame.webp",
     "aliases": [
       "Servant of the Flame",
       "Flameheart Jr"
@@ -235,7 +240,7 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Homme",
     "emoji": "⭐",
-    "image": "images/characters/sudds.png",
+    "image": "images/characters/sudds.webp",
     "aliases": []
   },
   {
@@ -248,7 +253,7 @@ const CHARACTERS = [
     "species": "Spectre",
     "gender": "Homme",
     "emoji": "🗡️",
-    "image": "images/characters/pendragon.png",
+    "image": "images/characters/pendragon.webp",
     "aliases": [
       "Pendragon",
       "Arthur Pendragon"
@@ -264,7 +269,7 @@ const CHARACTERS = [
     "species": "Perroquet",
     "gender": "Indéterminé",
     "emoji": "🦜",
-    "image": "images/characters/salty.png",
+    "image": "images/characters/salty.webp",
     "aliases": [
       "Salty the Parrot"
     ]
@@ -279,7 +284,7 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Homme",
     "emoji": "🏆",
-    "image": "images/characters/demarco.png",
+    "image": "images/characters/demarco.webp",
     "aliases": [
       "DeMarco"
     ]
@@ -294,7 +299,7 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Femme",
     "emoji": "🎯",
-    "image": "images/characters/lesedi.png",
+    "image": "images/characters/lesedi.webp",
     "aliases": [
       "Lesedi"
     ]
@@ -309,7 +314,7 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Femme",
     "emoji": "🍺",
-    "image": "images/characters/tasha.png",
+    "image": "images/characters/tasha.webp",
     "aliases": []
   },
   {
@@ -322,7 +327,7 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Femme",
     "emoji": "🌋",
-    "image": "images/characters/grace-morrow.png",
+    "image": "images/characters/grace-morrow.webp",
     "aliases": [
       "Grace Morrow",
       "Captain Morrow"
@@ -338,7 +343,7 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Femme",
     "emoji": "🎣",
-    "image": "images/characters/serik.png",
+    "image": "images/characters/serik.webp",
     "aliases": []
   },
   {
@@ -351,27 +356,11 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Femme",
     "emoji": "🍻",
-    "image": "images/characters/tallulah.png",
+    "image": "images/characters/tallulah.webp",
     "aliases": []
   },
   {
     "id": 24,
-    "name": "The Masked Stranger",
-    "nameFr": "L'Étrangère Masquée",
-    "faction": "Reaper's Bones",
-    "region": "The Ancient Isles",
-    "role": "Mystérieuse",
-    "species": "Humain",
-    "gender": "Femme",
-    "emoji": "🎭",
-    "image": "images/characters/masked-stranger.png",
-    "aliases": [
-      "Masked Stranger",
-      "Amaranta masked"
-    ]
-  },
-  {
-    "id": 25,
     "name": "The Ferryman",
     "nameFr": "Le Passeur",
     "faction": "Indépendant",
@@ -380,14 +369,14 @@ const CHARACTERS = [
     "species": "Spectre",
     "gender": "Homme",
     "emoji": "⛵",
-    "image": "images/characters/ferryman.png",
+    "image": "images/characters/ferryman.webp",
     "aliases": [
       "Ferryman",
       "Passeur des Damnés"
     ]
   },
   {
-    "id": 26,
+    "id": 25,
     "name": "Lord Graymarrow",
     "nameFr": "Seigneur Graymarrow",
     "faction": "Indépendant",
@@ -396,13 +385,13 @@ const CHARACTERS = [
     "species": "Squelette",
     "gender": "Homme",
     "emoji": "💀",
-    "image": "images/characters/graymarrow.png",
+    "image": "images/characters/graymarrow.webp",
     "aliases": [
       "Graymarrow"
     ]
   },
   {
-    "id": 27,
+    "id": 26,
     "name": "Mysterious Stranger",
     "nameFr": "Le Mystérieux Étranger",
     "faction": "Athena's Fortune",
@@ -411,13 +400,13 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Homme",
     "emoji": "👁️",
-    "image": "images/characters/mysterious-stranger.png",
+    "image": "images/characters/mysterious-stranger.webp",
     "aliases": [
       "Stranger"
     ]
   },
   {
-    "id": 28,
+    "id": 27,
     "name": "Amaranta",
     "nameFr": "Amaranta",
     "faction": "Sea Dogs",
@@ -426,11 +415,11 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Femme",
     "emoji": "🗡️",
-    "image": "images/characters/amaranta.png",
+    "image": "images/characters/amaranta.webp",
     "aliases": []
   },
   {
-    "id": 29,
+    "id": 28,
     "name": "Wild Rose",
     "nameFr": "Rose Sauvage",
     "faction": "Indépendant",
@@ -439,13 +428,13 @@ const CHARACTERS = [
     "species": "Spectre",
     "gender": "Femme",
     "emoji": "🌹",
-    "image": "images/characters/wild-rose.png",
+    "image": "images/characters/wild-rose.webp",
     "aliases": [
       "Rose"
     ]
   },
   {
-    "id": 30,
+    "id": 29,
     "name": "George",
     "nameFr": "George",
     "faction": "Indépendant",
@@ -454,11 +443,11 @@ const CHARACTERS = [
     "species": "Spectre",
     "gender": "Homme",
     "emoji": "💍",
-    "image": "images/characters/george.png",
+    "image": "images/characters/george.webp",
     "aliases": []
   },
   {
-    "id": 31,
+    "id": 30,
     "name": "Davy Jones",
     "nameFr": "Davy Jones",
     "faction": "Dark Brethren",
@@ -467,11 +456,11 @@ const CHARACTERS = [
     "species": "Monstre",
     "gender": "Homme",
     "emoji": "🐙",
-    "image": "images/characters/davy-jones.png",
+    "image": "images/characters/davy-jones.webp",
     "aliases": []
   },
   {
-    "id": 32,
+    "id": 31,
     "name": "Captain Jack Sparrow",
     "nameFr": "Capitaine Jack Sparrow",
     "faction": "Indépendant",
@@ -480,14 +469,14 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Homme",
     "emoji": "🧭",
-    "image": "images/characters/jack-sparrow.png",
+    "image": "images/characters/jack-sparrow.webp",
     "aliases": [
       "Jack Sparrow",
       "Jack"
     ]
   },
   {
-    "id": 33,
+    "id": 32,
     "name": "Joshamee Gibbs",
     "nameFr": "Joshamee Gibbs",
     "faction": "Indépendant",
@@ -496,13 +485,13 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Homme",
     "emoji": "🗺️",
-    "image": "images/characters/gibbs.png",
+    "image": "images/characters/gibbs.webp",
     "aliases": [
       "Gibbs"
     ]
   },
   {
-    "id": 34,
+    "id": 33,
     "name": "Calypso",
     "nameFr": "Calypso",
     "faction": "Indépendant",
@@ -511,13 +500,13 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Femme",
     "emoji": "🌊",
-    "image": "images/characters/calypso.png",
+    "image": "images/characters/calypso.webp",
     "aliases": [
       "Tia Dalma"
     ]
   },
   {
-    "id": 35,
+    "id": 34,
     "name": "The Siren Queen",
     "nameFr": "La Reine des Sirènes",
     "faction": "Indépendant",
@@ -526,13 +515,13 @@ const CHARACTERS = [
     "species": "Sirène",
     "gender": "Femme",
     "emoji": "🧜‍♀️",
-    "image": "images/characters/siren-queen.png",
+    "image": "images/characters/siren-queen.webp",
     "aliases": [
       "Siren Queen"
     ]
   },
   {
-    "id": 36,
+    "id": 35,
     "name": "Humphrey the Hoarder",
     "nameFr": "Humphrey le Collectionneur",
     "faction": "Gold Hoarders",
@@ -541,13 +530,13 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Homme",
     "emoji": "💰",
-    "image": "images/characters/humphrey.png",
+    "image": "images/characters/humphrey.webp",
     "aliases": [
       "Humphrey"
     ]
   },
   {
-    "id": 37,
+    "id": 36,
     "name": "Madame Olive",
     "nameFr": "Madame Olive",
     "faction": "Order of Souls",
@@ -556,13 +545,13 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Femme",
     "emoji": "🔮",
-    "image": "images/characters/madame-olive.png",
+    "image": "images/characters/madame-olive.webp",
     "aliases": [
       "Olive"
     ]
   },
   {
-    "id": 38,
+    "id": 37,
     "name": "Sovereign Margot",
     "nameFr": "Margot la Souveraine",
     "faction": "Sovereigns",
@@ -571,13 +560,13 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Femme",
     "emoji": "👑",
-    "image": "images/characters/sovereign-margot.png",
+    "image": "images/characters/sovereign-margot.webp",
     "aliases": [
       "Margot"
     ]
   },
   {
-    "id": 39,
+    "id": 38,
     "name": "The Bonesmith",
     "nameFr": "Le Forgeron d'Os",
     "faction": "Reaper's Bones",
@@ -586,13 +575,13 @@ const CHARACTERS = [
     "species": "Squelette",
     "gender": "Homme",
     "emoji": "🦴",
-    "image": "images/characters/bonesmith.png",
+    "image": "images/characters/bonesmith.webp",
     "aliases": [
       "Bonesmith"
     ]
   },
   {
-    "id": 40,
+    "id": 39,
     "name": "Blind Bob",
     "nameFr": "Bob l'Aveugle",
     "faction": "Athena's Fortune",
@@ -601,7 +590,7 @@ const CHARACTERS = [
     "species": "Humain",
     "gender": "Homme",
     "emoji": "🍺",
-    "image": "images/characters/blind-bob.png",
+    "image": "images/characters/blind-bob.webp",
     "aliases": [
       "Bob"
     ]
