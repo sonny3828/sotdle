@@ -273,6 +273,12 @@ async function initTestModeWidget() {
 
   document.getElementById('dev-test-reset-btn').addEventListener('click', () => {
     sessionStorage.removeItem('sotdle_test_char_id');
+    try {
+      const keys = Object.keys(sessionStorage);
+      keys.forEach(k => {
+        if (k.startsWith('sotdle_counted_classic_test_')) sessionStorage.removeItem(k);
+      });
+    } catch (e) {}
     const url = new URL(window.location.href);
     url.searchParams.delete('test');
     url.searchParams.delete('char');
@@ -297,13 +303,22 @@ function initGame() {
 
   if (saved && (state.isTestMode || saved.date === today)) {
     // Reprendre la partie
-    state.guesses  = saved.guesses  || [];
-    state.gameOver = saved.gameOver || false;
-    state.won      = saved.won      || false;
-    state.date     = today;
+    state.guesses     = saved.guesses     || [];
+    state.gameOver    = saved.gameOver    || false;
+    state.won         = saved.won         || false;
+    state.gameCounted = Boolean(saved.gameCounted);
+    state.date        = today;
   } else {
     // Nouvelle partie
-    state = { answer: state.answer, guesses: [], gameOver: false, won: false, date: today, isTestMode: state.isTestMode };
+    state = {
+      answer: state.answer,
+      guesses: [],
+      gameOver: false,
+      won: false,
+      gameCounted: false,
+      date: today,
+      isTestMode: state.isTestMode
+    };
   }
 
   // Rendre toutes les devinettes précédentes (sans animation)
@@ -316,7 +331,6 @@ function initGame() {
     if (state.won && !state.isTestMode) {
       recordRealDailyWin();
     }
-    setTimeout(() => showResultOverlay(), 600);
   }
 
   // Initialiser le panneau de test
@@ -988,9 +1002,18 @@ function submitGuess() {
   // Ajouter à l'état
   state.guesses.push(result);
 
-  // Comptabiliser la partie jouée au niveau mondial
-  if (typeof incrementSupabaseGamesPlayed === 'function') {
-    incrementSupabaseGamesPlayed('classic');
+  // Comptabiliser la partie jouée au niveau mondial (une seule fois par partie)
+  if (!state.gameCounted && typeof incrementSupabaseGamesPlayed === 'function') {
+    state.gameCounted = true;
+    const modeKey = state.isTestMode
+      ? `classic_test_${state.answer ? state.answer.id : 'unknown'}`
+      : `classic_${state.date || (typeof getTodayString === 'function' ? getTodayString() : 'today')}`;
+    incrementSupabaseGamesPlayed(modeKey);
+  }
+
+  // Enregistrer la partie jouée pour le joueur (jusqu'à 3/jour tous modes confondus)
+  if (!state.isTestMode && typeof recordUserGamePlayed === 'function') {
+    recordUserGamePlayed('classic');
   }
 
   if (result.isCorrect) {
@@ -999,6 +1022,9 @@ function submitGuess() {
     applyGameOverUI();
     recordRealDailyWin();
     recordPlayerStats(true);
+    if (!state.isTestMode && typeof recordUserGameWin === 'function') {
+      recordUserGameWin('classic');
+    }
     if (typeof recordGameHistory === 'function') {
       const char = state.answer || selectedCharacter;
       recordGameHistory({
@@ -1295,22 +1321,9 @@ function showResultOverlay() {
       </div>
     </div>
 
-    <!-- Carte Profil Pirate & Classement (Épurée) -->
-    <div class="result-pirate-card" style="margin-top: 0.6rem;">
-      <div class="pirate-pseudo-input-row" id="modal-pseudo-row">
-        <input type="text" id="modal-pseudo-input" class="pirate-pseudo-input" placeholder="${isFr ? 'Ton nom de pirate (classement)...' : 'Your pirate name (leaderboard)...'}" maxlength="22" autocomplete="off" />
-        <button type="button" id="modal-save-pseudo-btn" class="save-pseudo-btn">${isFr ? 'Enregistrer' : 'Save'}</button>
-      </div>
-      <div class="pirate-connected-row" id="modal-connected-row" style="display: none;">
-        <img id="modal-user-avatar" class="connected-user-avatar" src="" alt="Avatar" />
-        <div class="connected-user-info">
-          <div class="connected-user-name" id="modal-user-name"></div>
-          <div class="connected-user-badge" id="modal-user-badge">Compte Lié ✓</div>
-        </div>
-        <button type="button" id="modal-btn-signout" class="btn-signout" title="Se déconnecter">Déconnexion</button>
-      </div>
-      <div class="pirate-card-sub" id="modal-pirate-status" style="font-size:0.75rem; text-align:center; margin-top:0.35rem;"></div>
-    </div>
+    <!-- Carte Profil Pirate & Classement -->
+    ${typeof getResultPirateCardHtml === 'function' ? getResultPirateCardHtml(isFr, 'modal') : ''}
+
 
     <div class="result-actions">
       <button class="result-btn result-btn-share" id="share-btn">
@@ -1329,7 +1342,11 @@ function showResultOverlay() {
   if (typeof updateLoldleModesBar === 'function') updateLoldleModesBar();
 
   // Initialiser la carte pirate du modal de victoire
-  setupResultPirateCard(stats);
+  if (typeof window.setupResultPirateCard === 'function') {
+    window.setupResultPirateCard(stats, 'modal');
+  } else if (typeof setupResultPirateCard === 'function') {
+    setupResultPirateCard(stats, 'modal');
+  }
 
   // Focus trap
   card.querySelector('.result-btn-share')?.focus();
@@ -1443,10 +1460,11 @@ function showToast(message, type = 'info') {
 function saveState() {
   const key = state.isTestMode && state.answer ? `sotdle_classic_test_${state.answer.id}` : STORAGE_KEY;
   Storage.setJSON(key, {
-    date:     state.date,
-    guesses:  state.guesses,
-    gameOver: state.gameOver,
-    won:      state.won,
+    date:        state.date,
+    guesses:     state.guesses,
+    gameOver:    state.gameOver,
+    won:         state.won,
+    gameCounted: Boolean(state.gameCounted)
   });
 }
 
@@ -1485,94 +1503,4 @@ function applyGameOverUI() {
 // Déléguée au module unifié js/backend.js
 // ==========================================================
 
-async function setupResultPirateCard(stats) {
-  const authUser = typeof getSupabaseAuthUser === 'function' ? await getSupabaseAuthUser() : null;
-  const pseudoRow = document.getElementById('modal-pseudo-row');
-  const connRow = document.getElementById('modal-connected-row');
-  const authOpt = document.getElementById('modal-auth-optional');
-  const statusEl = document.getElementById('modal-pirate-status');
-  const inputEl = document.getElementById('modal-pseudo-input');
-  const saveBtn = document.getElementById('modal-save-pseudo-btn');
-
-  if (authUser) {
-    if (pseudoRow) pseudoRow.style.display = 'none';
-    if (authOpt) authOpt.style.display = 'none';
-    if (connRow) {
-      connRow.style.display = 'flex';
-      const nameEl = document.getElementById('modal-user-name');
-      const avEl = document.getElementById('modal-user-avatar');
-      if (nameEl) nameEl.textContent = authUser.displayName;
-      if (avEl) {
-        if (authUser.avatarUrl) {
-          avEl.src = authUser.avatarUrl;
-          avEl.style.display = 'block';
-        } else {
-          avEl.style.display = 'none';
-        }
-      }
-    }
-    if (statusEl) statusEl.textContent = '✓ Score synchronisé automatiquement avec ton compte !';
-    if (typeof saveSupabaseScore === 'function') {
-      saveSupabaseScore(authUser.displayName, stats);
-    }
-  } else {
-    if (pseudoRow) pseudoRow.style.display = 'flex';
-    if (authOpt) authOpt.style.display = 'flex';
-    if (connRow) connRow.style.display = 'none';
-
-    const stored = typeof getStoredPiratePseudo === 'function' ? getStoredPiratePseudo() : '';
-    if (inputEl) inputEl.value = stored;
-
-    if (stored) {
-      if (statusEl) statusEl.textContent = `✓ Score synchronisé pour "${stored}" !`;
-      if (typeof saveSupabaseScore === 'function') {
-        saveSupabaseScore(stored, stats);
-      }
-    }
-
-    const handleSave = async () => {
-      if (!inputEl) return;
-      const val = inputEl.value.trim();
-      if (val.length < 2) {
-        showToast('Le nom de pirate doit contenir au moins 2 caractères.', 'error');
-        return;
-      }
-      if (typeof setStoredPiratePseudo === 'function') {
-        setStoredPiratePseudo(val);
-      }
-      if (typeof saveSupabaseScore === 'function') {
-        await saveSupabaseScore(val, stats);
-      }
-      if (statusEl) statusEl.textContent = `✓ Score synchronisé pour "${val}" !`;
-      refreshProfileBadge();
-      showToast(`Score envoyé au classement pour ${val} ! 🏆`, 'success');
-    };
-
-    saveBtn?.addEventListener('click', handleSave);
-    inputEl?.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') handleSave();
-    });
-
-    const handleOAuth = async (provider) => {
-      if (typeof signInWithOAuthProvider === 'function') {
-        const res = await signInWithOAuthProvider(provider);
-        if (res && res.error) {
-          showToast(`La connexion ${provider} nécessite l'activation du provider dans Supabase !`, 'error');
-        }
-      }
-    };
-
-    document.getElementById('modal-oauth-discord')?.addEventListener('click', () => handleOAuth('discord'));
-    document.getElementById('modal-oauth-google')?.addEventListener('click', () => handleOAuth('google'));
-  }
-
-  document.getElementById('modal-btn-signout')?.addEventListener('click', async () => {
-    if (typeof signOutSupabaseUser === 'function') {
-      await signOutSupabaseUser();
-      showToast('Tu as été déconnecté.', 'info');
-      refreshProfileBadge();
-      setupResultPirateCard(stats);
-    }
-  });
-}
 

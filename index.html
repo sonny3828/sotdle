@@ -331,45 +331,53 @@
 
         <div class="leaderboard-container" id="leaderboard-container">
           <div class="leaderboard-podium" id="leaderboard-podium">
-            <!-- Emplacements dynamiques (pas de faux noms en dur) -->
+            <!-- 2ème Place (Gauche, Argent) -->
             <div class="podium-item podium-2nd podium-empty" id="podium-2nd">
               <div class="podium-avatar">⚔️</div>
-              <div class="podium-name">Place libre</div>
-              <div class="podium-score">-- pts</div>
-              <div class="podium-rank">🥈</div>
+              <div class="podium-name" title="Place libre">Place libre</div>
+              <div class="podium-badges"></div>
+              <div class="podium-stats">
+                <span class="podium-stat-pill podium-stat-played">⚓ -- parties</span>
+                <span class="podium-stat-pill podium-stat-streak">🔥 -- streak</span>
+              </div>
+              <div class="podium-rank">🥈 2ème</div>
             </div>
+
+            <!-- 1ère Place (Centre, Or) -->
             <div class="podium-item podium-1st podium-empty" id="podium-1st">
               <div class="podium-crown" aria-hidden="true">👑</div>
               <div class="podium-avatar podium-avatar-gold">☠</div>
-              <div class="podium-name">Place libre</div>
-              <div class="podium-score">-- pts</div>
-              <div class="podium-rank">🥇</div>
+              <div class="podium-name" title="Place libre">Place libre</div>
+              <div class="podium-badges"></div>
+              <div class="podium-stats">
+                <span class="podium-stat-pill podium-stat-played">⚓ -- parties</span>
+                <span class="podium-stat-pill podium-stat-streak">🔥 -- streak</span>
+              </div>
+              <div class="podium-rank">🥇 1er</div>
             </div>
+
+            <!-- 3ème Place (Droite, Bronze) -->
             <div class="podium-item podium-3rd podium-empty" id="podium-3rd">
               <div class="podium-avatar">⚔️</div>
-              <div class="podium-name">Place libre</div>
-              <div class="podium-score">-- pts</div>
-              <div class="podium-rank">🥉</div>
+              <div class="podium-name" title="Place libre">Place libre</div>
+              <div class="podium-badges"></div>
+              <div class="podium-stats">
+                <span class="podium-stat-pill podium-stat-played">⚓ -- parties</span>
+                <span class="podium-stat-pill podium-stat-streak">🔥 -- streak</span>
+              </div>
+              <div class="podium-rank">🥉 3ème</div>
             </div>
           </div>
 
           <div class="leaderboard-table" id="leaderboard-table" role="table" aria-label="Classement des joueurs">
             <div class="lb-row lb-header" role="row">
-              <span role="columnheader">#</span>
-              <span role="columnheader">Pirate</span>
-              <span role="columnheader">Parties</span>
-              <span role="columnheader">Victoires</span>
-              <span role="columnheader">Points</span>
+              <span role="columnheader" class="lb-col-rank">#</span>
+              <span role="columnheader" class="lb-col-pirate">Pirate</span>
+              <span role="columnheader" class="lb-col-games" data-i18n="lb_col_games">Parties jouées</span>
+              <span role="columnheader" class="lb-col-streak" data-i18n="lb_col_streak">Série (Streak)</span>
             </div>
             <div id="lb-table-body">
-              <!-- Rempli dynamiquement avec les vrais joueurs -->
-            </div>
-            <div class="lb-row lb-row-you" role="row" id="lb-row-you" style="display: none;">
-              <span class="lb-rank" role="cell" id="lb-you-rank">—</span>
-              <span class="lb-name" role="cell" id="lb-you-name">👤 Vous</span>
-              <span role="cell" id="lb-you-games">0</span>
-              <span role="cell" id="lb-you-wins">0%</span>
-              <span class="lb-pts" role="cell" id="lb-you-pts">0</span>
+              <!-- Rempli dynamiquement avec le Top 10 et l'affichage contextuel du joueur -->
             </div>
           </div>
         </div>
@@ -445,7 +453,7 @@
             </div>
           </div>
           <div class="pirate-pseudo-input-row" id="profile-pseudo-row">
-            <input type="text" id="profile-pseudo-input" class="pirate-pseudo-input" placeholder="Ex: Capitaine Flamme..." maxlength="22" autocomplete="off" />
+            <input type="text" id="profile-pseudo-input" class="pirate-pseudo-input" placeholder="Ex: Capitaine Flamme..." maxlength="24" autocomplete="off" />
             <button type="button" id="profile-save-pseudo-btn" class="save-pseudo-btn" data-i18n="profile_btn_save">Valider</button>
           </div>
 

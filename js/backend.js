@@ -27,6 +27,22 @@ function getSupabase() {
 }
 
 /**
+ * Échappe les caractères HTML dangereux pour neutraliser tout risque d'attaque XSS
+ */
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+if (typeof window !== 'undefined') {
+  window.escapeHtml = escapeHtml;
+}
+
+/**
  * Date du jour au format YYYY-MM-DD (fuseau heure de Paris / UTC+2)
  */
 function getTodayDateString() {
@@ -47,11 +63,11 @@ async function fetchSupabaseGlobalStats() {
   const sb = getSupabase();
   const today = getTodayDateString();
 
-  let gamesTotal = 52;
-  let gamesToday = 18;
+  let gamesTotal = 0;
+  let gamesToday = 0;
   let solversToday = 0;
 
-  // Repli local en cas de déconnexion
+  // Repli local en cas de déconnexion ou lecture rapide
   try {
     const raw = localStorage.getItem('sotdle_cached_global_stats');
     if (raw) {
@@ -67,7 +83,14 @@ async function fetchSupabaseGlobalStats() {
   }
 
   try {
-    const keys = ['games_total', `games_${today}`, today, `silhouette_${today}`];
+    const keys = [
+      'games_total',
+      `games_${today}`,
+      today,
+      `silhouette_${today}`,
+      `silhouette_normal_${today}`,
+      `silhouette_hard_${today}`
+    ];
     const { data, error } = await sb
       .from('daily_solvers')
       .select('date, solvers_count')
@@ -77,23 +100,42 @@ async function fetchSupabaseGlobalStats() {
 
     let classicSolvers = 0;
     let silhouetteSolvers = 0;
+    let fetchedGamesToday = null;
+    let fetchedGamesTotal = null;
 
     if (Array.isArray(data)) {
       data.forEach(row => {
         const count = Number(row.solvers_count) || 0;
         if (row.date === 'games_total') {
-          gamesTotal = Math.max(gamesTotal, count);
+          fetchedGamesTotal = count;
         } else if (row.date === `games_${today}`) {
-          gamesToday = Math.max(gamesToday, count);
+          fetchedGamesToday = count;
         } else if (row.date === today) {
           classicSolvers = count;
-        } else if (row.date === `silhouette_${today}`) {
-          silhouetteSolvers = count;
+        } else if (
+          row.date === `silhouette_${today}` ||
+          row.date === `silhouette_normal_${today}` ||
+          row.date === `silhouette_hard_${today}`
+        ) {
+          silhouetteSolvers += count;
         }
       });
     }
 
     solversToday = classicSolvers + silhouetteSolvers;
+    if (fetchedGamesToday !== null) {
+      gamesToday = fetchedGamesToday;
+    }
+    if (fetchedGamesTotal !== null) {
+      gamesTotal = fetchedGamesTotal;
+    }
+    // Cohérence : il ne peut pas y avoir moins de parties jouées que de victoires
+    if (solversToday > gamesToday) {
+      gamesToday = solversToday;
+    }
+    if (gamesToday > gamesTotal) {
+      gamesTotal = gamesToday;
+    }
 
     try {
       localStorage.setItem('sotdle_cached_global_stats', JSON.stringify({
@@ -115,43 +157,65 @@ async function fetchSupabaseGlobalStats() {
 /**
  * Incrémente le compteur de parties jouées (aujourd'hui et total) dans Supabase
  */
-async function incrementSupabaseGamesPlayed(mode = 'classic') {
+async function incrementSupabaseGamesPlayed(modeKey = 'classic') {
   const today = getTodayDateString();
-  const sessionKey = `sotdle_session_counted_${mode}_${today}`;
+  const sessionKey = `sotdle_counted_${modeKey || today}`;
 
   try {
     if (sessionStorage.getItem(sessionKey) === 'true') {
-      return;
+      return null;
     }
     sessionStorage.setItem(sessionKey, 'true');
   } catch (e) {}
 
   const sb = getSupabase();
-  if (!sb) return;
+  if (!sb) return null;
 
   try {
-    const { data } = await sb
-      .from('daily_solvers')
-      .select('date, solvers_count')
-      .in('date', [`games_${today}`, 'games_total']);
+    const p1 = sb.rpc('increment_daily_solver', { target_date: `games_${today}` });
+    const p2 = sb.rpc('increment_daily_solver', { target_date: 'games_total' });
+    const [r1, r2] = await Promise.allSettled([p1, p2]);
 
-    let curToday = 0;
-    let curTotal = 52;
+    let newGamesToday = null;
+    let newGamesTotal = null;
 
-    if (Array.isArray(data)) {
-      data.forEach(row => {
-        const cnt = Number(row.solvers_count) || 0;
-        if (row.date === `games_${today}`) curToday = cnt;
-        if (row.date === 'games_total') curTotal = cnt;
-      });
+    if (r1.status === 'fulfilled' && !r1.value.error && typeof r1.value.data === 'number') {
+      newGamesToday = r1.value.data;
+    }
+    if (r2.status === 'fulfilled' && !r2.value.error && typeof r2.value.data === 'number') {
+      newGamesTotal = r2.value.data;
     }
 
-    await sb.from('daily_solvers').upsert([
-      { date: `games_${today}`, solvers_count: curToday + 1 },
-      { date: 'games_total', solvers_count: Math.max(curTotal + 1, curToday + 1) }
-    ], { onConflict: 'date' });
+    // Mettre à jour immédiatement le cache local localStorage
+    try {
+      const raw = localStorage.getItem('sotdle_cached_global_stats');
+      let cached = raw ? JSON.parse(raw) : {};
+      if (newGamesToday !== null) {
+        cached.gamesToday = newGamesToday;
+      } else if (typeof cached.gamesToday === 'number') {
+        cached.gamesToday += 1;
+      }
+      if (newGamesTotal !== null) {
+        cached.gamesTotal = newGamesTotal;
+      } else if (typeof cached.gamesTotal === 'number') {
+        cached.gamesTotal += 1;
+      }
+      cached.today = today;
+      cached.timestamp = Date.now();
+      localStorage.setItem('sotdle_cached_global_stats', JSON.stringify(cached));
+    } catch (e) {}
+
+    // Émettre un événement pour synchronisation instantanée de l'UI
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('sotdle_stats_updated', {
+        detail: { gamesToday: newGamesToday, gamesTotal: newGamesTotal }
+      }));
+    }
+
+    return { gamesToday: newGamesToday, gamesTotal: newGamesTotal };
   } catch (err) {
     console.warn('Erreur incrementSupabaseGamesPlayed:', err);
+    return null;
   }
 }
 
@@ -184,12 +248,19 @@ async function incrementSupabaseDailySolver(dateStr) {
   const sb = getSupabase();
   if (!sb) return null;
 
+  // 1. Tenter la fonction RPC PostgreSQL sécurisée
   try {
-    // 1. Lire la valeur actuelle
+    const { data: rpcData, error: rpcErr } = await sb.rpc('increment_daily_solver', { target_date: dateStr });
+    if (!rpcErr && typeof rpcData === 'number') {
+      return rpcData;
+    }
+  } catch (e) {}
+
+  // 2. Repli direct
+  try {
     const current = await fetchSupabaseDailySolvers(dateStr);
     const newCount = (current || 0) + 1;
 
-    // 2. Mettre à jour ou insérer (upsert)
     const { data, error } = await sb
       .from('daily_solvers')
       .upsert({ date: dateStr, solvers_count: newCount }, { onConflict: 'date' })
@@ -205,33 +276,319 @@ async function incrementSupabaseDailySolver(dateStr) {
 }
 
 /**
- * Récupère le top des pirates pour le classement multijoueur.
+ * Date d'hier au format YYYY-MM-DD (fuseau Europe / UTC+2)
+ */
+function getYesterdayDateString() {
+  const utc2 = new Date(Date.now() + 2 * 3600000 - 86400000);
+  const y = utc2.getUTCFullYear();
+  const m = String(utc2.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(utc2.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Clé de stockage local unifiée pour les statistiques de flotte du joueur (tous modes confondus)
+ */
+const FLEET_STATS_STORAGE_KEY = 'sotdle_fleet_player_stats';
+
+/**
+ * Récupère les statistiques consolidées du joueur.
+ * Règle métier : Si un joueur loupe une journée sans aucune victoire, sa streak est réinitialisée à 0.
+ */
+function getPlayerFleetStats() {
+  let stats = {
+    played: 0,
+    wins: 0,
+    currentStreak: 0,
+    maxStreak: 0,
+    lastWinDate: null
+  };
+
+  try {
+    const raw = localStorage.getItem(FLEET_STATS_STORAGE_KEY);
+    if (raw) {
+      stats = { ...stats, ...JSON.parse(raw) };
+    } else {
+      // Migration automatique depuis les statistiques locales existantes
+      let classic = {};
+      let silh = {};
+      try { classic = JSON.parse(localStorage.getItem('sotdle_player_stats')) || {}; } catch (e) {}
+      try { silh = JSON.parse(localStorage.getItem('sotdle_silhouette_stats')) || {}; } catch (e) {}
+
+      stats.played = (Number(classic.played) || 0) + (Number(silh.played) || 0);
+      stats.wins = (Number(classic.wins) || 0) + (Number(silh.wins) || 0);
+      stats.maxStreak = Math.max(Number(classic.maxStreak) || 0, Number(silh.maxStreak) || 0);
+      stats.currentStreak = Number(classic.currentStreak) || Number(silh.currentStreak) || 0;
+      stats.lastWinDate = classic.lastWinDate || silh.lastWinDate || null;
+    }
+  } catch (e) {}
+
+  // Règle métier : Si aucune victoire n'a eu lieu ni aujourd'hui ni hier, réinitialisation de la streak à 0
+  const today = getTodayDateString();
+  const yesterday = getYesterdayDateString();
+  if (stats.lastWinDate && stats.lastWinDate !== today && stats.lastWinDate !== yesterday) {
+    stats.currentStreak = 0;
+  }
+
+  return stats;
+}
+
+function savePlayerFleetStats(stats) {
+  try {
+    localStorage.setItem(FLEET_STATS_STORAGE_KEY, JSON.stringify(stats));
+  } catch (e) {}
+}
+
+/**
+ * Enregistre qu'une partie a été jouée par le joueur.
+ * Règle métier : Un joueur peut jouer jusqu'à 3 parties par jour (1 classic + 2 silhouette).
+ */
+async function recordUserGamePlayed(modeKey) {
+  const today = getTodayDateString();
+  const key = `sotdle_user_counted_play_${modeKey}_${today}`;
+  try {
+    if (localStorage.getItem(key) === 'true') {
+      return getPlayerFleetStats();
+    }
+    localStorage.setItem(key, 'true');
+  } catch (e) {}
+
+  const stats = getPlayerFleetStats();
+  stats.played = (stats.played || 0) + 1;
+  savePlayerFleetStats(stats);
+
+  syncUserFleetStats(stats);
+  return stats;
+}
+
+/**
+ * Enregistre une victoire du joueur.
+ * Règle métier : La streak augmente dès lors que le joueur réalise au moins une victoire dans la journée.
+ */
+async function recordUserGameWin(modeKey) {
+  const today = getTodayDateString();
+  const yesterday = getYesterdayDateString();
+  const key = `sotdle_user_counted_win_${modeKey}_${today}`;
+
+  try {
+    if (localStorage.getItem(key) === 'true') {
+      return getPlayerFleetStats();
+    }
+    localStorage.setItem(key, 'true');
+  } catch (e) {}
+
+  const stats = getPlayerFleetStats();
+  stats.wins = (stats.wins || 0) + 1;
+
+  if (stats.lastWinDate !== today) {
+    if (stats.lastWinDate === yesterday) {
+      stats.currentStreak = (stats.currentStreak || 0) + 1;
+    } else {
+      stats.currentStreak = 1;
+    }
+    stats.lastWinDate = today;
+    if (stats.currentStreak > (stats.maxStreak || 0)) {
+      stats.maxStreak = stats.currentStreak;
+    }
+  }
+
+  savePlayerFleetStats(stats);
+  syncUserFleetStats(stats);
+  return stats;
+}
+
+/**
+ * Synchronise les statistiques de flotte vers Supabase
+ */
+async function syncUserFleetStats(stats) {
+  const authUser = typeof getSupabaseAuthUser === 'function' ? await getSupabaseAuthUser() : null;
+  const stored = typeof getStoredPiratePseudo === 'function' ? getStoredPiratePseudo() : '';
+  const pseudo = authUser?.displayName || stored;
+  if (!pseudo || typeof saveSupabaseScore !== 'function') return;
+
+  try {
+    await saveSupabaseScore(pseudo, stats);
+  } catch (e) {}
+}
+
+/**
+ * Récupère les données du classement avec tri principal par nombre de parties jouées (décroissant).
+ * Fournit le Top 10 ainsi que l'affichage contextuel (joueur précédent, joueur lui-même, joueur suivant)
+ * pour les utilisateurs au-delà du Top 10.
+ */
+async function fetchSupabaseLeaderboardData() {
+  const sb = getSupabase();
+  if (!sb) return null;
+
+  try {
+    const authUser = typeof getSupabaseAuthUser === 'function' ? await getSupabaseAuthUser() : null;
+    const stored = typeof getStoredPiratePseudo === 'function' ? getStoredPiratePseudo() : '';
+    const currentName = authUser?.displayName || stored;
+    const currentUserId = authUser?.id || null;
+
+    const isCurrentUser = (p) => {
+      if (!p) return false;
+      if (p.is_you === true) return true;
+      if (currentUserId && p.user_id && p.user_id === currentUserId) return true;
+      if (currentName && p.pseudo && p.pseudo.trim().toLowerCase() === currentName.trim().toLowerCase()) return true;
+      return false;
+    };
+
+    const selectCols = 'id, pseudo, parties, streak, score, victoires, avatar_url, auth_provider, is_admin, is_verified, is_you';
+    let allPlayers = null;
+    let totalCount = null;
+
+    // 1. Tenter la lecture via la vue publique sécurisée (exclut totalement user_id)
+    const { data: pubData, error: pubErr, count: pubCount } = await sb
+      .from('leaderboard_public')
+      .select(selectCols, { count: 'exact' })
+      .order('parties', { ascending: false })
+      .order('streak', { ascending: false })
+      .order('score', { ascending: false })
+      .limit(300);
+
+    if (!pubErr && pubData) {
+      allPlayers = pubData;
+      totalCount = pubCount;
+    } else {
+      // Repli si la vue leaderboard_public n'a pas encore été créée dans Supabase
+      const { data: rawData, error: rawErr, count: rawCount } = await sb
+        .from('leaderboard')
+        .select('id, pseudo, parties, streak, score, victoires, avatar_url, auth_provider', { count: 'exact' })
+        .order('parties', { ascending: false })
+        .order('streak', { ascending: false })
+        .order('score', { ascending: false })
+        .limit(300);
+      if (rawErr) throw rawErr;
+      allPlayers = rawData;
+      totalCount = rawCount;
+    }
+
+    const cleanPlayers = (allPlayers || []).filter(p => p.pseudo && !p.pseudo.startsWith('Capitaine Test'));
+    const top10 = cleanPlayers.slice(0, 10);
+    const userIndex = cleanPlayers.findIndex(isCurrentUser);
+
+    let userContext = null;
+
+    if (userIndex !== -1) {
+      const userRank = userIndex + 1;
+      const isInTop10 = userRank <= 10;
+
+      userContext = {
+        rank: userRank,
+        isInTop10: isInTop10,
+        player: cleanPlayers[userIndex],
+        prevPlayer: userIndex > 0 ? { ...cleanPlayers[userIndex - 1], rank: userIndex } : null,
+        nextPlayer: userIndex < cleanPlayers.length - 1 ? { ...cleanPlayers[userIndex + 1], rank: userIndex + 2 } : null
+      };
+    } else if (currentName || currentUserId) {
+      // Pour les joueurs au-delà du Top 300
+      try {
+        const targetTable = !pubErr ? 'leaderboard_public' : 'leaderboard';
+        const cols = !pubErr ? selectCols : 'id, pseudo, parties, streak, score, victoires, avatar_url, auth_provider';
+
+        let userQuery = sb.from(targetTable).select(cols);
+        if (currentUserId && !pubErr) {
+          userQuery = userQuery.eq('is_you', true);
+        } else if (currentUserId && pubErr) {
+          userQuery = userQuery.eq('user_id', currentUserId);
+        } else {
+          userQuery = userQuery.ilike('pseudo', currentName.trim());
+        }
+        const { data: userRow } = await userQuery.maybeSingle();
+
+        if (userRow) {
+          const { count: aheadCount } = await sb
+            .from(targetTable)
+            .select('id', { count: 'exact', head: true })
+            .or(`parties.gt.${userRow.parties || 0},and(parties.eq.${userRow.parties || 0},streak.gt.${userRow.streak || 0}),and(parties.eq.${userRow.parties || 0},streak.eq.${userRow.streak || 0},score.gt.${userRow.score || 0})`);
+
+          const userRank = (aheadCount || 0) + 1;
+
+          const { data: prevData } = await sb
+            .from(targetTable)
+            .select(cols)
+            .neq('id', userRow.id)
+            .or(`parties.gt.${userRow.parties || 0},and(parties.eq.${userRow.parties || 0},streak.gt.${userRow.streak || 0}),and(parties.eq.${userRow.parties || 0},streak.eq.${userRow.streak || 0},score.gte.${userRow.score || 0})`)
+            .order('parties', { ascending: true })
+            .order('streak', { ascending: true })
+            .order('score', { ascending: true })
+            .limit(1);
+
+          const { data: nextData } = await sb
+            .from(targetTable)
+            .select(cols)
+            .neq('id', userRow.id)
+            .or(`parties.lt.${userRow.parties || 0},and(parties.eq.${userRow.parties || 0},streak.lt.${userRow.streak || 0}),and(parties.eq.${userRow.parties || 0},streak.eq.${userRow.streak || 0},score.lte.${userRow.score || 0})`)
+            .order('parties', { ascending: false })
+            .order('streak', { ascending: false })
+            .order('score', { ascending: false })
+            .limit(1);
+
+          userContext = {
+            rank: userRank,
+            isInTop10: userRank <= 10,
+            player: userRow,
+            prevPlayer: prevData && prevData[0] ? { ...prevData[0], rank: userRank - 1 } : null,
+            nextPlayer: nextData && nextData[0] ? { ...nextData[0], rank: userRank + 1 } : null
+          };
+        }
+      } catch (e) {
+        console.warn('Erreur contexte utilisateur éloigné:', e);
+      }
+    }
+
+    return {
+      top10,
+      userContext,
+      totalPlayers: totalCount || cleanPlayers.length,
+      currentName,
+      authUser
+    };
+  } catch (err) {
+    console.warn('Erreur fetchSupabaseLeaderboardData:', err);
+    return null;
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.getPlayerFleetStats = getPlayerFleetStats;
+  window.savePlayerFleetStats = savePlayerFleetStats;
+  window.recordUserGamePlayed = recordUserGamePlayed;
+  window.recordUserGameWin = recordUserGameWin;
+  window.syncUserFleetStats = syncUserFleetStats;
+  window.fetchSupabaseLeaderboardData = fetchSupabaseLeaderboardData;
+}
+
+/**
+ * Récupère le classement multijoueur trié par parties jouées décroissantes (ordre principal) puis streak.
  */
 async function fetchSupabaseLeaderboard(limit = 10) {
   const sb = getSupabase();
   if (!sb) return null;
 
   try {
-    // Tenter avec les colonnes étendues (avatar_url, auth_provider, user_id)
+    const selectCols = 'id, pseudo, parties, streak, score, victoires, avatar_url, auth_provider, is_admin, is_verified, is_you';
     let { data, error } = await sb
-      .from('leaderboard')
-      .select('pseudo, score, parties, victoires, streak, avatar_url, auth_provider, user_id')
+      .from('leaderboard_public')
+      .select(selectCols)
+      .order('parties', { ascending: false })
+      .order('streak', { ascending: false })
       .order('score', { ascending: false })
       .limit(limit);
 
-    // Repli automatique si les colonnes supplémentaires ne sont pas encore créées
-    if (error && (error.message?.includes('column') || error.code === 'PGRST204')) {
+    if (error || !data) {
       const res = await sb
         .from('leaderboard')
-        .select('pseudo, score, parties, victoires, streak')
+        .select('id, pseudo, parties, streak, score, victoires, avatar_url, auth_provider')
+        .order('parties', { ascending: false })
+        .order('streak', { ascending: false })
         .order('score', { ascending: false })
         .limit(limit);
       data = res.data;
-      error = res.error;
     }
 
-    if (error) throw error;
-    return data || [];
+    return (data || []).filter(p => p.pseudo && !p.pseudo.startsWith('Capitaine Test'));
   } catch (err) {
     console.warn('Erreur lecture classement Supabase:', err);
     return null;
@@ -239,20 +596,168 @@ async function fetchSupabaseLeaderboard(limit = 10) {
 }
 
 /**
+ * Vérifie si un nom de pirate est valide et disponible dans Supabase.
+ * Empêche formellement l'usurpation des pseudos déjà réservés par d'autres joueurs.
+ * @param {string} rawPseudo
+ * @returns {Promise<{ available: boolean, reason: string, message: string, cleanPseudo: string }>}
+ */
+async function checkPseudoAvailability(rawPseudo) {
+  if (!rawPseudo || typeof rawPseudo !== 'string') {
+    return { available: false, reason: 'empty', message: 'Veuillez saisir un nom de pirate.', cleanPseudo: '' };
+  }
+
+  const raw = rawPseudo.trim();
+
+  // Détection explicite immédiate des caractères de script, balises ou symboles de code
+  if (/[<>{}\\;=()"'`]|script/i.test(raw)) {
+    return { 
+      available: false, 
+      reason: 'forbidden_chars', 
+      message: 'Caractères non autorisés détectés (<, >, {, }, script, etc.) ! Seuls les lettres, chiffres, tirets et espaces sont permis.',
+      cleanPseudo: '' 
+    };
+  }
+
+  const clean = raw.replace(/[\r\n\t]/g, '');
+
+  if (clean.length < 2) {
+    return { available: false, reason: 'too_short', message: 'Le nom de pirate doit contenir au moins 2 caractères.', cleanPseudo: clean };
+  }
+  if (clean.length > 24) {
+    return { available: false, reason: 'too_long', message: 'Le nom de pirate ne peut pas dépasser 24 caractères.', cleanPseudo: clean };
+  }
+
+  const validRegex = /^[a-zA-Z0-9 _\-àâäéèêëîïôöùûüçÀÂÄÉÈÊËÎÏÔÖÙÛÜÇ.]{2,24}$/;
+  if (!validRegex.test(clean)) {
+    return { 
+      available: false, 
+      reason: 'invalid_chars', 
+      message: 'Caractères non autorisés ! Utilisez uniquement des lettres, chiffres, tirets et espaces.',
+      cleanPseudo: clean 
+    };
+  }
+
+  if (clean.toLowerCase().startsWith('capitaine test')) {
+    return { available: false, reason: 'reserved', message: 'Ce nom de pirate est réservé.', cleanPseudo: clean };
+  }
+
+  const sb = getSupabase();
+  if (!sb) {
+    return { available: true, reason: 'offline', message: 'Nom valide.', cleanPseudo: clean };
+  }
+
+  try {
+    const authUser = typeof getSupabaseAuthUser === 'function' ? await getSupabaseAuthUser() : null;
+    const currentStored = typeof getStoredPiratePseudo === 'function' ? getStoredPiratePseudo() : '';
+
+    // Si le joueur connecté ressaisit son propre nom actuel, il est autorisé
+    if (authUser?.displayName && authUser.displayName.trim().toLowerCase() === clean.toLowerCase()) {
+      return { available: true, reason: 'self', message: 'C\'est votre nom actuel.', cleanPseudo: clean };
+    }
+    // Si l'invité ressaisit le nom déjà enregistré sur son propre navigateur
+    if (currentStored && currentStored.trim().toLowerCase() === clean.toLowerCase()) {
+      return { available: true, reason: 'self', message: 'C\'est votre nom actuel.', cleanPseudo: clean };
+    }
+
+    // 1. Tenter la fonction RPC Supabase si disponible
+    try {
+      const { data: isAvail, error: rpcErr } = await sb.rpc('is_pseudo_available', {
+        candidate_pseudo: clean,
+        requesting_user_id: authUser?.id || null
+      });
+      if (!rpcErr && typeof isAvail === 'boolean') {
+        if (!isAvail) {
+          return {
+            available: false,
+            reason: 'taken',
+            message: 'Ce nom de pirate est déjà utilisé par un autre corsaire !',
+            cleanPseudo: clean
+          };
+        }
+        return { available: true, reason: 'ok', message: 'Ce nom de pirate est disponible !', cleanPseudo: clean };
+      }
+    } catch (e) {}
+
+    // 2. Vérification dans la vue publique (exclut totalement user_id)
+    let data = null;
+    const { data: pubData, error: pubErr } = await sb
+      .from('leaderboard_public')
+      .select('id, pseudo, auth_provider, is_verified, is_you')
+      .ilike('pseudo', clean)
+      .limit(1);
+
+    if (!pubErr && pubData) {
+      data = pubData;
+    } else {
+      const res = await sb
+        .from('leaderboard')
+        .select('id, pseudo, auth_provider')
+        .ilike('pseudo', clean)
+        .limit(1);
+      data = res.data;
+    }
+
+    if (Array.isArray(data) && data.length > 0) {
+      const existing = data[0];
+      // Si la ligne appartient au compte connecté actuel
+      if (existing.is_you === true || (authUser && authUser.id && existing.user_id === authUser.id)) {
+        return { available: true, reason: 'self', message: 'C\'est votre nom actuel.', cleanPseudo: clean };
+      }
+
+      const isVerified = Boolean(existing.is_verified) || existing.auth_provider === 'discord' || existing.auth_provider === 'google';
+      const msg = isVerified
+        ? 'Ce nom de pirate appartient déjà à un compte officiel vérifié !'
+        : 'Ce nom de pirate est déjà pris par un autre joueur. Choisissez un autre pseudonyme !';
+
+      return { available: false, reason: 'taken', message: msg, cleanPseudo: clean };
+    }
+
+    return { available: true, reason: 'ok', message: 'Ce nom de pirate est disponible !', cleanPseudo: clean };
+  } catch (err) {
+    console.warn('Erreur checkPseudoAvailability:', err);
+    return { available: true, reason: 'unknown', message: 'Nom valide.', cleanPseudo: clean };
+  }
+}
+if (typeof window !== 'undefined') {
+  window.checkPseudoAvailability = checkPseudoAvailability;
+}
+
+/**
  * Enregistre ou met à jour le score d'un joueur dans le classement multijoueur.
+ * Garantit qu'aucun invité ne peut usurper ou écraser le score d'un autre joueur !
  */
 async function saveSupabaseScore(pseudo, stats) {
   const sb = getSupabase();
   if (!sb || !pseudo) return null;
 
   try {
-    const cleanPseudo = pseudo.trim();
-    if (!cleanPseudo) return false;
+    const cleanPseudo = String(pseudo)
+      .replace(/<[^>]*>/g, '')
+      .replace(/[\r\n\t]/g, '')
+      .trim()
+      .slice(0, 24);
 
-    const score = (stats.wins || 0) * 100 + (stats.maxStreak || 0) * 50;
+    if (!cleanPseudo || cleanPseudo.length < 2) return false;
+
+    // Bornage strict des valeurs pour éviter le trucage de score
+    const played = Math.max(1, Math.min(Number(stats.played) || 1, 100000));
+    const wins = Math.max(0, Math.min(Number(stats.wins) || 0, played));
+    const streak = (typeof stats.currentStreak === 'number')
+      ? Math.max(0, Math.min(stats.currentStreak, 10000))
+      : Math.max(0, Math.min(Number(stats.streak || stats.maxStreak) || 0, 10000));
+    const score = wins * 100 + streak * 50;
     const authUser = typeof getSupabaseAuthUser === 'function' ? await getSupabaseAuthUser() : null;
+    const stored = typeof getStoredPiratePseudo === 'function' ? getStoredPiratePseudo() : '';
 
-    // Si utilisateur connecté avec un user_id, vérifier s'il a déjà une ligne
+    const safeAvatar = (authUser?.avatarUrl && /^https?:\/\//i.test(authUser.avatarUrl)) ? authUser.avatarUrl : null;
+
+    const determinedProvider = (authUser && authUser.id)
+      ? ((authUser.provider === 'google' || authUser.provider === 'discord')
+          ? authUser.provider
+          : (safeAvatar?.includes('google') ? 'google' : (safeAvatar?.includes('discord') ? 'discord' : (authUser.provider || 'compte'))))
+      : 'guest';
+
+    // 1. CAS UTILISATEUR CONNECTÉ (Discord / Google)
     if (authUser && authUser.id) {
       const { data: existingUserRow } = await sb
         .from('leaderboard')
@@ -261,14 +766,15 @@ async function saveSupabaseScore(pseudo, stats) {
         .maybeSingle();
 
       if (existingUserRow) {
+        // Mettre à jour sa propre ligne liée à son compte
         const updatePayload = {
           pseudo: cleanPseudo,
           score: Math.max(existingUserRow.score || 0, score),
-          parties: Math.max(existingUserRow.parties || 0, stats.played || 0),
-          victoires: Math.max(existingUserRow.victoires || 0, stats.wins || 0),
-          streak: Math.max(existingUserRow.streak || 0, stats.currentStreak || 0),
-          avatar_url: authUser.avatarUrl || null,
-          auth_provider: authUser.provider || 'compte',
+          parties: Math.max(existingUserRow.parties || 0, played),
+          victoires: Math.max(existingUserRow.victoires || 0, wins),
+          streak: streak,
+          avatar_url: safeAvatar,
+          auth_provider: determinedProvider,
           updated_at: new Date().toISOString()
         };
         const { error: updErr } = await sb
@@ -283,42 +789,93 @@ async function saveSupabaseScore(pseudo, stats) {
       }
     }
 
-    const payload = {
+    // 2. VÉRIFICATION D'EXISTENCE DU PSEUDO DANS LE CLASSEMENT
+    let existingPseudoRow = null;
+    const { data: pubPseudoRow } = await sb
+      .from('leaderboard_public')
+      .select('id, pseudo, score, victoires, parties, streak, auth_provider, is_verified, is_you')
+      .ilike('pseudo', cleanPseudo)
+      .maybeSingle();
+
+    if (pubPseudoRow) {
+      existingPseudoRow = pubPseudoRow;
+    } else {
+      const { data: rawPseudoRow } = await sb
+        .from('leaderboard')
+        .select('id, pseudo, score, victoires, parties, streak, auth_provider')
+        .ilike('pseudo', cleanPseudo)
+        .maybeSingle();
+      existingPseudoRow = rawPseudoRow;
+    }
+
+    if (existingPseudoRow) {
+      // Si la ligne appartient à un compte vérifié (Google, Discord, ou marqué vérifié)
+      const isVerifiedRow = existingPseudoRow.is_verified || existingPseudoRow.auth_provider === 'google' || existingPseudoRow.auth_provider === 'discord';
+      if (isVerifiedRow) {
+        if (!existingPseudoRow.is_you && (!authUser || !authUser.id)) {
+          console.warn('Usurpation d\'un compte vérifié refusée:', cleanPseudo);
+          return false;
+        }
+      } else {
+        // Si la ligne appartient à un invité, vérifier que ce navigateur est bien le propriétaire
+        if (!authUser && (!stored || stored.trim().toLowerCase() !== cleanPseudo.toLowerCase())) {
+          console.warn('Ce pseudo appartient déjà à un autre invité:', cleanPseudo);
+          return false;
+        }
+      }
+
+      // Mise à jour de sa propre ligne existante
+      const updatePayload = {
+        score: Math.max(existingPseudoRow.score || 0, score),
+        parties: Math.max(existingPseudoRow.parties || 0, played),
+        victoires: Math.max(existingPseudoRow.victoires || 0, wins),
+        streak: streak,
+        updated_at: new Date().toISOString()
+      };
+      if (authUser && authUser.id) {
+        updatePayload.user_id = authUser.id;
+        updatePayload.avatar_url = safeAvatar;
+        updatePayload.auth_provider = determinedProvider;
+      }
+
+      const { error: updErr } = await sb
+        .from('leaderboard')
+        .update(updatePayload)
+        .eq('id', existingPseudoRow.id);
+
+      if (!updErr) {
+        setStoredPiratePseudo(cleanPseudo);
+        return true;
+      }
+    }
+
+    // 3. NOUVEAU PSEUDO UNIQUE : INSERTION PROPRE
+    const insertPayload = {
       pseudo: cleanPseudo,
       score: score,
-      parties: stats.played || 1,
-      victoires: stats.wins || 1,
-      streak: stats.currentStreak || 1,
+      parties: played,
+      victoires: wins,
+      streak: streak,
       updated_at: new Date().toISOString()
     };
 
     if (authUser && authUser.id) {
-      payload.user_id = authUser.id;
-      payload.avatar_url = authUser.avatarUrl || null;
-      payload.auth_provider = authUser.provider || 'compte';
+      insertPayload.user_id = authUser.id;
+      insertPayload.avatar_url = safeAvatar;
+      insertPayload.auth_provider = determinedProvider;
     } else {
-      payload.auth_provider = 'guest';
+      insertPayload.auth_provider = 'guest';
     }
 
-    let { error } = await sb
-      .from('leaderboard')
-      .upsert(payload, { onConflict: 'pseudo' });
-
-    // Si les colonnes supplémentaires n'ont pas encore été créées, enregistrer le payload standard
-    if (error && (error.message?.includes('column') || error.code === 'PGRST204')) {
-      const basicPayload = {
-        pseudo: cleanPseudo,
-        score: score,
-        parties: stats.played || 1,
-        victoires: stats.wins || 1,
-        streak: stats.currentStreak || 1,
-        updated_at: new Date().toISOString()
-      };
-      const res = await sb.from('leaderboard').upsert(basicPayload, { onConflict: 'pseudo' });
-      error = res.error;
+    let { error } = await sb.from('leaderboard').insert(insertPayload);
+    if (error) {
+      if (error.code === '23505') {
+        console.warn('Collision pseudo unique:', cleanPseudo);
+        return false;
+      }
+      throw error;
     }
 
-    if (error) throw error;
     setStoredPiratePseudo(cleanPseudo);
     return true;
   } catch (err) {
@@ -368,14 +925,87 @@ function setStoredPiratePseudo(pseudo) {
 }
 
 /**
+ * Détecte de manière exhaustive et fiable le fournisseur d'authentification (google, discord, compte ou guest)
+ */
+function extractUserProvider(user) {
+  if (!user) return 'guest';
+
+  // 1. app_metadata.provider
+  const directProvider = (user.app_metadata?.provider || '').toLowerCase();
+  if (directProvider === 'google' || directProvider === 'discord') return directProvider;
+
+  // 2. app_metadata.providers (tableau Supabase)
+  if (Array.isArray(user.app_metadata?.providers)) {
+    if (user.app_metadata.providers.includes('google')) return 'google';
+    if (user.app_metadata.providers.includes('discord')) return 'discord';
+  }
+
+  // 3. identities (tableau d'identités OAuth)
+  if (Array.isArray(user.identities)) {
+    for (const ident of user.identities) {
+      const p = (ident.provider || '').toLowerCase();
+      if (p === 'google' || p === 'discord') return p;
+    }
+  }
+
+  // 4. Analyse des URLs d'avatar et métadonnées émetteur (iss)
+  const meta = user.user_metadata || {};
+  const iss = (meta.iss || '').toLowerCase();
+  const pic = (meta.avatar_url || meta.picture || '').toLowerCase();
+
+  if (iss.includes('google') || pic.includes('googleusercontent.com') || pic.includes('google')) {
+    return 'google';
+  }
+  if (iss.includes('discord') || pic.includes('discordapp.com') || pic.includes('discord.com') || meta.custom_claims?.global_name) {
+    return 'discord';
+  }
+
+  // 5. Compte authentifié générique
+  if (user.id) {
+    if (directProvider && directProvider !== 'email') return directProvider;
+    return 'compte';
+  }
+
+  return 'guest';
+}
+if (typeof window !== 'undefined') {
+  window.extractUserProvider = extractUserProvider;
+}
+
+/**
  * Récupère l'utilisateur connecté actuellement via Supabase Auth
  * Lit instantanément le cache local de session avant de vérifier l'API
  */
 async function getSupabaseAuthUser() {
-  // 1. Lecture synchrone ultra-rapide du jeton Supabase dans localStorage (0ms)
+  if (typeof window !== 'undefined' && window.__sotdleAuthUser) {
+    return window.__sotdleAuthUser;
+  }
+
+  // 1. Lecture synchrone depuis le cache persistant sotdle_auth_user (0ms)
+  try {
+    const cached = localStorage.getItem('sotdle_auth_user');
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (parsed && parsed.id && parsed.displayName) {
+        if (typeof window !== 'undefined') window.__sotdleAuthUser = parsed;
+        return parsed;
+      }
+    }
+  } catch (e) {}
+
+  // 2. Lecture synchrone du jeton Supabase dans localStorage (0ms)
   try {
     const sbKey = 'sb-urmkjycevfgizsfxroky-auth-token';
-    const raw = localStorage.getItem(sbKey);
+    let raw = localStorage.getItem(sbKey);
+    if (!raw) {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) {
+          raw = localStorage.getItem(k);
+          if (raw) break;
+        }
+      }
+    }
     if (raw) {
       const data = JSON.parse(raw);
       const user = data && (data.user || (data.currentSession && data.currentSession.user));
@@ -383,14 +1013,17 @@ async function getSupabaseAuthUser() {
         const meta = user.user_metadata || {};
         const displayName = meta.full_name || meta.name || meta.user_name || meta.custom_claims?.global_name || user.email?.split('@')[0] || 'Capitaine';
         const avatarUrl = meta.avatar_url || meta.picture || '';
-        const provider = user.app_metadata?.provider || 'compte';
-        return {
+        const provider = extractUserProvider(user);
+        const authUser = {
           id: user.id,
           email: user.email,
           displayName: displayName,
           avatarUrl: avatarUrl,
           provider: provider
         };
+        try { localStorage.setItem('sotdle_auth_user', JSON.stringify(authUser)); } catch (e) {}
+        if (typeof window !== 'undefined') window.__sotdleAuthUser = authUser;
+        return authUser;
       }
     }
   } catch (e) {}
@@ -405,14 +1038,17 @@ async function getSupabaseAuthUser() {
       const meta = user.user_metadata || {};
       const displayName = meta.full_name || meta.name || meta.user_name || meta.custom_claims?.global_name || user.email?.split('@')[0] || 'Capitaine';
       const avatarUrl = meta.avatar_url || meta.picture || '';
-      const provider = user.app_metadata?.provider || 'compte';
-      return {
+      const provider = extractUserProvider(user);
+      const authUser = {
         id: user.id,
         email: user.email,
         displayName: displayName,
         avatarUrl: avatarUrl,
         provider: provider
       };
+      try { localStorage.setItem('sotdle_auth_user', JSON.stringify(authUser)); } catch (e) {}
+      if (typeof window !== 'undefined') window.__sotdleAuthUser = authUser;
+      return authUser;
     }
   } catch (err) {}
 
@@ -455,6 +1091,8 @@ async function signInWithOAuthProvider(provider) {
  * Déconnexion Supabase
  */
 async function signOutSupabaseUser() {
+  if (typeof window !== 'undefined') window.__sotdleAuthUser = null;
+  try { localStorage.removeItem('sotdle_auth_user'); } catch (e) {}
   const sb = getSupabase();
   if (!sb || !sb.auth) return;
   try {
@@ -473,20 +1111,27 @@ function initAuthAutoSync() {
 
   try {
     sb.auth.onAuthStateChange(async (event, session) => {
-      // 1. Déconnexion : retirer immédiatement le widget admin et rafraîchir
-      if (event === 'SIGNED_OUT' || !session || !session.user) {
+      // 1. Déconnexion explicite uniquement
+      if (event === 'SIGNED_OUT') {
+        if (typeof window !== 'undefined') window.__sotdleAuthUser = null;
+        try { localStorage.removeItem('sotdle_auth_user'); } catch (e) {}
         const widget = document.getElementById('dev-test-widget');
         if (widget) widget.remove();
         const banner = document.getElementById('dev-test-banner');
         if (banner) banner.remove();
         refreshProfileBadge();
+        if (document.getElementById('modal-guest-section') || document.getElementById('modal-connected-row')) {
+          setupResultPirateCard(null, 'modal');
+        }
         return;
       }
 
       // 2. Connexion, session initiale restaurée ou mise à jour
-      if ((event === 'SIGNED_IN' || event === 'USER_UPDATED' || event === 'INITIAL_SESSION') && session.user) {
+      if (session && session.user && (event === 'SIGNED_IN' || event === 'USER_UPDATED' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED')) {
         const authUser = await getSupabaseAuthUser();
         if (authUser) {
+          if (typeof window !== 'undefined') window.__sotdleAuthUser = authUser;
+          try { localStorage.setItem('sotdle_auth_user', JSON.stringify(authUser)); } catch (e) {}
           try {
             const raw = localStorage.getItem('sotdle_player_stats');
             const stats = raw ? JSON.parse(raw) : { played: 0, wins: 0, maxStreak: 0 };
@@ -494,6 +1139,11 @@ function initAuthAutoSync() {
           } catch (e) {}
 
           refreshProfileBadge();
+
+          // Si le modal de victoire est affiché, le synchroniser immédiatement avec l'état connecté
+          if (document.getElementById('modal-guest-section') || document.getElementById('modal-connected-row')) {
+            setupResultPirateCard(null, 'modal');
+          }
 
           // Initialiser le widget pour les administrateurs
           const isAdmin = await checkSupabaseAdmin();
@@ -617,8 +1267,8 @@ async function refreshProfileBadge() {
     if (mBadge) mBadge.classList.add('is-connected');
 
     if (badgeIcon) {
-      if (authUser.avatarUrl) {
-        badgeIcon.innerHTML = `<img src="${authUser.avatarUrl}" class="nav-avatar-img" alt="${name}" />`;
+      if (authUser.avatarUrl && /^https?:\/\//i.test(authUser.avatarUrl)) {
+        badgeIcon.innerHTML = `<img src="${escapeHtml(authUser.avatarUrl)}" class="nav-avatar-img" alt="${escapeHtml(name)}" />`;
       } else {
         badgeIcon.textContent = '⚓';
       }
@@ -634,7 +1284,7 @@ async function refreshProfileBadge() {
       const youRow = document.getElementById('lb-row-you');
       if (youRow) {
         const nameCell = youRow.querySelector('.lb-name');
-        if (nameCell) nameCell.innerHTML = `👤 ${authUser.displayName} <span style="font-size:0.85em;">${authUser.provider === 'discord' ? '🎮' : '🌐'}</span>`;
+        if (nameCell) nameCell.innerHTML = `👤 ${escapeHtml(authUser.displayName)} <span style="font-size:0.85em;">${authUser.provider === 'discord' ? '🎮' : '🌐'}</span>`;
       }
     } catch (e) {}
 
@@ -1053,9 +1703,63 @@ function initUnifiedProfileModal() {
     if (e.target === overlay) closeModal();
   });
 
-  // Valider pseudo invité
+  // Valider pseudo invité avec vérification d'unicité
   const saveBtn = document.getElementById('profile-save-pseudo-btn');
   const pseudoInput = document.getElementById('profile-pseudo-input');
+
+  // Conteneur de retour visuel sur la disponibilité du nom
+  let feedbackEl = document.getElementById('profile-pseudo-feedback');
+  if (!feedbackEl && pseudoInput?.parentNode) {
+    feedbackEl = document.createElement('div');
+    feedbackEl.id = 'profile-pseudo-feedback';
+    feedbackEl.style.cssText = 'display:none;font-size:0.83rem;margin-top:6px;line-height:1.3;font-weight:600;transition:all 0.2s ease;';
+    pseudoInput.parentNode.after(feedbackEl);
+  }
+
+  // Écouteur en temps réel avec debounce
+  let debounceTimer = null;
+  pseudoInput?.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    const val = pseudoInput.value.trim();
+    if (!val) {
+      if (feedbackEl) feedbackEl.style.display = 'none';
+      pseudoInput.style.borderColor = '';
+      return;
+    }
+
+    // Détection instantanée (0ms) des mauvais caractères pour avertissement immédiat
+    if (/[<>{}\\;=()"'`]|script/i.test(val)) {
+      if (feedbackEl) {
+        feedbackEl.style.display = 'block';
+        feedbackEl.style.color = '#ef4444';
+        feedbackEl.textContent = '❌ Caractères non autorisés (<, >, {, }, script...) ! Lettres et chiffres uniquement.';
+      }
+      pseudoInput.style.borderColor = '#ef4444';
+      return;
+    }
+
+    if (feedbackEl) {
+      feedbackEl.style.display = 'block';
+      feedbackEl.style.color = '#f59e0b';
+      feedbackEl.textContent = '⏳ Vérification de la disponibilité...';
+    }
+    pseudoInput.style.borderColor = '#f59e0b';
+
+    debounceTimer = setTimeout(async () => {
+      const check = await checkPseudoAvailability(val);
+      if (!feedbackEl) return;
+      feedbackEl.style.display = 'block';
+      if (check.available) {
+        feedbackEl.style.color = '#10b981';
+        feedbackEl.textContent = `✔️ ${check.message || 'Ce nom de pirate est disponible !'}`;
+        pseudoInput.style.borderColor = '#10b981';
+      } else {
+        feedbackEl.style.color = '#ef4444';
+        feedbackEl.textContent = `❌ ${check.message}`;
+        pseudoInput.style.borderColor = '#ef4444';
+      }
+    }, 350);
+  });
 
   const handleSave = async () => {
     if (!pseudoInput) return;
@@ -1066,26 +1770,62 @@ function initUnifiedProfileModal() {
       }
       return;
     }
+    if (val.length > 24) {
+      if (typeof showToast === 'function') {
+        showToast('Le nom de pirate ne peut pas dépasser 24 caractères.', 'error');
+      }
+      return;
+    }
+
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Vérification...';
+    }
+
+    const check = await checkPseudoAvailability(val);
+    if (!check.available) {
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Valider';
+      }
+      if (feedbackEl) {
+        feedbackEl.style.display = 'block';
+        feedbackEl.style.color = '#ef4444';
+        feedbackEl.textContent = `❌ ${check.message}`;
+      }
+      if (typeof showToast === 'function') {
+        showToast(check.message, 'error');
+      }
+      pseudoInput.focus();
+      return;
+    }
+
+    const finalPseudo = check.cleanPseudo || val;
+
     if (typeof setStoredPiratePseudo === 'function') {
-      setStoredPiratePseudo(val);
+      setStoredPiratePseudo(finalPseudo);
     }
     try {
       const raw = localStorage.getItem('sotdle_player_stats');
       const stats = raw ? JSON.parse(raw) : { played: 0, wins: 0, maxStreak: 0 };
       if (typeof saveSupabaseScore === 'function') {
-        await saveSupabaseScore(val, stats);
+        await saveSupabaseScore(finalPseudo, stats);
       }
     } catch (e) {}
 
     refreshProfileBadge();
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Valider';
+    }
     if (typeof showToast === 'function') {
-      showToast(`Nom de pirate enregistré : ${val} 🏴‍☠️`, 'success');
+      showToast(`Nom de pirate enregistré : ${finalPseudo} 🏴‍☠️`, 'success');
     }
 
     const youRow = document.getElementById('lb-row-you');
     if (youRow) {
       const nameCell = youRow.querySelector('.lb-name');
-      if (nameCell) nameCell.textContent = `👤 ${val}`;
+      if (nameCell) nameCell.textContent = `👤 ${finalPseudo}`;
     }
 
     closeModal();
@@ -1365,7 +2105,347 @@ function updateDailyHomeCards(status) {
   }
 }
 
+/**
+ * Génère le code HTML complet de la carte profil pirate pour les écrans de victoire (Classique & Silhouette).
+ * Propose la saisie de pseudo invité OU la connexion directe Discord / Google.
+ */
+function getResultPirateCardHtml(isFr = true, prefix = 'modal') {
+  // Détection synchrone ultra-rapide (0ms) pour éviter tout flash d'état invité si l'utilisateur est déjà connecté
+  let authUser = (typeof window !== 'undefined' && window.__sotdleAuthUser) ? window.__sotdleAuthUser : null;
+  if (!authUser && typeof localStorage !== 'undefined') {
+    try {
+      const cached = localStorage.getItem('sotdle_auth_user');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed && parsed.id && parsed.displayName) {
+          authUser = parsed;
+          if (typeof window !== 'undefined') window.__sotdleAuthUser = authUser;
+        }
+      }
+    } catch (e) {}
+  }
+  if (!authUser && typeof localStorage !== 'undefined') {
+    try {
+      const sbKey = 'sb-urmkjycevfgizsfxroky-auth-token';
+      let raw = localStorage.getItem(sbKey);
+      if (!raw) {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) {
+            raw = localStorage.getItem(k);
+            if (raw) break;
+          }
+        }
+      }
+      if (raw) {
+        const data = JSON.parse(raw);
+        const user = data && (data.user || (data.currentSession && data.currentSession.user));
+        if (user && user.id) {
+          const meta = user.user_metadata || {};
+          const displayName = meta.full_name || meta.name || meta.user_name || meta.custom_claims?.global_name || user.email?.split('@')[0] || 'Capitaine';
+          const avatarUrl = meta.avatar_url || meta.picture || '';
+          const provider = (typeof extractUserProvider === 'function') ? extractUserProvider(user) : 'compte';
+          authUser = {
+            id: user.id,
+            email: user.email,
+            displayName: displayName,
+            avatarUrl: avatarUrl,
+            provider: provider
+          };
+          try { localStorage.setItem('sotdle_auth_user', JSON.stringify(authUser)); } catch (e) {}
+          if (typeof window !== 'undefined') window.__sotdleAuthUser = authUser;
+        }
+      }
+    } catch (e) {}
+  }
+
+  const isConnected = Boolean(authUser);
+  const badgeLabel = isConnected 
+    ? (authUser.provider === 'discord' ? 'Discord ✓' : authUser.provider === 'google' ? 'Google ✓' : (isFr ? 'Compte Lié ✓' : 'Linked Account ✓'))
+    : (isFr ? 'Compte Lié ✓' : 'Linked Account ✓');
+  const storedPseudo = (!isConnected && typeof getStoredPiratePseudo === 'function') ? getStoredPiratePseudo() : '';
+
+  return `
+    <div class="result-pirate-card" style="margin-top: 0.6rem;">
+      <!-- ÉTAT 1 : UTILISATEUR CONNECTÉ (DISCORD / GOOGLE) -->
+      <div class="pirate-connected-row" id="${prefix}-connected-row" style="display: ${isConnected ? 'flex' : 'none'};">
+        <img id="${prefix}-user-avatar" class="connected-user-avatar" src="${escapeHtml(authUser?.avatarUrl || '')}" alt="Avatar" style="${authUser?.avatarUrl ? '' : 'display: none;'}" />
+        <div class="connected-user-info">
+          <div class="connected-user-name" id="${prefix}-user-name">${escapeHtml(authUser?.displayName || '')}</div>
+          <div class="connected-user-badge" id="${prefix}-user-badge">${badgeLabel}</div>
+        </div>
+        <button type="button" id="${prefix}-btn-signout" class="btn-signout" title="${isFr ? 'Se déconnecter' : 'Sign out'}">${isFr ? 'Déconnexion' : 'Logout'}</button>
+      </div>
+
+      <!-- ÉTAT 2 : INVITÉ (SAISIE PSEUDO + CONNEXION DISCORD / GOOGLE) -->
+      <div id="${prefix}-guest-section" style="display: ${isConnected ? 'none' : 'block'};">
+        <div class="pirate-pseudo-input-row" id="${prefix}-pseudo-row" style="display: ${isConnected ? 'none' : 'flex'};">
+          <input type="text" id="${prefix}-pseudo-input" class="pirate-pseudo-input" value="${escapeHtml(storedPseudo)}" placeholder="${isFr ? 'Ton nom de pirate (classement)...' : 'Your pirate name (leaderboard)...'}" maxlength="24" autocomplete="off" />
+          <button type="button" id="${prefix}-save-pseudo-btn" class="save-pseudo-btn">${isFr ? 'Enregistrer' : 'Save'}</button>
+        </div>
+
+        <div class="pirate-auth-optional" id="${prefix}-auth-optional" style="margin-top: 0.5rem; display: ${isConnected ? 'none' : 'block'};">
+          <div class="auth-optional-divider" style="margin: 0.4rem 0;">
+            <span style="font-size: 0.68rem; letter-spacing: 0.5px;">${isFr ? 'OU CONNECTE-TOI POUR UN BADGE VÉRIFIÉ' : 'OR SIGN IN FOR A VERIFIED BADGE'}</span>
+          </div>
+          <div class="auth-oauth-btns" style="gap: 0.5rem;">
+            <button type="button" class="btn-oauth btn-oauth-discord" id="${prefix}-oauth-discord">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.893.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.078.078 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+              </svg>
+              <span>Discord</span>
+            </button>
+            <button type="button" class="btn-oauth btn-oauth-google" id="${prefix}-oauth-google">
+              <svg width="15" height="15" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+              </svg>
+              <span>Google</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pirate-card-sub" id="${prefix}-pirate-status" style="font-size:0.75rem; text-align:center; margin-top:0.35rem; color:${isConnected ? '#10b981' : 'var(--text-dim)'};">${isConnected ? (isFr ? '✓ Score synchronisé automatiquement avec ton compte !' : '✓ Score automatically synced with your account!') : ''}</div>
+    </div>
+  `;
+}
+
+/**
+ * Configure et attache les écouteurs d'événements pour la carte pirate de l'écran de victoire.
+ * Fonctionne uniformément pour le Mode Classique et le Mode Silhouette.
+ */
+async function setupResultPirateCard(stats, prefix = 'modal') {
+  const authUser = typeof getSupabaseAuthUser === 'function' ? await getSupabaseAuthUser() : null;
+  const guestSec = document.getElementById(`${prefix}-guest-section`);
+  const pseudoRow = document.getElementById(`${prefix}-pseudo-row`);
+  const connRow = document.getElementById(`${prefix}-connected-row`);
+  const authOpt = document.getElementById(`${prefix}-auth-optional`);
+  const statusEl = document.getElementById(`${prefix}-pirate-status`);
+  const inputEl = document.getElementById(`${prefix}-pseudo-input`);
+  const saveBtn = document.getElementById(`${prefix}-save-pseudo-btn`);
+  const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
+
+  if (authUser) {
+    if (guestSec) guestSec.style.display = 'none';
+    if (pseudoRow) pseudoRow.style.display = 'none';
+    if (authOpt) authOpt.style.display = 'none';
+    if (connRow) {
+      connRow.style.display = 'flex';
+      const nameEl = document.getElementById(`${prefix}-user-name`);
+      const avEl = document.getElementById(`${prefix}-user-avatar`);
+      const badgeEl = document.getElementById(`${prefix}-user-badge`);
+      if (nameEl) nameEl.textContent = authUser.displayName;
+      if (badgeEl) {
+        if (authUser.provider === 'discord') {
+          badgeEl.textContent = 'Discord ✓';
+        } else if (authUser.provider === 'google') {
+          badgeEl.textContent = 'Google ✓';
+        } else {
+          badgeEl.textContent = isFr ? 'Compte Lié ✓' : 'Linked Account ✓';
+        }
+      }
+      if (avEl) {
+        if (authUser.avatarUrl) {
+          avEl.src = authUser.avatarUrl;
+          avEl.style.display = 'block';
+        } else {
+          avEl.style.display = 'none';
+        }
+      }
+    }
+    const effectiveStats = (typeof getPlayerFleetStats === 'function') ? getPlayerFleetStats() : stats;
+    if (statusEl) {
+      statusEl.textContent = isFr ? '✓ Score synchronisé automatiquement avec ton compte !' : '✓ Score automatically synced with your account!';
+      statusEl.style.color = '#10b981';
+    }
+    if (typeof saveSupabaseScore === 'function') {
+      saveSupabaseScore(authUser.displayName, effectiveStats);
+    }
+  } else {
+    if (guestSec) guestSec.style.display = 'block';
+    if (pseudoRow) pseudoRow.style.display = 'flex';
+    if (authOpt) authOpt.style.display = 'block';
+    if (connRow) connRow.style.display = 'none';
+
+    const stored = typeof getStoredPiratePseudo === 'function' ? getStoredPiratePseudo() : '';
+    if (inputEl) inputEl.value = stored;
+
+    if (stored) {
+      const effectiveStats = (typeof getPlayerFleetStats === 'function') ? getPlayerFleetStats() : stats;
+      if (statusEl) {
+        statusEl.textContent = isFr ? `✓ Score synchronisé pour "${stored}" !` : `✓ Score synced for "${stored}"!`;
+        statusEl.style.color = '#10b981';
+      }
+      if (typeof saveSupabaseScore === 'function') {
+        saveSupabaseScore(stored, effectiveStats);
+      }
+    } else {
+      if (statusEl) {
+        statusEl.textContent = isFr ? 'Inscris ton nom ou connecte-toi pour figurer au classement !' : 'Enter your name or sign in to join the leaderboard!';
+        statusEl.style.color = 'var(--text-dim)';
+      }
+    }
+
+    let debounceVictoryTimer = null;
+    inputEl?.addEventListener('input', () => {
+      clearTimeout(debounceVictoryTimer);
+      const val = inputEl.value.trim();
+      if (!val || val === stored) {
+        if (statusEl) {
+          statusEl.textContent = stored 
+            ? (isFr ? `✓ Nom actuel : "${stored}"` : `✓ Current name: "${stored}"`)
+            : (isFr ? 'Inscris ton nom ou connecte-toi pour figurer au classement !' : 'Enter your name or sign in to join the leaderboard!');
+          statusEl.style.color = stored ? '#10b981' : 'var(--text-dim)';
+        }
+        inputEl.style.borderColor = '';
+        return;
+      }
+
+      // Détection instantanée (0ms) des mauvais caractères
+      if (/[<>{}\\;=()"'`]|script/i.test(val)) {
+        if (statusEl) {
+          statusEl.textContent = isFr 
+            ? '❌ Caractères non autorisés (<, >, {, }, script...) ! Lettres et chiffres uniquement.'
+            : '❌ Forbidden characters (<, >, {, }, script...)! Letters and numbers only.';
+          statusEl.style.color = '#ef4444';
+        }
+        inputEl.style.borderColor = '#ef4444';
+        return;
+      }
+
+      if (statusEl) {
+        statusEl.textContent = isFr ? '⏳ Vérification de la disponibilité...' : '⏳ Checking availability...';
+        statusEl.style.color = '#f59e0b';
+      }
+      inputEl.style.borderColor = '#f59e0b';
+
+      debounceVictoryTimer = setTimeout(async () => {
+        if (typeof checkPseudoAvailability === 'function') {
+          const check = await checkPseudoAvailability(val);
+          if (!statusEl) return;
+          if (check.available) {
+            statusEl.textContent = `✔️ ${check.message || (isFr ? 'Ce nom de pirate est disponible !' : 'This pirate name is available!')}`;
+            statusEl.style.color = '#10b981';
+            inputEl.style.borderColor = '#10b981';
+          } else {
+            statusEl.textContent = `❌ ${check.message}`;
+            statusEl.style.color = '#ef4444';
+            inputEl.style.borderColor = '#ef4444';
+          }
+        }
+      }, 350);
+    });
+
+    const handleSave = async () => {
+      if (!inputEl) return;
+      const val = inputEl.value.trim();
+      if (val.length < 2) {
+        if (typeof showToast === 'function') {
+          showToast(isFr ? 'Le nom de pirate doit contenir au moins 2 caractères.' : 'Pirate name must be at least 2 characters.', 'error');
+        }
+        return;
+      }
+      if (val.length > 24) {
+        if (typeof showToast === 'function') {
+          showToast(isFr ? 'Le nom de pirate ne peut pas dépasser 24 caractères.' : 'Pirate name cannot exceed 24 characters.', 'error');
+        }
+        return;
+      }
+
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = '...';
+      }
+
+      if (typeof checkPseudoAvailability === 'function') {
+        const check = await checkPseudoAvailability(val);
+        if (!check.available) {
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = isFr ? 'Enregistrer' : 'Save';
+          }
+          if (statusEl) {
+            statusEl.textContent = `❌ ${check.message}`;
+            statusEl.style.color = '#ef4444';
+          }
+          if (typeof showToast === 'function') {
+            showToast(check.message, 'error');
+          }
+          inputEl.focus();
+          return;
+        }
+      }
+
+      if (typeof setStoredPiratePseudo === 'function') {
+        setStoredPiratePseudo(val);
+      }
+      if (typeof saveSupabaseScore === 'function') {
+        const effectiveStats = (typeof getPlayerFleetStats === 'function') ? getPlayerFleetStats() : stats;
+        await saveSupabaseScore(val, effectiveStats);
+      }
+      if (statusEl) {
+        statusEl.textContent = isFr ? `✓ Score synchronisé pour "${val}" !` : `✓ Score synced for "${val}"!`;
+        statusEl.style.color = '#10b981';
+      }
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = isFr ? 'Enregistrer' : 'Save';
+      }
+      if (typeof refreshProfileBadge === 'function') {
+        refreshProfileBadge();
+      }
+      if (typeof showToast === 'function') {
+        showToast(isFr ? `Score envoyé au classement pour ${val} ! 🏆` : `Score sent to leaderboard for ${val}! 🏆`, 'success');
+      }
+    };
+
+    saveBtn?.addEventListener('click', handleSave);
+    inputEl?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleSave();
+    });
+
+    const handleOAuth = async (provider) => {
+      if (typeof signInWithOAuthProvider === 'function') {
+        const res = await signInWithOAuthProvider(provider);
+        if (res && res.error) {
+          if (typeof showToast === 'function') {
+            showToast(isFr ? `La connexion ${provider} nécessite l'activation du provider dans Supabase !` : `${provider} sign-in requires enabling the provider in Supabase!`, 'error');
+          }
+        }
+      }
+    };
+
+    document.getElementById(`${prefix}-oauth-discord`)?.addEventListener('click', () => handleOAuth('discord'));
+    document.getElementById(`${prefix}-oauth-google`)?.addEventListener('click', () => handleOAuth('google'));
+  }
+
+  const signOutBtn = document.getElementById(`${prefix}-btn-signout`);
+  if (signOutBtn) {
+    signOutBtn.onclick = async () => {
+      if (typeof signOutSupabaseUser === 'function') {
+        await signOutSupabaseUser();
+        if (typeof showToast === 'function') {
+          showToast(isFr ? 'Tu as été déconnecté.' : 'You have been signed out.', 'info');
+        }
+        if (typeof refreshProfileBadge === 'function') {
+          refreshProfileBadge();
+        }
+        setupResultPirateCard(stats, prefix);
+      }
+    };
+  }
+}
+
 // Exportation globale
+window.getSupabase = getSupabase;
+window.getSupabaseAuthUser = getSupabaseAuthUser;
+window.signOutSupabaseUser = signOutSupabaseUser;
+window.signInWithOAuthProvider = signInWithOAuthProvider;
+window.getResultPirateCardHtml = getResultPirateCardHtml;
+window.setupResultPirateCard = setupResultPirateCard;
 window.refreshProfileBadge = refreshProfileBadge;
 window.initUnifiedProfileModal = initUnifiedProfileModal;
 window.initProfileModal = initUnifiedProfileModal;

@@ -5,6 +5,22 @@
 
 'use strict';
 
+/**
+ * Neutralise les balises et caractères spéciaux HTML pour contrer les failles XSS
+ */
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+if (typeof window !== 'undefined' && !window.escapeHtml) {
+  window.escapeHtml = escapeHtml;
+}
+
 // ==========================================================
 // NAVBAR — scroll behaviour
 // ==========================================================
@@ -302,21 +318,37 @@
   const totalStatEl = document.getElementById('hero-stat-total');
   const solversStatEl = document.getElementById('hero-stat-solvers');
 
+  function renderGlobalStats(gStats) {
+    if (!gStats) return;
+    if (todayStatEl && typeof gStats.gamesToday === 'number') {
+      animateValue(todayStatEl, gStats.gamesToday);
+    }
+    if (totalStatEl && typeof gStats.gamesTotal === 'number') {
+      animateValue(totalStatEl, gStats.gamesTotal);
+    }
+    if (solversStatEl && typeof gStats.solversToday === 'number') {
+      animateValue(solversStatEl, gStats.solversToday);
+    }
+  }
+
   if (typeof fetchSupabaseGlobalStats === 'function') {
     fetchSupabaseGlobalStats().then(gStats => {
-      if (todayStatEl) animateValue(todayStatEl, gStats.gamesToday || 18);
-      if (totalStatEl) animateValue(totalStatEl, gStats.gamesTotal || 52);
-      if (solversStatEl) animateValue(solversStatEl, gStats.solversToday || 0);
-    }).catch(() => {
-      if (todayStatEl) todayStatEl.textContent = '18';
-      if (totalStatEl) totalStatEl.textContent = '52';
-      if (solversStatEl) solversStatEl.textContent = '0';
+      renderGlobalStats(gStats);
+    }).catch(err => {
+      console.warn('Erreur chargement stats globales:', err);
     });
-  } else {
-    if (todayStatEl) todayStatEl.textContent = '18';
-    if (totalStatEl) totalStatEl.textContent = '52';
-    if (solversStatEl) solversStatEl.textContent = '0';
   }
+
+  window.addEventListener('sotdle_stats_updated', (e) => {
+    if (e && e.detail) {
+      if (todayStatEl && typeof e.detail.gamesToday === 'number') {
+        animateValue(todayStatEl, e.detail.gamesToday, 400);
+      }
+      if (totalStatEl && typeof e.detail.gamesTotal === 'number') {
+        animateValue(totalStatEl, e.detail.gamesTotal, 400);
+      }
+    }
+  });
 
   // Mettre à jour la ligne "Vous" dans le classement
   const youRow = document.getElementById('lb-row-you');
@@ -375,68 +407,81 @@
     }
   }
 
-  // Charger le classement multijoueur réel depuis Supabase Cloud
-  if (typeof fetchSupabaseLeaderboard === 'function') {
-    fetchSupabaseLeaderboard(15).then(async (players) => {
-      // Filtrer les noms de test
-      const cleanPlayers = (players || []).filter(p => !p.pseudo.startsWith('Capitaine Test'));
+  // ==========================================================
+  // CLASSEMENT MULTIJOUEUR UNIFIÉ (PODIUM SYMÉTRIQUE, PARTIES, STREAK, AFFICHAGE CONTEXTUEL)
+  // ==========================================================
+  async function loadLeaderboardUI() {
+    if (typeof fetchSupabaseLeaderboardData !== 'function') return;
 
-      // Identifier le joueur actuel
-      const authUser = typeof getSupabaseAuthUser === 'function' ? await getSupabaseAuthUser() : null;
-      const storedName = typeof getStoredPiratePseudo === 'function' ? getStoredPiratePseudo() : '';
-      const currentName = authUser?.displayName || storedName;
+    try {
+      const data = await fetchSupabaseLeaderboardData();
+      if (!data) return;
 
-      // Détecter si un joueur correspond à l'utilisateur courant (par user_id Supabase ou par nom)
+      const { top10, userContext, currentName, authUser } = data;
+      const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
+
+      // Détection de l'utilisateur courant
       const isCurrentUser = (p) => {
         if (!p) return false;
+        if (p.is_you === true) return true;
         if (authUser && authUser.id && p.user_id && p.user_id === authUser.id) return true;
         if (currentName && p.pseudo && p.pseudo.trim().toLowerCase() === currentName.trim().toLowerCase()) return true;
         return false;
       };
 
-      const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
+      // Badges
+      const getAuthBadge = (provider, player) => {
+        let p = (provider || '').toLowerCase();
 
-      // Générateur de badge d'authentification
-      const getAuthBadge = (provider) => {
-        if (provider === 'discord') {
+        // Résolution dynamique intelligente : si guest, compte, email ou vide, analyser l'avatar et indicateurs
+        if (!p || p === 'guest' || p === 'compte' || p === 'email') {
+          const av = (player?.avatar_url || '').toLowerCase();
+          if (av.includes('googleusercontent.com') || av.includes('google')) {
+            p = 'google';
+          } else if (av.includes('discordapp.com') || av.includes('discord.com')) {
+            p = 'discord';
+          } else if (player?.is_verified || player?.user_id) {
+            p = 'compte';
+          }
+        }
+
+        if (p === 'discord') {
           return `<span class="auth-badge-pill auth-badge-discord" title="${isFr ? 'Compte Discord Vérifié' : 'Verified Discord Account'}">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.893.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.893.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.078.078 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
             Discord
           </span>`;
         }
-        if (provider === 'google') {
+        if (p === 'google') {
           return `<span class="auth-badge-pill auth-badge-google" title="${isFr ? 'Compte Google Vérifié' : 'Verified Google Account'}">
             <svg width="11" height="11" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
             Google
           </span>`;
         }
+        if (p === 'compte' || (player && (player.is_verified || player.user_id))) {
+          return `<span class="auth-badge-pill auth-badge-verified" title="${isFr ? 'Compte Vérifié' : 'Verified Account'}">✓ ${isFr ? 'Vérifié' : 'Verified'}</span>`;
+        }
         return `<span class="auth-badge-pill auth-badge-guest">${isFr ? 'Invité' : 'Guest'}</span>`;
       };
 
-      // Vérificateur d'administrateur strictement basé sur l'UUID du compte Google Supabase
-      const checkAdmin = (p) => {
-        if (!p) return false;
-        // Vérifier par user_id officiel du compte administrateur
-        return p.user_id === '5bfbf445-5f28-4a07-8c2e-6868dd3196c6';
-      };
-
       const getAdminBadgeHtml = (p) => {
-        if (checkAdmin(p)) {
+        if (p && (p.is_admin === true || p.user_id === '5bfbf445-5f28-4a07-8c2e-6868dd3196c6')) {
           return `<span class="badge-admin" title="${isFr ? 'Administrateur du site' : 'Site Administrator'}">ADMIN</span>`;
         }
         return '';
       };
 
-      // 1. Mettre à jour les 3 emplacements du podium
-      const updatePodiumSlot = (slotId, player, fallbackEmoji) => {
+      // 1. Mise à jour du Podium (Symétrie et dimensions uniformes)
+      const updatePodiumSlot = (slotId, player, fallbackEmoji, rankLabel) => {
         const itemEl = document.querySelector(slotId);
         if (!itemEl) return;
 
         const nameEl = itemEl.querySelector('.podium-name');
-        const scoreEl = itemEl.querySelector('.podium-score');
         const avatarEl = itemEl.querySelector('.podium-avatar');
+        const badgesEl = itemEl.querySelector('.podium-badges');
+        const statsEl = itemEl.querySelector('.podium-stats');
+        const rankEl = itemEl.querySelector('.podium-rank');
 
-        // Retirer surbrillances précédentes
+        // Nettoyer surbrillances précédentes
         itemEl.classList.remove('podium-item-you');
         const existingTag = itemEl.querySelector('.podium-you-tag');
         if (existingTag) existingTag.remove();
@@ -452,116 +497,169 @@
             itemEl.appendChild(tag);
           }
 
+          const safePseudo = (typeof escapeHtml === 'function') 
+            ? escapeHtml(player.pseudo) 
+            : (typeof window.escapeHtml === 'function' ? window.escapeHtml(player.pseudo) : String(player.pseudo || ''));
+
           if (nameEl) {
-            nameEl.innerHTML = `${player.pseudo} ${getAdminBadgeHtml(player)} ${getAuthBadge(player.auth_provider)}`;
+            nameEl.textContent = safePseudo;
+            nameEl.setAttribute('title', safePseudo);
           }
-          if (scoreEl) {
-            scoreEl.textContent = `${player.score.toLocaleString(isFr ? 'fr-FR' : 'en-US')} pts`;
+
+          if (badgesEl) {
+            badgesEl.innerHTML = `${getAdminBadgeHtml(player)} ${getAuthBadge(player.auth_provider, player)}`;
           }
+
+          if (statsEl) {
+            const partiesCount = (Number(player.parties) || 0).toLocaleString(isFr ? 'fr-FR' : 'en-US');
+            const streakCount = Number(player.streak) || 0;
+            statsEl.innerHTML = `
+              <span class="podium-stat-pill podium-stat-played" title="${isFr ? 'Nombre total de parties jouées' : 'Total games played'}">
+                ⚓ <strong>${partiesCount}</strong> ${isFr ? 'parties' : 'games'}
+              </span>
+              <span class="podium-stat-pill podium-stat-streak" title="${isFr ? 'Série de victoires en cours' : 'Current winning streak'}">
+                🔥 <strong>${streakCount}</strong> ${isFr ? 'streak' : 'streak'}
+              </span>
+            `;
+          }
+
+          if (rankEl) {
+            rankEl.textContent = rankLabel;
+          }
+
           if (avatarEl) {
-            if (player.avatar_url) {
-              avatarEl.innerHTML = `<img src="${player.avatar_url}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" alt="${player.pseudo}" />`;
+            if (player.avatar_url && /^https?:\/\//i.test(player.avatar_url)) {
+              const safeAvatar = (typeof escapeHtml === 'function') ? escapeHtml(player.avatar_url) : player.avatar_url;
+              avatarEl.innerHTML = `<img src="${safeAvatar}" alt="${safePseudo}" />`;
             } else {
               avatarEl.textContent = fallbackEmoji;
             }
           }
         } else {
           itemEl.classList.add('podium-empty');
-          if (nameEl) nameEl.textContent = isFr ? 'Place libre' : 'Open slot';
-          if (scoreEl) scoreEl.textContent = '-- pts';
+          if (nameEl) {
+            nameEl.textContent = isFr ? 'Place libre' : 'Open slot';
+            nameEl.removeAttribute('title');
+          }
+          if (badgesEl) badgesEl.innerHTML = '';
+          if (statsEl) {
+            statsEl.innerHTML = `
+              <span class="podium-stat-pill">⚓ -- parties</span>
+              <span class="podium-stat-pill">🔥 -- streak</span>
+            `;
+          }
           if (avatarEl) avatarEl.textContent = '⚔️';
+          if (rankEl) rankEl.textContent = rankLabel;
         }
       };
 
-      updatePodiumSlot('#podium-1st', cleanPlayers[0], '☠');
-      updatePodiumSlot('#podium-2nd', cleanPlayers[1], '🦜');
-      updatePodiumSlot('#podium-3rd', cleanPlayers[2], '🐠');
+      updatePodiumSlot('#podium-1st', top10[0], '☠', '🥇 1er');
+      updatePodiumSlot('#podium-2nd', top10[1], '🦜', '🥈 2ème');
+      updatePodiumSlot('#podium-3rd', top10[2], '🐠', '🥉 3ème');
 
-      // 2. Mettre à jour la table des rangs 4 à 10
+      // 2. Générateur de ligne de joueur pour le tableau
+      const createPlayerRow = (p, rank, isUser) => {
+        const safePseudo = (typeof escapeHtml === 'function') 
+          ? escapeHtml(p.pseudo) 
+          : (typeof window.escapeHtml === 'function' ? window.escapeHtml(p.pseudo) : String(p.pseudo || ''));
+        
+        const avatarHtml = (p.avatar_url && /^https?:\/\//i.test(p.avatar_url))
+          ? `<img src="${(typeof escapeHtml === 'function') ? escapeHtml(p.avatar_url) : p.avatar_url}" class="lb-table-avatar" alt="${safePseudo}" />`
+          : `<span style="font-size:1.15rem;margin-right:4px;">🏴‍☠️</span>`;
+
+        const streakVal = Number(p.streak) || 0;
+        const streakHtml = streakVal > 0 
+          ? `<span class="lb-streak-active">🔥 ${streakVal}</span>` 
+          : `<span class="lb-streak-zero">—</span>`;
+
+        const row = document.createElement('div');
+        row.className = `lb-row ${isUser ? 'lb-row-you' : ''}`;
+        row.setAttribute('role', 'row');
+        row.innerHTML = `
+          <span class="lb-col-rank lb-rank" role="cell">#${rank}</span>
+          <span class="lb-player-cell" role="cell">
+            ${avatarHtml}
+            <span class="lb-name-text" title="${safePseudo}">${safePseudo}</span>
+            <span class="lb-player-badges">
+              ${getAdminBadgeHtml(p)}
+              ${getAuthBadge(p.auth_provider, p)}
+            </span>
+            ${isUser ? `<span class="lb-you-pill">(${isFr ? 'Vous' : 'You'})</span>` : ''}
+          </span>
+          <span class="lb-col-games lb-games-cell" role="cell">⚓ ${(Number(p.parties) || 0).toLocaleString(isFr ? 'fr-FR' : 'en-US')}</span>
+          <span class="lb-col-streak lb-streak-cell" role="cell">${streakHtml}</span>
+        `;
+        return row;
+      };
+
+      const createEllipsisRow = () => {
+        const row = document.createElement('div');
+        row.className = 'lb-row-ellipsis';
+        row.setAttribute('role', 'presentation');
+        row.innerHTML = `
+          <div class="lb-ellipsis-line"></div>
+          <div class="lb-ellipsis-dots"><span>• • •</span></div>
+          <div class="lb-ellipsis-line"></div>
+        `;
+        return row;
+      };
+
+      // 3. Remplissage du corps du tableau (#lb-table-body)
       const tableBody = document.getElementById('lb-table-body');
-      let userInTopList = cleanPlayers.slice(0, 3).some(isCurrentUser);
-
       if (tableBody) {
         tableBody.innerHTML = '';
-        const tablePlayers = cleanPlayers.slice(3, 10);
 
+        // Rangs 4 à 10
+        const tablePlayers = top10.slice(3, 10);
         if (tablePlayers.length > 0) {
           tablePlayers.forEach((p, idx) => {
             const rank = idx + 4;
             const isUser = isCurrentUser(p);
-            if (isUser) userInTopList = true;
-
-            const winRate = p.parties > 0 ? `${Math.round(((p.victoires || 0) / p.parties) * 100)}%` : '0%';
-            const avatarHtml = p.avatar_url
-              ? `<img src="${p.avatar_url}" class="lb-table-avatar" alt="${p.pseudo}" />`
-              : `<span style="font-size:1.1rem;margin-right:4px;">🏴‍☠️</span>`;
-
-            const row = document.createElement('div');
-            row.className = `lb-row ${isUser ? 'lb-row-you' : ''}`;
-            row.setAttribute('role', 'row');
-            row.innerHTML = `
-              <span class="lb-rank" role="cell">${rank}</span>
-              <span class="lb-name lb-player-cell" role="cell">
-                ${avatarHtml}
-                <span>${p.pseudo}</span>
-                ${getAdminBadgeHtml(p)}
-                ${getAuthBadge(p.auth_provider)}
-                ${isUser ? `<span style="font-size:0.7em;font-weight:700;color:var(--teal-main);margin-left:4px;">(${isFr ? 'Vous' : 'You'})</span>` : ''}
-              </span>
-              <span role="cell">${p.parties || 1}</span>
-              <span role="cell">${winRate}</span>
-              <span class="lb-pts" role="cell">${p.score.toLocaleString(isFr ? 'fr-FR' : 'en-US')}</span>
-            `;
-            tableBody.appendChild(row);
+            tableBody.appendChild(createPlayerRow(p, rank, isUser));
           });
-        } else {
-          // Aucun joueur au-delà du podium pour l'instant
+        } else if (top10.length <= 3) {
           const emptyRow = document.createElement('div');
           emptyRow.className = 'lb-empty-msg';
           emptyRow.textContent = isFr 
-            ? '⚓ Les prochaines places du classement sont ouvertes ! Joue une partie pour inscrire ton nom.'
+            ? '⚓ Les prochaines places du classement sont ouvertes ! Jouez une partie pour inscrire votre nom.'
             : '⚓ Next spots on the leaderboard are wide open! Play a game to carve your name.';
           tableBody.appendChild(emptyRow);
         }
-      }
 
-      // 3. Gérer la ligne "Vous" en bas
-      const youRow = document.getElementById('lb-row-you');
-      if (youRow) {
-        // Si le joueur est DÉJÀ affiché sur le podium ou dans la table, on CACHE la ligne du bas pour éviter de le dupliquer !
-        if (userInTopList) {
-          youRow.style.display = 'none';
-        } else {
-          try {
-            const rawStats = localStorage.getItem('sotdle_player_stats');
-            const stats = rawStats ? JSON.parse(rawStats) : { played: 0, wins: 0, maxStreak: 0 };
-            const pts = (stats.wins || 0) * 100 + (stats.maxStreak || 0) * 50;
+        // 4. Affichage contextuel de l'utilisateur connecté (Spécification 4)
+        if (userContext && !userContext.isInTop10 && userContext.player) {
+          // L'utilisateur est classé au-delà du Top 10 (ex : 300ème)
+          tableBody.appendChild(createEllipsisRow());
 
-            const userGlobalIndex = cleanPlayers.findIndex(isCurrentUser);
-            const userRank = userGlobalIndex !== -1 ? `#${userGlobalIndex + 1}` : '—';
-
-            const rankEl = document.getElementById('lb-you-rank');
-            const nameEl = document.getElementById('lb-you-name');
-            const gamesEl = document.getElementById('lb-you-games');
-            const winsEl = document.getElementById('lb-you-wins');
-            const ptsEl = document.getElementById('lb-you-pts');
-
-            const isYouAdmin = Boolean(authUser && authUser.id === '5bfbf445-5f28-4a07-8c2e-6868dd3196c6');
-
-            if (rankEl) rankEl.textContent = userRank;
-            if (nameEl) nameEl.innerHTML = `👤 ${currentName || (isFr ? 'Vous' : 'You')} ${isYouAdmin ? '<span class="badge-admin">ADMIN</span>' : ''} ${authUser ? getAuthBadge(authUser.provider) : ''}`;
-            if (gamesEl) gamesEl.textContent = stats.played || 0;
-            if (winsEl) winsEl.textContent = stats.played > 0 ? `${Math.round(((stats.wins || 0) / stats.played) * 100)}%` : '0%';
-            if (ptsEl) ptsEl.textContent = pts.toLocaleString(isFr ? 'fr-FR' : 'en-US');
-
-            youRow.style.display = 'grid';
-          } catch (e) {
-            youRow.style.display = 'none';
+          // Joueur juste avant (ex : 299ème), s'il n'est pas déjà dans le Top 10
+          if (userContext.prevPlayer && userContext.prevPlayer.rank > 10) {
+            tableBody.appendChild(createPlayerRow(userContext.prevPlayer, userContext.prevPlayer.rank, false));
           }
+
+          // L'utilisateur lui-même (ex : 300ème, surligné)
+          tableBody.appendChild(createPlayerRow(userContext.player, userContext.rank, true));
+
+          // Joueur juste après (ex : 301ème), s'il existe
+          if (userContext.nextPlayer) {
+            tableBody.appendChild(createPlayerRow(userContext.nextPlayer, userContext.nextPlayer.rank, false));
+          }
+        } else if (!userContext && currentName) {
+          // Joueur avec pseudo mais sans parties enregistrées dans Supabase
+          const unranked = document.createElement('div');
+          unranked.className = 'lb-notice-unranked';
+          unranked.textContent = isFr
+            ? "⚓ Vous n'êtes pas encore classé. Jouez une partie pour entrer dans le classement !"
+            : "⚓ You are not yet ranked. Play a game to carve your name!";
+          tableBody.appendChild(unranked);
         }
       }
-    }).catch(() => {});
+    } catch (err) {
+      console.warn('Erreur affichage classement:', err);
+    }
   }
+
+  window.loadLeaderboardUI = loadLeaderboardUI;
+  loadLeaderboardUI();
 })();
 
 // ==========================================================
@@ -662,6 +760,9 @@ function initMainTabsRouter() {
         history.pushState(null, '', '#leaderboard');
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (typeof window.loadLeaderboardUI === 'function') {
+        window.loadLeaderboardUI();
+      }
     } else {
       // Accueil (Home)
       tabHome.style.display = 'block';

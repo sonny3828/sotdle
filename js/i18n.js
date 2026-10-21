@@ -129,8 +129,9 @@ const TRANSLATIONS = {
     history_try_one: "1 essai",
     history_try_plural: "{n} essais",
     history_victory: "Victoire 🏆",
-    history_today: "Aujourd'hui",
     lb_wins: "Victoires",
+    lb_col_games: "Parties jouées",
+    lb_col_streak: "Série (Streak)",
 
     // LoLdle Style Navigation & Progression
     modes_bar_classic: "Classique",
@@ -419,8 +420,9 @@ const TRANSLATIONS = {
     history_try_one: "1 try",
     history_try_plural: "{n} tries",
     history_victory: "Victory 🏆",
-    history_today: "Today",
     lb_wins: "Wins",
+    lb_col_games: "Games Played",
+    lb_col_streak: "Streak",
 
     // LoLdle Style Navigation & Progression
     modes_bar_classic: "Classic",

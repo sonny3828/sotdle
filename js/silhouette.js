@@ -594,6 +594,12 @@ async function initTestModeWidget() {
     sessionStorage.removeItem('sotdle_test_loot_id');
     sessionStorage.removeItem('sotdle_test_loot_normal_id');
     sessionStorage.removeItem('sotdle_test_loot_hard_id');
+    try {
+      const keys = Object.keys(sessionStorage);
+      keys.forEach(k => {
+        if (k.startsWith('sotdle_counted_silhouette_test_')) sessionStorage.removeItem(k);
+      });
+    } catch (e) {}
     const url = new URL(window.location.href);
     url.searchParams.delete('test');
     url.searchParams.delete('loot');
@@ -661,12 +667,14 @@ function initGame() {
       state.guesses = saved.guesses || [];
       state.gameOver = Boolean(saved.gameOver || saved.won);
       state.won = Boolean(saved.won);
+      state.gameCounted = Boolean(saved.gameCounted);
       state.solverRank = saved.solverRank || null;
       state.date = today;
     } else {
       state.guesses = [];
       state.gameOver = false;
       state.won = false;
+      state.gameCounted = false;
       state.date = today;
       state.solverRank = null;
     }
@@ -716,6 +724,7 @@ function saveGameState() {
     guesses: state.guesses,
     gameOver: state.gameOver,
     won: state.won,
+    gameCounted: Boolean(state.gameCounted),
     solverRank: state.solverRank
   };
 
@@ -1210,9 +1219,18 @@ function handleGuess() {
     comparison: comparison
   });
 
-  // Comptabiliser la partie jouée au niveau mondial
-  if (typeof incrementSupabaseGamesPlayed === 'function') {
-    incrementSupabaseGamesPlayed('silhouette');
+  // Comptabiliser la partie jouée au niveau mondial (une seule fois par partie)
+  if (!gameState.gameCounted && typeof incrementSupabaseGamesPlayed === 'function') {
+    gameState.gameCounted = true;
+    const modeKey = gameState.isTestMode
+      ? `silhouette_test_${currentDifficulty}_${target ? target.id : 'unknown'}`
+      : `silhouette_${currentDifficulty}_${gameState.date || (typeof getTodayString === 'function' ? getTodayString() : 'today')}`;
+    incrementSupabaseGamesPlayed(modeKey);
+  }
+
+  // Enregistrer la partie jouée pour le joueur (jusqu'à 3/jour tous modes confondus)
+  if (!gameState.isTestMode && typeof recordUserGamePlayed === 'function') {
+    recordUserGamePlayed(`silhouette_${currentDifficulty}`);
   }
 
   const isWin = selectedLoot.id === target.id;
@@ -1229,6 +1247,9 @@ function handleGuess() {
     gameState.won = true;
     updateStatsOnWin();
     recordRealDailyLootWin();
+    if (!gameState.isTestMode && typeof recordUserGameWin === 'function') {
+      recordUserGameWin(`silhouette_${currentDifficulty}`);
+    }
     if (typeof recordGameHistory === 'function') {
       recordGameHistory({
         mode: currentDifficulty === 'hard' ? 'silhouette-hard' : 'silhouette-normal',
@@ -1524,10 +1545,13 @@ function updateStatsOnWin() {
 
 async function syncSupabaseScore(stats) {
   if (gameState.isTestMode) return;
-  const profile = getPirateProfile();
-  if (profile && profile.pseudo && typeof saveSupabaseScore === 'function') {
+  const authUser = typeof getSupabaseAuthUser === 'function' ? await getSupabaseAuthUser() : null;
+  const storedPseudo = typeof getStoredPiratePseudo === 'function' ? getStoredPiratePseudo() : '';
+  const pseudo = authUser?.displayName || storedPseudo;
+  const effectiveStats = (typeof getPlayerFleetStats === 'function') ? getPlayerFleetStats() : stats;
+  if (pseudo && typeof saveSupabaseScore === 'function') {
     try {
-      await saveSupabaseScore(profile.pseudo, stats);
+      await saveSupabaseScore(pseudo, effectiveStats);
     } catch (e) {}
   }
 }
@@ -1804,6 +1828,9 @@ function showWinModal() {
       </div>
     </div>
 
+    <!-- Carte Profil Pirate & Classement -->
+    ${typeof getResultPirateCardHtml === 'function' ? getResultPirateCardHtml(isFr, 'modal') : ''}
+
     <!-- Actions de partage (Alignées sur le Mode Classique sans bouton Twitter) -->
     <div class="result-actions">
       <button class="result-btn result-btn-share" id="btn-share-result">
@@ -1818,6 +1845,11 @@ function showWinModal() {
   overlay.classList.add('visible');
   overlay.setAttribute('aria-hidden', 'false');
   if (typeof updateLoldleModesBar === 'function') updateLoldleModesBar();
+
+  // Initialiser la carte profil pirate & classement sur l'écran de victoire
+  if (typeof setupResultPirateCard === 'function') {
+    setupResultPirateCard(stats, 'modal');
+  }
 
   // Écouteurs de fermeture
   const closeBtn = document.getElementById('modal-corner-close');
