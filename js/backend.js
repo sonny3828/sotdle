@@ -2439,6 +2439,30 @@ async function setupResultPirateCard(stats, prefix = 'modal') {
   }
 }
 
+// ==========================================================
+// DÉFILEMENT AUTOMATIQUE DU FOND D'ÉCRAN AUTHENTIQUE (SEA OF THIEVES)
+// ==========================================================
+function initBackgroundSlideshow() {
+  const slideshow = document.getElementById('sot-bg-slideshow');
+  if (!slideshow) return;
+
+  const slides = slideshow.querySelectorAll('.bg-slide');
+  if (slides.length <= 1) return;
+
+  let currentIndex = 0;
+  slides.forEach((s, idx) => {
+    if (s.classList.contains('active')) currentIndex = idx;
+  });
+
+  // Rotation douce et atmosphérique toutes les 8.5 secondes
+  setInterval(() => {
+    if (document.hidden) return;
+    slides[currentIndex].classList.remove('active');
+    currentIndex = (currentIndex + 1) % slides.length;
+    slides[currentIndex].classList.add('active');
+  }, 8500);
+}
+
 // Exportation globale
 window.getSupabase = getSupabase;
 window.getSupabaseAuthUser = getSupabaseAuthUser;
@@ -2459,10 +2483,12 @@ window.isSilhouetteSolvedToday = isSilhouetteSolvedToday;
 window.getDailyModesStatus = getDailyModesStatus;
 window.updateLoldleModesBar = updateLoldleModesBar;
 window.updateDailyHomeCards = updateDailyHomeCards;
+window.initBackgroundSlideshow = initBackgroundSlideshow;
 
 // Auto-démarrage immédiat et résilient dès chargement du script
 if (typeof document !== 'undefined') {
   const bootUnified = () => {
+    initBackgroundSlideshow();
     initAuthAutoSync();
     initUnifiedProfileModal();
     refreshProfileBadge();

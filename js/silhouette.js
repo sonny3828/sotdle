@@ -740,8 +740,25 @@ function saveGameState() {
 
 // ==========================================================
 // MOTEUR DU CANVAS : GÉNÉRATION DE LA SILHOUETTE NOIRE ET RÉVÉLATION COULEUR
-// AUCUNE URL DANS LE DOM AVANT VICTOIRE, COMPOSITION GPU 100% SANS CORS TAINT
+// ANTI-CHEAT RÉSEAU F12 : HASH IRRÉVERSIBLE DU FICHIER ET MASK NOIR PUR PRÉ-CALCULÉ
+// AUCUNE URL CONTENANT LE NOM DU TRÉSOR, AUCUNE COULEUR DANS LA RÉPONSE RÉSEAU AVANT VICTOIRE
 // ==========================================================
+
+function getSilhouetteHash(lootId) {
+  const str = "sotdle_vault_" + lootId + "_2026";
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return "s_" + (h >>> 0).toString(16).padStart(8, '0');
+}
+
+function getLootSilhouetteUrl(loot) {
+  if (!loot || typeof loot.id === 'undefined') return '';
+  const hash = getSilhouetteHash(loot.id);
+  return `images/silhouettes/${hash}.webp`;
+}
 
 function renderSilhouetteCanvas(loot, isWon) {
   const canvas = document.getElementById('silhouette-canvas');
@@ -796,8 +813,10 @@ function renderSilhouetteCanvas(loot, isWon) {
     revealedImg.src = '';
   }
 
-  // Silhouette noire générée par composition Canvas GPU
-  // N'utilise jamais getImageData() : immunité totale contre les restrictions cross-origin / file://
+  // Silhouette noire pré-générée avec nom de fichier hashé (ex: s_cff53b2a.webp)
+  // AUCUN nom de trésor n'apparaît dans l'URL de la requête réseau
+  // L'image reçue est déjà 100% noire opaque avec transparence alpha (aucune couleur à inspecter dans F12)
+  const silhUrl = getLootSilhouetteUrl(loot);
   const offscreenImg = new Image();
   offscreenImg.onload = () => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -811,11 +830,11 @@ function renderSilhouetteCanvas(loot, isWon) {
     const x = (canvas.width - w) / 2;
     const y = (canvas.height - h) / 2;
 
-    // 1. Dessiner l'image source aux proportions parfaites
+    // 1. Dessiner l'image de silhouette
     ctx.globalCompositeOperation = 'source-over';
     ctx.drawImage(offscreenImg, x, y, w, h);
 
-    // 2. Remplir l'alpha opaque avec du noir pur (#050b14) via la composition GPU
+    // 2. Renforcer avec du noir pur (#050b14) via la composition GPU (sécurité double couche)
     ctx.globalCompositeOperation = 'source-in';
     ctx.fillStyle = '#050b14';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -825,14 +844,16 @@ function renderSilhouetteCanvas(loot, isWon) {
   };
 
   offscreenImg.onerror = () => {
-    if (loot.image && loot.image.endsWith('.webp')) {
-      offscreenImg.src = loot.image.replace('.webp', '.png');
+    // Si la version .webp échoue, essayer la version .png de la même silhouette hashée
+    if (offscreenImg.src && offscreenImg.src.endsWith('.webp')) {
+      offscreenImg.src = offscreenImg.src.replace('.webp', '.png');
     } else {
+      // Fallback vectoriel pur si le fichier est inaccessible (ne charge jamais loot.image)
       renderVectorSilhouette(ctx, loot.category, canvas.width, canvas.height);
     }
   };
 
-  offscreenImg.src = loot.image;
+  offscreenImg.src = silhUrl;
 }
 
 /**
@@ -2044,23 +2065,12 @@ function initYesterdayCard() {
   if (ashenEl) ashenEl.textContent = yesterday.isAshen ? (isFr ? 'Oui 🔥' : 'Yes 🔥') : (isFr ? 'Non' : 'No');
   if (skinEl) skinEl.textContent = yesterday.hasSkinVariant ? (isFr ? 'Oui 🎨' : 'Yes 🎨') : (isFr ? 'Non' : 'No');
 
-  if (imgEl && yesterday.image) {
-    imgEl.src = yesterday.image;
-    imgEl.alt = primaryName;
-    imgEl.style.display = 'block';
-    if (fallbackEl) fallbackEl.style.display = 'none';
-    imgEl.onerror = () => {
-      imgEl.style.display = 'none';
-      if (fallbackEl) {
-        fallbackEl.style.display = 'flex';
-        fallbackEl.textContent = yesterday.emoji || '👑';
-      }
-    };
-  } else if (fallbackEl) {
+  // Écouteur accordéon avec chargement différé (lazy-load) de l'illustration d'hier
+  // Garantit qu'absolument AUCUNE image de loot n'est demandée au chargement initial dans l'onglet Réseau F12
+  if (fallbackEl) {
     fallbackEl.textContent = yesterday.emoji || '👑';
   }
 
-  // Écouteur accordéon
   if (toggleBtn && drawer && card) {
     toggleBtn.onclick = () => {
       const isOpen = drawer.style.display === 'block';
@@ -2068,6 +2078,21 @@ function initYesterdayCard() {
       card.classList.toggle('open', !isOpen);
       toggleBtn.setAttribute('aria-expanded', String(!isOpen));
       if (actionText) actionText.textContent = isOpen ? (isFr ? 'Masquer la fiche' : 'Hide sheet') : (isFr ? 'Voir la fiche' : 'View sheet');
+
+      // Chargement de l'image d'hier UNIQUEMENT lorsque l'utilisateur clique pour ouvrir la fiche
+      if (!isOpen && imgEl && yesterday.image && (!imgEl.getAttribute('src') || imgEl.getAttribute('src') === '')) {
+        imgEl.src = yesterday.image;
+        imgEl.alt = primaryName;
+        imgEl.style.display = 'block';
+        if (fallbackEl) fallbackEl.style.display = 'none';
+        imgEl.onerror = () => {
+          imgEl.style.display = 'none';
+          if (fallbackEl) {
+            fallbackEl.style.display = 'flex';
+            fallbackEl.textContent = yesterday.emoji || '👑';
+          }
+        };
+      }
     };
   }
 }

@@ -7,12 +7,20 @@
   <meta name="description" content="Devinez le trésor Sea of Thieves à partir de sa silhouette. Mode facile avec indices de prix et variantes, ou mode normal pour les vrais pirates." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Pirata+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/classic.css" />
-  <link rel="stylesheet" href="css/silhouette.css" />
 </head>
 <body class="game-page">
+
+  <!-- ===================== FOND D'ÉCRAN DÉFILANT AUTHENTIQUE ===================== -->
+  <div class="sot-bg-slideshow" id="sot-bg-slideshow" aria-hidden="true">
+    <div class="bg-slide active" style="background-image: url('images/backgrounds/bg_fort_sunset.webp');"></div>
+    <div class="bg-slide" style="background-image: url('images/backgrounds/bg_ghost_fleet.webp');"></div>
+    <div class="bg-slide" style="background-image: url('images/backgrounds/bg_ships_ocean.webp');"></div>
+    <div class="bg-slide" style="background-image: url('images/backgrounds/bg_gold_vault.webp');"></div>
+    <div class="bg-slide" style="background-image: url('images/backgrounds/bg_legend_tavern.webp');"></div>
+    <div class="bg-vignette"></div>
+  </div>
 
   <!-- ===================== NAVIGATION ===================== -->
   <header class="navbar scrolled" id="navbar">
@@ -64,7 +72,7 @@
       <button class="mobile-nav-lang-btn" id="mnav-lang-btn">
         <span id="mnav-lang-flag">🇫🇷</span> <span id="mnav-lang-text">Passer en Anglais (EN)</span>
       </button>
-      <button class="mobile-nav-link" id="mnav-auth-badge" style="background:none; border:none; color:var(--gold-bright); text-align:left; font-family:var(--font-heading); cursor:pointer;">
+      <button class="mobile-nav-link" id="mnav-auth-badge">
         🏴‍☠️ <span id="mnav-auth-text">Mon Profil Pirate</span>
       </button>
     </div>
@@ -207,7 +215,7 @@
         <span data-i18n="legend_wrong">Incorrect ✗</span>
       </div>
       <div class="legend-item">
-        <span style="font-size: 1rem;">⬆️ / ⬇️</span>
+        <span class="legend-arrow-icon">⬆️ / ⬇️</span>
         <span data-i18n="legend_price_arrows">Prix plus cher ou moins cher</span>
       </div>
     </div>
@@ -289,6 +297,39 @@
 
   </main>
 
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="footer" id="footer">
+    <div class="footer-rope" aria-hidden="true"></div>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo-text">SOTDLE</div>
+        <p class="footer-tagline">Un jeu de fans, non officiel, inspiré de Sea of Thieves.<br/>Rare Ltd. est propriétaire de tous les droits sur Sea of Thieves.</p>
+      </div>
+      <div class="footer-links" id="footer-links">
+        <div class="footer-link-group">
+          <div class="footer-link-title">Jeux</div>
+          <a href="classic.html" class="footer-link" id="flink-classic">Mode Classique</a>
+          <a href="silhouette.html" class="footer-link" id="flink-silhouette">Mode Silhouette</a>
+        </div>
+        <div class="footer-link-group">
+          <div class="footer-link-title">Communauté</div>
+          <a href="https://discord.gg" target="_blank" rel="noopener" class="footer-link" id="flink-discord">Discord</a>
+          <a href="https://x.com" target="_blank" rel="noopener" class="footer-link" id="flink-twitter">Twitter / X</a>
+          <a href="https://reddit.com" target="_blank" rel="noopener" class="footer-link" id="flink-reddit">Reddit</a>
+        </div>
+        <div class="footer-link-group">
+          <div class="footer-link-title">Sotdle</div>
+          <a href="index.html#how-to-play" class="footer-link" id="flink-about">Règles du Jeu</a>
+          <a href="index.html#leaderboard" class="footer-link" id="flink-leaderboard">Classement</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2026 Sotdle — Fan Project. Sea of Thieves est une marque déposée de Rare Ltd.</p>
+      <div class="footer-skull" aria-hidden="true">☠</div>
+    </div>
+  </footer>
+
   <!-- ===================== WIN / RESULT OVERLAY ===================== -->
   <div class="result-overlay" id="result-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="result-title">
     <div class="result-card" id="result-card">
@@ -306,7 +347,7 @@
         <h2 class="result-title win" id="profile-title" data-i18n="profile_title">Mon Profil Pirate</h2>
       </div>
 
-      <div class="result-pirate-card" style="margin-top: 0.5rem;">
+      <div class="result-pirate-card">
         
         <!-- ÉTAT 1 : UTILISATEUR CONNECTÉ (DISCORD / GOOGLE) -->
         <div class="pirate-connected-row" id="profile-connected-row" style="display: none;">

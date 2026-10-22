@@ -7,10 +7,20 @@
   <meta name="description" content="Sotdle is a Sea of Thieves fan-made guessing game. Can you find the hidden pirate, island, or ship? Play the daily challenge and test your Sea of Thieves knowledge!" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Pirata+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+
+  <!-- ===================== FOND D'ÉCRAN DÉFILANT AUTHENTIQUE ===================== -->
+  <div class="sot-bg-slideshow" id="sot-bg-slideshow" aria-hidden="true">
+    <div class="bg-slide active" style="background-image: url('images/backgrounds/bg_fort_sunset.webp');"></div>
+    <div class="bg-slide" style="background-image: url('images/backgrounds/bg_ghost_fleet.webp');"></div>
+    <div class="bg-slide" style="background-image: url('images/backgrounds/bg_ships_ocean.webp');"></div>
+    <div class="bg-slide" style="background-image: url('images/backgrounds/bg_gold_vault.webp');"></div>
+    <div class="bg-slide" style="background-image: url('images/backgrounds/bg_legend_tavern.webp');"></div>
+    <div class="bg-vignette"></div>
+  </div>
 
   <!-- ===================== NAVIGATION ===================== -->
   <header class="navbar" id="navbar">
@@ -63,7 +73,7 @@
       <button class="mobile-nav-lang-btn" id="mnav-lang-btn">
         <span id="mnav-lang-flag">🇫🇷</span> <span id="mnav-lang-text">Passer en Anglais (EN)</span>
       </button>
-      <button class="mobile-nav-link" id="mnav-auth-badge" style="background:none; border:none; color:var(--gold-bright); text-align:left; font-family:var(--font-heading); cursor:pointer;">
+      <button class="mobile-nav-link" id="mnav-auth-badge">
         🏴‍☠️ <span id="mnav-auth-text">Mon Profil Pirate</span>
       </button>
     </div>
@@ -397,21 +407,19 @@
       <div class="footer-links" id="footer-links">
         <div class="footer-link-group">
           <div class="footer-link-title">Jeux</div>
-          <a href="#" class="footer-link" id="flink-classic">Mode Classique</a>
-          <a href="#" class="footer-link" id="flink-silhouette">Silhouette</a>
-          <a href="#" class="footer-link" id="flink-quote">Citation</a>
+          <a href="classic.html" class="footer-link" id="flink-classic">Mode Classique</a>
+          <a href="silhouette.html" class="footer-link" id="flink-silhouette">Mode Silhouette</a>
         </div>
         <div class="footer-link-group">
           <div class="footer-link-title">Communauté</div>
-          <a href="#" class="footer-link" id="flink-discord">Discord</a>
-          <a href="#" class="footer-link" id="flink-twitter">Twitter / X</a>
-          <a href="#" class="footer-link" id="flink-reddit">Reddit</a>
+          <a href="https://discord.gg" target="_blank" rel="noopener" class="footer-link" id="flink-discord">Discord</a>
+          <a href="https://x.com" target="_blank" rel="noopener" class="footer-link" id="flink-twitter">Twitter / X</a>
+          <a href="https://reddit.com" target="_blank" rel="noopener" class="footer-link" id="flink-reddit">Reddit</a>
         </div>
         <div class="footer-link-group">
-          <div class="footer-link-title">À propos</div>
-          <a href="#" class="footer-link" id="flink-about">À propos</a>
-          <a href="#" class="footer-link" id="flink-contribute">Contribuer</a>
-          <a href="#" class="footer-link" id="flink-contact">Contact</a>
+          <div class="footer-link-title">Sotdle</div>
+          <a href="#how-to-play" class="footer-link" id="flink-about">Règles du Jeu</a>
+          <a href="#leaderboard" class="footer-link" id="flink-leaderboard">Classement</a>
         </div>
       </div>
     </div>
@@ -431,7 +439,7 @@
         <h2 class="result-title win" id="profile-title" data-i18n="profile_title">Mon Profil Pirate</h2>
       </div>
 
-      <div class="result-pirate-card" style="margin-top: 0.5rem;">
+      <div class="result-pirate-card">
         
         <!-- ÉTAT 1 : UTILISATEUR CONNECTÉ (DISCORD / GOOGLE) -->
         <div class="pirate-connected-row" id="profile-connected-row" style="display: none;">
