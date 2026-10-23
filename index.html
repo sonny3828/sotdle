@@ -9,18 +9,59 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Pirata+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="prefetch" href="classic.html" />
+  <link rel="prefetch" href="silhouette.html" />
 </head>
 <body>
 
   <!-- ===================== FOND D'ÉCRAN DÉFILANT AUTHENTIQUE ===================== -->
-  <div class="sot-bg-slideshow" id="sot-bg-slideshow" aria-hidden="true">
-    <div class="bg-slide active" style="background-image: url('images/backgrounds/bg_fort_sunset.webp');"></div>
+  <div class="sot-bg-slideshow is-loading" id="sot-bg-slideshow" aria-hidden="true">
+    <div class="bg-slide" style="background-image: url('images/backgrounds/bg_sunset_pirates.jpg');"></div>
+    <div class="bg-slide" style="background-image: url('images/backgrounds/bg_fort_damned.jpg');"></div>
+    <div class="bg-slide" style="background-image: url('images/backgrounds/bg_skull_cave.jpg');"></div>
     <div class="bg-slide" style="background-image: url('images/backgrounds/bg_ghost_fleet.webp');"></div>
     <div class="bg-slide" style="background-image: url('images/backgrounds/bg_ships_ocean.webp');"></div>
     <div class="bg-slide" style="background-image: url('images/backgrounds/bg_gold_vault.webp');"></div>
     <div class="bg-slide" style="background-image: url('images/backgrounds/bg_legend_tavern.webp');"></div>
     <div class="bg-vignette"></div>
   </div>
+  <script>
+    (function() {
+      try {
+        var el = document.getElementById('sot-bg-slideshow');
+        if (!el) return;
+        var slides = el.querySelectorAll('.bg-slide');
+        if (!slides.length) return;
+        var rawIdx = localStorage.getItem('sotdle_bg_slide_idx');
+        var rawTs = localStorage.getItem('sotdle_bg_slide_ts');
+        var now = Date.now();
+        var interval = 8500;
+        var currentIdx = 0;
+
+        if (rawIdx !== null && !isNaN(parseInt(rawIdx, 10)) && rawTs !== null && !isNaN(parseInt(rawTs, 10))) {
+          var savedIdx = parseInt(rawIdx, 10);
+          var savedTs = parseInt(rawTs, 10);
+          var elapsed = now - savedTs;
+          if (elapsed >= 0) {
+            var advanced = Math.floor(elapsed / interval);
+            currentIdx = (savedIdx + advanced) % slides.length;
+          }
+        } else {
+          localStorage.setItem('sotdle_bg_slide_idx', 0);
+          localStorage.setItem('sotdle_bg_slide_ts', now);
+        }
+
+        for (var i = 0; i < slides.length; i++) {
+          if (i === currentIdx) slides[i].classList.add('active');
+          else slides[i].classList.remove('active');
+        }
+
+        setTimeout(function() {
+          if (el) el.classList.remove('is-loading');
+        }, 50);
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- ===================== NAVIGATION ===================== -->
   <header class="navbar" id="navbar">
@@ -85,7 +126,6 @@
     <!-- ===================== ONGLET 1 : ACCUEIL (ZERO SCROLL) ===================== -->
     <div class="main-tab-view active" id="view-home" role="tabpanel" aria-label="Accueil">
       <section class="hero" id="hero">
-        <canvas class="ocean-canvas" id="ocean-canvas" aria-hidden="true"></canvas>
         <div class="particles" aria-hidden="true" id="particles-container"></div>
         <div class="hero-vignette" aria-hidden="true"></div>
 

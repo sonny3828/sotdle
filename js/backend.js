@@ -2441,7 +2441,12 @@ async function setupResultPirateCard(stats, prefix = 'modal') {
 
 // ==========================================================
 // DÉFILEMENT AUTOMATIQUE DU FOND D'ÉCRAN AUTHENTIQUE (SEA OF THIEVES)
+// Persistance et synchronisation entre les pages sans réinitialisation
 // ==========================================================
+const SOT_BG_STORAGE_KEY = 'sotdle_bg_slide_idx';
+const SOT_BG_TIME_KEY = 'sotdle_bg_slide_ts';
+const SOT_BG_INTERVAL_MS = 8500; // 8.5 secondes par image
+
 function initBackgroundSlideshow() {
   const slideshow = document.getElementById('sot-bg-slideshow');
   if (!slideshow) return;
@@ -2449,18 +2454,74 @@ function initBackgroundSlideshow() {
   const slides = slideshow.querySelectorAll('.bg-slide');
   if (slides.length <= 1) return;
 
+  // Déterminer la diapositive active actuelle (pré-configurée par le script inline de la page)
   let currentIndex = 0;
   slides.forEach((s, idx) => {
     if (s.classList.contains('active')) currentIndex = idx;
   });
 
-  // Rotation douce et atmosphérique toutes les 8.5 secondes
-  setInterval(() => {
-    if (document.hidden) return;
+  // Fonction de passage à la diapositive suivante
+  function advanceSlide() {
     slides[currentIndex].classList.remove('active');
     currentIndex = (currentIndex + 1) % slides.length;
     slides[currentIndex].classList.add('active');
-  }, 8500);
+
+    try {
+      localStorage.setItem(SOT_BG_STORAGE_KEY, currentIndex);
+      localStorage.setItem(SOT_BG_TIME_KEY, Date.now());
+    } catch (e) {}
+  }
+
+  // Nettoyer d'éventuels timers existants
+  if (window._sotBgTimeout) {
+    clearTimeout(window._sotBgTimeout);
+    window._sotBgTimeout = null;
+  }
+  if (window._sotBgInterval) {
+    clearInterval(window._sotBgInterval);
+    window._sotBgInterval = null;
+  }
+
+  // Calculer le temps restant depuis le dernier switch si disponible
+  let remainingMs = SOT_BG_INTERVAL_MS;
+  try {
+    const lastTs = parseInt(localStorage.getItem(SOT_BG_TIME_KEY), 10);
+    if (lastTs && !isNaN(lastTs)) {
+      const elapsed = Date.now() - lastTs;
+      if (elapsed > 0 && elapsed < SOT_BG_INTERVAL_MS) {
+        remainingMs = Math.max(500, SOT_BG_INTERVAL_MS - elapsed);
+      }
+    }
+  } catch (e) {}
+
+  // Lancement du cycle continu
+  window._sotBgTimeout = setTimeout(() => {
+    if (!document.hidden) {
+      advanceSlide();
+    }
+    window._sotBgInterval = setInterval(() => {
+      if (document.hidden) return;
+      advanceSlide();
+    }, SOT_BG_INTERVAL_MS);
+  }, remainingMs);
+
+  // Reprise fluide si l'utilisateur change d'onglet et revient
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      try {
+        const lastTs = parseInt(localStorage.getItem(SOT_BG_TIME_KEY), 10);
+        if (lastTs && Date.now() - lastTs >= SOT_BG_INTERVAL_MS) {
+          advanceSlide();
+          if (window._sotBgTimeout) clearTimeout(window._sotBgTimeout);
+          if (window._sotBgInterval) clearInterval(window._sotBgInterval);
+          window._sotBgInterval = setInterval(() => {
+            if (document.hidden) return;
+            advanceSlide();
+          }, SOT_BG_INTERVAL_MS);
+        }
+      } catch (e) {}
+    }
+  });
 }
 
 // Exportation globale
