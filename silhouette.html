@@ -66,49 +66,38 @@
   <!-- ===================== NAVIGATION ===================== -->
   <header class="navbar scrolled" id="navbar">
     <div class="navbar-inner">
-      <a href="index.html" class="logo" id="logo-link">
-        <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <circle cx="20" cy="20" r="18" stroke="#d4af37" stroke-width="2"/>
-          <circle cx="20" cy="20" r="12" stroke="#00d2df" stroke-width="1" opacity="0.5"/>
-          <line x1="20" y1="4" x2="20" y2="20" stroke="#00d2df" stroke-width="2" stroke-linecap="round"/>
-          <line x1="20" y1="36" x2="20" y2="20" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
-          <line x1="4" y1="20" x2="20" y2="20" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
-          <line x1="36" y1="20" x2="20" y2="20" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="20" cy="20" r="3" fill="#d4af37"/>
-        </svg>
-        <span class="logo-text">SOTDLE</span>
-      </a>
+      <div class="navbar-brand-group">
+        <a href="index.html" class="logo" id="logo-link">
+          <span class="logo-text">SOTDLE</span>
+        </a>
+      </div>
 
       <nav class="nav-links" id="nav-links" aria-label="Navigation principale">
         <a href="index.html" class="nav-link" id="nav-home" data-i18n="nav_home">Accueil</a>
         <span class="nav-separator" aria-hidden="true">☠</span>
-        <a href="classic.html" class="nav-link" id="nav-classic">🏴‍☠️ <span data-i18n="modes_bar_classic">Classique</span></a>
-        <span class="nav-separator" aria-hidden="true">☠</span>
-        <a href="index.html#how-to-play" class="nav-link" id="nav-how" data-i18n="nav_how">Comment Jouer</a>
-        <span class="nav-separator" aria-hidden="true">☠</span>
         <a href="index.html#leaderboard" class="nav-link" id="nav-board" data-i18n="nav_board">Classement</a>
       </nav>
 
-      <!-- Bouton Sélecteur de Langue (FR 🇫🇷 / EN 🇬🇧) -->
-      <button class="nav-lang-btn" id="nav-lang-btn" title="Changer de langue / Change language" aria-label="Langue">
-        <span class="lang-flag" id="lang-flag">🇫🇷</span>
-        <span class="lang-code" id="lang-code">FR</span>
-      </button>
+      <div class="navbar-actions-group">
+        <!-- Bouton Sélecteur de Langue (FR 🇫🇷 / EN 🇬🇧) -->
+        <button class="nav-lang-btn" id="nav-lang-btn" title="Changer de langue / Change language" aria-label="Langue">
+          <span class="lang-flag" id="lang-flag">🇫🇷</span>
+          <span class="lang-code" id="lang-code">FR</span>
+        </button>
 
-      <!-- Badge Profil Pirate / Auth -->
-      <button class="nav-auth-badge" id="nav-auth-badge" title="Mon Profil Pirate & Sauvegarde" aria-label="Mon Profil Pirate">
-        <span class="nav-auth-icon" id="nav-auth-icon">🏴‍☠️</span>
-        <span class="nav-auth-text" id="nav-auth-text" data-i18n="nav_profile">Mon Profil</span>
-      </button>
+        <!-- Badge Profil Pirate / Auth -->
+        <button class="nav-auth-badge" id="nav-auth-badge" title="Mon Profil Pirate & Sauvegarde" aria-label="Mon Profil Pirate">
+          <span class="nav-auth-icon" id="nav-auth-icon">🏴‍☠️</span>
+          <span class="nav-auth-text" id="nav-auth-text" data-i18n="nav_profile">Mon Profil</span>
+        </button>
 
-      <button class="hamburger" id="hamburger-btn" aria-label="Ouvrir le menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
+        <button class="hamburger" id="hamburger-btn" aria-label="Ouvrir le menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </div>
     <div class="mobile-nav" id="mobile-nav" aria-hidden="true">
       <a href="index.html" class="mobile-nav-link" data-i18n="nav_home">Accueil</a>
-      <a href="classic.html" class="mobile-nav-link">🏴‍☠️ Mode Classique</a>
-      <a href="index.html#how-to-play" class="mobile-nav-link" data-i18n="nav_how">Comment Jouer</a>
       <a href="index.html#leaderboard" class="mobile-nav-link" data-i18n="nav_board">Classement</a>
       <button class="mobile-nav-lang-btn" id="mnav-lang-btn">
         <span id="mnav-lang-flag">🇫🇷</span> <span id="mnav-lang-text">Passer en Anglais (EN)</span>
@@ -130,17 +119,35 @@
 
     <!-- En-tête du jeu -->
     <div class="game-header">
-      <!-- Sélecteur de Mode de Jeu (Style LoLdle) -->
-      <nav class="game-modes-switch-bar" aria-label="Modes de jeu">
-        <a href="classic.html" class="mode-switch-btn" title="Mode Classique">
-          <span class="mode-switch-icon">🏴‍☠️</span>
-          <span class="mode-switch-name" data-i18n="modes_bar_classic">Classique</span>
+      <!-- Barre de Progression & Navigation des Modes (LoLdle Style) -->
+      <div class="modes-progression-bar" id="modes-progression-bar" role="navigation" aria-label="Progression des modes du jour">
+        <div class="modes-pills-row">
+          <a href="classic.html" class="mode-pill-btn" id="mpill-classic" title="Mode Classique (Devinez le Pirate)">
+            <span class="mode-pill-icon">🏴‍☠️</span>
+            <span class="mode-pill-title" data-i18n="modes_bar_classic">Classique</span>
+            <span class="mode-pill-check" id="mcheck-classic" title="Défi complété aujourd'hui">✓</span>
+          </a>
+          <a href="silhouette.html" class="mode-pill-btn active" id="mpill-silhouette" title="Mode Silhouette (Devinez le Trésor)">
+            <span class="mode-pill-icon">💎</span>
+            <span class="mode-pill-title" data-i18n="modes_bar_silhouette">Silhouette</span>
+            <span class="mode-pill-check" id="mcheck-silhouette" title="Défi complété aujourd'hui">✓</span>
+          </a>
+        </div>
+
+        <div class="modes-prog-track-wrap" title="Progression des défis du jour">
+          <div class="modes-prog-meta">
+            <span class="modes-prog-label" data-i18n="daily_prog_label">Défis du Jour</span>
+            <span class="modes-prog-fraction" id="modes-prog-fraction">0 / 2</span>
+          </div>
+          <div class="modes-prog-bar-bg">
+            <div class="modes-prog-bar-fill" id="modes-prog-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <a href="classic.html" class="btn-next-mode-prominent" id="btn-next-mode-action" title="Passer au mode suivant">
+          <span class="btn-next-mode-text" id="btn-next-mode-text">Classique 🏴‍☠️ ➔</span>
         </a>
-        <a href="silhouette.html" class="mode-switch-btn active" aria-current="page" title="Mode Silhouette">
-          <span class="mode-switch-icon">💎</span>
-          <span class="mode-switch-name" data-i18n="modes_bar_silhouette">Silhouette</span>
-        </a>
-      </nav>
+      </div>
 
       <h1 class="game-title" data-i18n="silhouette_title">Quel est ce Trésor ?</h1>
 
@@ -164,19 +171,24 @@
         </div>
       </div>
 
-      <!-- Informations quotidiennes -->
-      <div class="daily-info" id="daily-info">
-        <div class="daily-date" id="daily-date">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          <span data-i18n="daily_challenge_label">Défi du Jour</span> <span class="sotdle-edition-tag" id="sotdle-edition-tag">#1</span> — <span id="date-display"></span>
+      <!-- Barre d'infos épurée (Date, Victoires, Règles) -->
+      <div class="game-meta-bar" id="game-meta-bar">
+        <div class="meta-pill" id="daily-date">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="sotdle-edition-tag" id="sotdle-edition-tag">#1</span>
+          <span class="meta-date-sep">—</span>
+          <span id="date-display"></span>
         </div>
-        <div class="solvers-badge" id="solvers-badge" title="Pirates ayant découvert le trésor aujourd'hui">
+
+        <div class="meta-pill" id="solvers-badge" title="Pirates ayant découvert le trésor aujourd'hui">
           <span class="live-pulse" aria-hidden="true"></span>
-          <span id="solvers-count">--</span> <span data-i18n="solvers_today">pirates ont trouvé aujourd'hui</span>
+          <span id="solvers-count">--</span> <span data-i18n="solvers_today">trouvés aujourd'hui</span>
         </div>
-        <div class="attempt-counter" id="attempt-counter">
-          <span data-i18n="attempts_label">Tentatives :</span> <span id="attempts-used">0</span> / <span id="attempts-max">∞</span>
-        </div>
+
+        <button type="button" class="btn-rules-trigger" id="btn-open-rules" aria-haspopup="dialog" aria-expanded="false" title="Comment jouer au Mode Silhouette">
+          <span class="rules-icon">📜</span>
+          <span class="rules-label" data-i18n="btn_rules_label">Comment Jouer ?</span>
+        </button>
       </div>
 
       <!-- Bannière Trésor Découvert (visible si résolu) -->
@@ -361,7 +373,7 @@
         <div class="footer-link-group">
           <div class="footer-link-title">Sotdle</div>
           <a href="index.html#how-to-play" class="footer-link" id="flink-about">Règles du Jeu</a>
-          <a href="index.html#leaderboard" class="footer-link" id="flink-leaderboard">Classement</a>
+          <a href="index.html#leaderboard" class="footer-link" id="flink-leaderboard" data-i18n="nav_board">Classement</a>
         </div>
       </div>
     </div>
@@ -536,6 +548,52 @@
           </div>
         </div>
 
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL RÈGLES DU MODE SILHOUETTE ===================== -->
+  <div class="result-overlay" id="rules-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="result-card rules-modal-card" id="rules-modal-card">
+      <button class="result-close-corner" id="rules-corner-close" aria-label="Fermer la fenêtre" title="Fermer">✕</button>
+      
+      <div class="result-header">
+        <div class="result-emoji" aria-hidden="true">💎</div>
+        <h2 class="result-title win" id="rules-title" data-i18n="rules_silhouette_title">Comment Jouer — Mode Silhouette</h2>
+        <p class="rules-modal-sub" data-i18n="rules_silhouette_sub">Identifiez le trésor ou butin de Sea of Thieves à partir de son ombre</p>
+      </div>
+
+      <div class="rules-modal-body">
+        <div class="rules-step-item">
+          <div class="rules-step-badge">1</div>
+          <div class="rules-step-content">
+            <div class="rules-step-title" data-i18n="rules_silhouette_step1_title">Observez l'Ombre</div>
+            <div class="rules-step-desc" data-i18n="rules_silhouette_step1_desc">Une silhouette noire et opaque d'un butin marin est affichée sur le piédestal.</div>
+          </div>
+        </div>
+
+        <div class="rules-step-item">
+          <div class="rules-step-badge">2</div>
+          <div class="rules-step-content">
+            <div class="rules-step-title" data-i18n="rules_silhouette_step2_title">Choisissez la Difficulté</div>
+            <div class="rules-step-desc" data-i18n="rules_silhouette_step2_desc">
+              <strong>Normal :</strong> Disposez d'indices de valeur en pièces d'or 🪙 (plus cher ⬆️ ou moins cher ⬇️).<br/>
+              <strong>Difficile :</strong> Silhouette pure sans indices de prix pour les corsaires aguerris !
+            </div>
+          </div>
+        </div>
+
+        <div class="rules-step-item">
+          <div class="rules-step-badge">3</div>
+          <div class="rules-step-content">
+            <div class="rules-step-title" data-i18n="rules_silhouette_step3_title">Devinez le Trésor</div>
+            <div class="rules-step-desc" data-i18n="rules_silhouette_step3_desc">Tapez le nom du trésor pour le démasquer en un minimum d'essais. Chaque jour propose 2 butins uniques (Normal & Difficile) !</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rules-modal-footer">
+        <button type="button" class="btn-rules-gotit" id="rules-btn-gotit" data-i18n="rules_got_it">Compris, à l'abordage ! ➔</button>
       </div>
     </div>
   </div>

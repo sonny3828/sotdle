@@ -66,50 +66,38 @@
   <!-- ===================== NAVIGATION ===================== -->
   <header class="navbar" id="navbar">
     <div class="navbar-inner">
-      <a href="#" class="logo" id="logo-link">
-        <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <circle cx="20" cy="20" r="18" stroke="#d4af37" stroke-width="2"/>
-          <circle cx="20" cy="20" r="12" stroke="#00d2df" stroke-width="1" opacity="0.5"/>
-          <line x1="20" y1="4" x2="20" y2="20" stroke="#00d2df" stroke-width="2" stroke-linecap="round"/>
-          <line x1="20" y1="36" x2="20" y2="20" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
-          <line x1="4" y1="20" x2="20" y2="20" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
-          <line x1="36" y1="20" x2="20" y2="20" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="20" cy="20" r="3" fill="#d4af37"/>
-          <line x1="9.4" y1="9.4" x2="20" y2="20" stroke="#d4af37" stroke-width="1" stroke-linecap="round" opacity="0.6"/>
-          <line x1="30.6" y1="9.4" x2="20" y2="20" stroke="#d4af37" stroke-width="1" stroke-linecap="round" opacity="0.6"/>
-          <line x1="9.4" y1="30.6" x2="20" y2="20" stroke="#d4af37" stroke-width="1" stroke-linecap="round" opacity="0.6"/>
-          <line x1="30.6" y1="30.6" x2="20" y2="20" stroke="#d4af37" stroke-width="1" stroke-linecap="round" opacity="0.6"/>
-        </svg>
-        <span class="logo-text">SOTDLE</span>
-      </a>
+      <div class="navbar-brand-group">
+        <a href="#" class="logo" id="logo-link">
+          <span class="logo-text">SOTDLE</span>
+        </a>
+      </div>
 
       <nav class="nav-links" id="nav-links" aria-label="Navigation principale">
         <a href="#home" class="nav-link active" id="nav-home" data-i18n="nav_home">Accueil</a>
         <span class="nav-separator" aria-hidden="true">☠</span>
-        <a href="#how-to-play" class="nav-link" id="nav-how-to-play" data-i18n="nav_how">Comment Jouer</a>
-        <span class="nav-separator" aria-hidden="true">☠</span>
         <a href="#leaderboard" class="nav-link" id="nav-leaderboard" data-i18n="nav_board">Classement</a>
       </nav>
 
-      <!-- Bouton Sélecteur de Langue (FR 🇫🇷 / EN 🇬🇧) -->
-      <button class="nav-lang-btn" id="nav-lang-btn" title="Changer de langue / Change language" aria-label="Langue">
-        <span class="lang-flag" id="lang-flag">🇫🇷</span>
-        <span class="lang-code" id="lang-code">FR</span>
-      </button>
+      <div class="navbar-actions-group">
+        <!-- Bouton Sélecteur de Langue (FR 🇫🇷 / EN 🇬🇧) -->
+        <button class="nav-lang-btn" id="nav-lang-btn" title="Changer de langue / Change language" aria-label="Langue">
+          <span class="lang-flag" id="lang-flag">🇫🇷</span>
+          <span class="lang-code" id="lang-code">FR</span>
+        </button>
 
-      <!-- Badge Profil Pirate / Auth -->
-      <button class="nav-auth-badge" id="nav-auth-badge" title="Mon Profil Pirate & Sauvegarde" aria-label="Mon Profil Pirate">
-        <span class="nav-auth-icon" id="nav-auth-icon">🏴‍☠️</span>
-        <span class="nav-auth-text" id="nav-auth-text" data-i18n="nav_profile">Mon Profil</span>
-      </button>
+        <!-- Badge Profil Pirate / Auth -->
+        <button class="nav-auth-badge" id="nav-auth-badge" title="Mon Profil Pirate & Sauvegarde" aria-label="Mon Profil Pirate">
+          <span class="nav-auth-icon" id="nav-auth-icon">🏴‍☠️</span>
+          <span class="nav-auth-text" id="nav-auth-text" data-i18n="nav_profile">Mon Profil</span>
+        </button>
 
-      <button class="hamburger" id="hamburger-btn" aria-label="Ouvrir le menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
+        <button class="hamburger" id="hamburger-btn" aria-label="Ouvrir le menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </div>
     <div class="mobile-nav" id="mobile-nav" aria-hidden="true">
       <a href="#home" class="mobile-nav-link" id="mnav-home" data-i18n="nav_home">Accueil</a>
-      <a href="#how-to-play" class="mobile-nav-link" id="mnav-how-to-play" data-i18n="nav_how">Comment Jouer</a>
       <a href="#leaderboard" class="mobile-nav-link" id="mnav-leaderboard" data-i18n="nav_board">Classement</a>
       <button class="mobile-nav-lang-btn" id="mnav-lang-btn">
         <span id="mnav-lang-flag">🇫🇷</span> <span id="mnav-lang-text">Passer en Anglais (EN)</span>
@@ -126,7 +114,6 @@
     <!-- ===================== ONGLET 1 : ACCUEIL (ZERO SCROLL) ===================== -->
     <div class="main-tab-view active" id="view-home" role="tabpanel" aria-label="Accueil">
       <section class="hero" id="hero">
-        <div class="particles" aria-hidden="true" id="particles-container"></div>
         <div class="hero-vignette" aria-hidden="true"></div>
 
         <div class="hero-content">
@@ -183,7 +170,6 @@
 
             <!-- Mode 1 : CLASSIQUE (Haut) -->
             <a href="classic.html" class="mode-stack-card" id="card-classic" aria-label="Mode Classique">
-              <div class="mode-stack-glow" aria-hidden="true"></div>
               <div class="mode-stack-left">
                 <div class="mode-stack-icon-wrap" aria-hidden="true">
                   <span class="mode-stack-emoji">🏴‍☠️</span>
@@ -204,7 +190,6 @@
 
             <!-- Mode 2 : SILHOUETTE (Bas) -->
             <a href="silhouette.html" class="mode-stack-card" id="card-silhouette" aria-label="Mode Silhouette">
-              <div class="mode-stack-glow" aria-hidden="true"></div>
               <div class="mode-stack-left">
                 <div class="mode-stack-icon-wrap mode-stack-icon-silhouette" aria-hidden="true">
                   <span class="mode-stack-emoji">💎</span>
@@ -371,12 +356,12 @@
     </div>
 
     <!-- ===================== ONGLET 3 : CLASSEMENT ===================== -->
-    <div class="main-tab-view" id="view-leaderboard" role="tabpanel" aria-label="Classement" style="display: none;">
+    <div class="main-tab-view" id="view-leaderboard" role="tabpanel" aria-label="Classement" data-i18n-aria="nav_board" style="display: none;">
       <section class="section leaderboard-section" id="leaderboard">
         <div class="section-header">
-          <div class="section-eyebrow">☠ CLASSEMENT ☠</div>
-          <h2 class="section-title">Classement des Pirates</h2>
-          <p class="section-subtitle">Les meilleurs pirates de Sea of Thieves</p>
+          <div class="section-eyebrow" data-i18n="lb_eyebrow">☠ CLASSEMENT ☠</div>
+          <h2 class="section-title" data-i18n="lb_title">Classement des Pirates</h2>
+          <p class="section-subtitle" data-i18n="lb_subtitle">Les meilleurs pirates de Sea of Thieves</p>
         </div>
 
         <div class="leaderboard-container" id="leaderboard-container">
@@ -384,45 +369,45 @@
             <!-- 2ème Place (Gauche, Argent) -->
             <div class="podium-item podium-2nd podium-empty" id="podium-2nd">
               <div class="podium-avatar">⚔️</div>
-              <div class="podium-name" title="Place libre">Place libre</div>
+              <div class="podium-name" title="Place libre" data-i18n="lb_open_slot">Place libre</div>
               <div class="podium-badges"></div>
               <div class="podium-stats">
-                <span class="podium-stat-pill podium-stat-played">⚓ -- parties</span>
+                <span class="podium-stat-pill podium-stat-played" data-i18n="lb_stat_games_empty">⚓ -- parties</span>
                 <span class="podium-stat-pill podium-stat-streak">🔥 -- streak</span>
               </div>
-              <div class="podium-rank">🥈 2ème</div>
+              <div class="podium-rank" data-i18n="lb_rank_2">🥈 2ème</div>
             </div>
 
             <!-- 1ère Place (Centre, Or) -->
             <div class="podium-item podium-1st podium-empty" id="podium-1st">
               <div class="podium-crown" aria-hidden="true">👑</div>
               <div class="podium-avatar podium-avatar-gold">☠</div>
-              <div class="podium-name" title="Place libre">Place libre</div>
+              <div class="podium-name" title="Place libre" data-i18n="lb_open_slot">Place libre</div>
               <div class="podium-badges"></div>
               <div class="podium-stats">
-                <span class="podium-stat-pill podium-stat-played">⚓ -- parties</span>
+                <span class="podium-stat-pill podium-stat-played" data-i18n="lb_stat_games_empty">⚓ -- parties</span>
                 <span class="podium-stat-pill podium-stat-streak">🔥 -- streak</span>
               </div>
-              <div class="podium-rank">🥇 1er</div>
+              <div class="podium-rank" data-i18n="lb_rank_1">🥇 1er</div>
             </div>
 
             <!-- 3ème Place (Droite, Bronze) -->
             <div class="podium-item podium-3rd podium-empty" id="podium-3rd">
               <div class="podium-avatar">⚔️</div>
-              <div class="podium-name" title="Place libre">Place libre</div>
+              <div class="podium-name" title="Place libre" data-i18n="lb_open_slot">Place libre</div>
               <div class="podium-badges"></div>
               <div class="podium-stats">
-                <span class="podium-stat-pill podium-stat-played">⚓ -- parties</span>
+                <span class="podium-stat-pill podium-stat-played" data-i18n="lb_stat_games_empty">⚓ -- parties</span>
                 <span class="podium-stat-pill podium-stat-streak">🔥 -- streak</span>
               </div>
-              <div class="podium-rank">🥉 3ème</div>
+              <div class="podium-rank" data-i18n="lb_rank_3">🥉 3ème</div>
             </div>
           </div>
 
-          <div class="leaderboard-table" id="leaderboard-table" role="table" aria-label="Classement des joueurs">
+          <div class="leaderboard-table" id="leaderboard-table" role="table" aria-label="Classement des joueurs" data-i18n-aria="lb_title">
             <div class="lb-row lb-header" role="row">
               <span role="columnheader" class="lb-col-rank">#</span>
-              <span role="columnheader" class="lb-col-pirate">Pirate</span>
+              <span role="columnheader" class="lb-col-pirate" data-i18n="lb_col_pirate">Pirate</span>
               <span role="columnheader" class="lb-col-games" data-i18n="lb_col_games">Parties jouées</span>
               <span role="columnheader" class="lb-col-streak" data-i18n="lb_col_streak">Série (Streak)</span>
             </div>
@@ -459,7 +444,7 @@
         <div class="footer-link-group">
           <div class="footer-link-title">Sotdle</div>
           <a href="#how-to-play" class="footer-link" id="flink-about">Règles du Jeu</a>
-          <a href="#leaderboard" class="footer-link" id="flink-leaderboard">Classement</a>
+          <a href="#leaderboard" class="footer-link" id="flink-leaderboard" data-i18n="nav_board">Classement</a>
         </div>
       </div>
     </div>

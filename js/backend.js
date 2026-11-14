@@ -1115,10 +1115,6 @@ function initAuthAutoSync() {
       if (event === 'SIGNED_OUT') {
         if (typeof window !== 'undefined') window.__sotdleAuthUser = null;
         try { localStorage.removeItem('sotdle_auth_user'); } catch (e) {}
-        const widget = document.getElementById('dev-test-widget');
-        if (widget) widget.remove();
-        const banner = document.getElementById('dev-test-banner');
-        if (banner) banner.remove();
         refreshProfileBadge();
         if (document.getElementById('modal-guest-section') || document.getElementById('modal-connected-row')) {
           setupResultPirateCard(null, 'modal');
@@ -1144,12 +1140,6 @@ function initAuthAutoSync() {
           if (document.getElementById('modal-guest-section') || document.getElementById('modal-connected-row')) {
             setupResultPirateCard(null, 'modal');
           }
-
-          // Initialiser le widget pour les administrateurs
-          const isAdmin = await checkSupabaseAdmin();
-          if (isAdmin && typeof initTestModeWidget === 'function') {
-            initTestModeWidget();
-          }
         }
       }
     });
@@ -1158,88 +1148,7 @@ function initAuthAutoSync() {
   }
 }
 
-// ==========================================================
-// VÉRIFICATION DU RÔLE ADMINISTRATEUR & SÉCURISATION DU MODE TEST
-// ==========================================================
 
-// Liste des identifiants uniques (UIDs) des administrateurs Supabase
-const SOTDLE_ADMIN_UIDS = [
-  '5bfbf445-5f28-4a07-8c2e-6868dd3196c6' // Admin principal
-];
-
-// Liste des adresses e-mail des administrateurs autorisés (pratique pour ajouter plusieurs admins)
-const SOTDLE_ADMIN_EMAILS = [
-  // Ajoutez les adresses e-mails de vos administrateurs ici :
-  // 'mon_admin@exemple.com'
-];
-
-/**
- * Vérifie si un objet utilisateur Supabase possède les privilèges administrateur
- */
-function isUserAdmin(user) {
-  if (!user) return false;
-  if (user.id && SOTDLE_ADMIN_UIDS.includes(user.id)) return true;
-  if (user.email && SOTDLE_ADMIN_EMAILS.map(e => e.toLowerCase()).includes(user.email.toLowerCase())) return true;
-  if (user.user_metadata?.role === 'admin' || user.app_metadata?.role === 'admin' || user.user_metadata?.is_admin === true) return true;
-  return false;
-}
-
-/**
- * Renvoie true si l'environnement est en développement local (localhost, 127.0.0.1, file:)
- */
-function isLocalDevEnvironment() {
-  if (typeof window === 'undefined' || !window.location) return false;
-  const host = window.location.hostname;
-  const proto = window.location.protocol;
-  return host === 'localhost' || host === '127.0.0.1' || proto === 'file:';
-}
-
-/**
- * Renvoie true si l'utilisateur est administrateur.
- * - En local (PC des développeurs) : toujours autorisé pour faciliter les tests
- * - En production (site public en ligne) : STRICTEMENT réservé aux comptes Supabase authentifiés avec rôle admin.
- *   Les paramètres d'URL (?admin=1, ?test=...) sont totalement inopérants pour les visiteurs non connectés comme admin.
- */
-function isSotdleAdmin() {
-  try {
-    // 1. En environnement local (localhost, file:) : accès développeur ouvert
-    if (isLocalDevEnvironment()) {
-      return true;
-    }
-
-    // 2. En ligne : vérification stricte du compte Supabase dans la session locale
-    const sbKey = 'sb-urmkjycevfgizsfxroky-auth-token';
-    const raw = localStorage.getItem(sbKey);
-    if (raw) {
-      const data = JSON.parse(raw);
-      const user = data && (data.user || (data.currentSession && data.currentSession.user));
-      if (user && isUserAdmin(user)) {
-        return true;
-      }
-    }
-  } catch (e) {}
-
-  return false;
-}
-
-/**
- * Vérification asynchrone sécurisée interrogeant directement la session Supabase Auth en temps réel.
- */
-async function checkSupabaseAdmin() {
-  if (isLocalDevEnvironment()) return true;
-
-  const sb = getSupabase();
-  if (!sb || !sb.auth) return false;
-
-  try {
-    const { data: { session }, error } = await sb.auth.getSession();
-    if (error || !session || !session.user) return false;
-
-    return isUserAdmin(session.user);
-  } catch (e) {
-    return false;
-  }
-}
 
 // ==========================================================
 // GESTION UNIFIÉE DU BADGE NAV ET DU PROFIL PIRATE
@@ -1949,30 +1858,92 @@ function updateLoldleModesBar() {
   const currentPath = window.location.pathname.toLowerCase();
   const isClassicPage = currentPath.includes('classic.html');
   const isSilhouettePage = currentPath.includes('silhouette.html');
+  const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
 
-  // 1. Bouton Mode Classique
+  // 1. Bouton / Pillule Mode Classique
+  const pillClassic = document.getElementById('mpill-classic');
+  const checkClassic = document.getElementById('mcheck-classic');
+  if (pillClassic) {
+    pillClassic.classList.toggle('active', isClassicPage);
+    pillClassic.classList.toggle('is-completed', Boolean(status.classic));
+  }
+  if (checkClassic) {
+    checkClassic.style.display = status.classic ? 'inline-flex' : 'none';
+  }
+
+  // 2. Bouton / Pillule Mode Silhouette
+  const pillSilhouette = document.getElementById('mpill-silhouette');
+  const checkSilhouette = document.getElementById('mcheck-silhouette');
+  if (pillSilhouette) {
+    pillSilhouette.classList.toggle('active', isSilhouettePage);
+    pillSilhouette.classList.toggle('is-completed', Boolean(status.silhouette || status.silhCount > 0));
+  }
+  if (checkSilhouette) {
+    checkSilhouette.style.display = (status.silhouette || status.silhCount > 0) ? 'inline-flex' : 'none';
+  }
+
+  // 3. Jauge de progression globale
+  const fractionEl = document.getElementById('modes-prog-fraction');
+  const fillEl = document.getElementById('modes-prog-fill');
+  const solvedCount = (status.classic ? 1 : 0) + (status.silhCount > 0 ? 1 : 0);
+  if (fractionEl) {
+    fractionEl.textContent = `${solvedCount} / 2`;
+  }
+  if (fillEl) {
+    fillEl.style.width = `${(solvedCount / 2) * 100}%`;
+  }
+
+  // 4. Bouton Mode Suivant (bien en évidence)
+  const nextBtn = document.getElementById('btn-next-mode-action');
+  const nextText = document.getElementById('btn-next-mode-text');
+  if (nextBtn && nextText) {
+    if (isClassicPage) {
+      nextBtn.href = 'silhouette.html';
+      if (status.classic) {
+        nextBtn.classList.add('highlight');
+      } else {
+        nextBtn.classList.remove('highlight');
+      }
+      nextText.textContent = 'Silhouette 💎 ➔';
+    } else if (isSilhouettePage) {
+      if (!status.classic) {
+        nextBtn.href = 'classic.html';
+        nextBtn.classList.add('highlight');
+        nextText.textContent = isFr ? 'Classique 🏴‍☠️ ➔' : 'Classic 🏴‍☠️ ➔';
+      } else if (status.silhouette || status.silhCount > 0) {
+        nextBtn.href = 'index.html#leaderboard';
+        nextBtn.classList.add('highlight');
+        nextText.textContent = isFr ? 'Classement 🏆 ➔' : 'Leaderboard 🏆 ➔';
+      } else {
+        nextBtn.href = 'classic.html';
+        nextBtn.classList.remove('highlight');
+        nextText.textContent = isFr ? 'Classique 🏴‍☠️ ➔' : 'Classic 🏴‍☠️ ➔';
+      }
+    }
+  }
+
+  // Rétro-compatibilité anciens sélecteurs
   const btnClassic = document.getElementById('lmode-btn-classic');
-  const checkClassic = document.getElementById('lcheck-classic');
+  const checkClassicOld = document.getElementById('lcheck-classic');
   if (btnClassic) {
     btnClassic.classList.toggle('active', isClassicPage);
     btnClassic.classList.toggle('is-completed', status.classic);
   }
-  if (checkClassic) {
-    checkClassic.style.display = status.classic ? 'flex' : 'none';
+  if (checkClassicOld) {
+    checkClassicOld.style.display = status.classic ? 'flex' : 'none';
   }
 
-  // 2. Bouton Mode Silhouette
   const btnSilhouette = document.getElementById('lmode-btn-silhouette');
-  const checkSilhouette = document.getElementById('lcheck-silhouette');
+  const checkSilhouetteOld = document.getElementById('lcheck-silhouette');
   if (btnSilhouette) {
     btnSilhouette.classList.toggle('active', isSilhouettePage);
     btnSilhouette.classList.toggle('is-completed', status.silhouette);
   }
-  if (checkSilhouette) {
-    checkSilhouette.style.display = status.silhouette ? 'flex' : 'none';
+  if (checkSilhouetteOld) {
+    checkSilhouetteOld.style.display = status.silhouette ? 'flex' : 'none';
   }
 
-  // 3. Widget d'Accueil (si présent sur index.html)
+  // 5. Widget d'Accueil (si présent sur index.html)
   updateDailyHomeCards(status);
 }
 
@@ -2546,6 +2517,47 @@ window.updateLoldleModesBar = updateLoldleModesBar;
 window.updateDailyHomeCards = updateDailyHomeCards;
 window.initBackgroundSlideshow = initBackgroundSlideshow;
 
+/**
+ * Initialise le modal "Comment Jouer" intégré dans chaque mode de jeu
+ */
+function initRulesModal() {
+  const openBtn = document.getElementById('btn-open-rules');
+  const overlay = document.getElementById('rules-overlay');
+  const closeBtn = document.getElementById('rules-corner-close');
+  const gotItBtn = document.getElementById('rules-btn-gotit');
+
+  if (!overlay || !openBtn) return;
+
+  const openModal = () => {
+    overlay.classList.add('visible');
+    overlay.setAttribute('aria-hidden', 'false');
+    openBtn.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeModal = () => {
+    overlay.classList.remove('visible');
+    overlay.setAttribute('aria-hidden', 'true');
+    openBtn.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  };
+
+  openBtn.addEventListener('click', openModal);
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  if (gotItBtn) gotItBtn.addEventListener('click', closeModal);
+
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overlay.classList.contains('visible')) {
+      closeModal();
+    }
+  });
+}
+window.initRulesModal = initRulesModal;
+
 // Auto-démarrage immédiat et résilient dès chargement du script
 if (typeof document !== 'undefined') {
   const bootUnified = () => {
@@ -2553,6 +2565,7 @@ if (typeof document !== 'undefined') {
     initAuthAutoSync();
     initUnifiedProfileModal();
     refreshProfileBadge();
+    initRulesModal();
     updateLoldleModesBar();
   };
   if (document.readyState === 'loading') {

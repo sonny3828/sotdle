@@ -202,44 +202,44 @@ input {
 }
 
 .navbar-inner {
-  max-width: 660px;
+  max-width: 900px;
   margin: 0 auto;
-  padding: 0.65rem 1rem;
+  padding: 0.55rem 1rem;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+  justify-content: center;
+  gap: 1.35rem;
+}
+
+.navbar-brand-group {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
 }
 
 /* Logo Sotdle */
 .logo {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
   text-decoration: none;
   cursor: pointer;
 }
 
-.logo-icon {
-  width: 32px;
-  height: 32px;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
-}
-
 .logo-text {
   font-family: var(--font-pirate);
-  font-size: 1.9rem;
+  font-size: 1.85rem;
   letter-spacing: 2px;
   color: var(--sot-gold-bright);
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
   line-height: 1;
 }
 
-/* Liens du Header */
+/* Liens du Header (Situés à côté de Sotdle avec un espacement équilibré) */
 .nav-links {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
 }
 
 .nav-link {
@@ -267,27 +267,83 @@ input {
   opacity: 0.5;
 }
 
+.navbar-actions-group {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 /* Actions Header (Langue & Profil) */
 .nav-lang-btn, .nav-auth-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.4rem 0.75rem;
+  gap: 0.4rem;
+  padding: 0.28rem 0.6rem;
+  height: 32px;
+  box-sizing: border-box;
   background: var(--sot-bg-card);
   border: var(--sot-border-brass);
   border-radius: var(--sot-border-radius-sm);
   color: var(--sot-gold-bright);
   font-family: var(--font-serif);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 700;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
   transition: all 0.15s ease;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .nav-lang-btn:hover, .nav-auth-badge:hover {
   background: var(--sot-bg-elevated);
   border-color: var(--sot-gold-bright);
   transform: translateY(-1px);
+}
+
+.nav-auth-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.nav-avatar-img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  border: 1px solid var(--sot-gold-bright);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  flex-shrink: 0;
+}
+
+.nav-auth-text {
+  font-size: 0.78rem;
+  letter-spacing: 0.2px;
+  line-height: 1;
+}
+
+/* État connecté : compact, élégant et contenu */
+.nav-auth-badge.is-connected {
+  padding: 0.22rem 0.55rem;
+  max-width: 155px;
+  background: rgba(14, 27, 36, 0.95);
+  border-color: rgba(212, 175, 55, 0.5);
+  gap: 0.35rem;
+}
+
+.nav-auth-badge.is-connected .nav-auth-text {
+  max-width: 95px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.76rem;
+  color: #fff;
 }
 
 .lang-flag {
@@ -344,7 +400,7 @@ input {
 .game-main,
 .silhouette-main {
   flex: 1;
-  max-width: 620px;
+  max-width: 680px;
   width: 100%;
   margin: 0 auto;
   padding: 1.25rem 0.85rem 4rem;
@@ -355,54 +411,332 @@ input {
   z-index: 1;
 }
 
-/* Sélecteur de Mode (Style LoLdle) */
-.game-modes-switch-bar {
-  display: inline-flex;
+/* ==========================================================================
+   BARRE DE PROGRESSION & NAVIGATION DES MODES (LoLdle Sea of Thieves)
+   ========================================================================== */
+.modes-progression-bar {
+  display: flex;
   align-items: center;
-  gap: 0.5rem;
-  background: var(--sot-bg-surface);
-  padding: 0.35rem 0.45rem;
-  border-radius: var(--sot-border-radius-pill);
-  border: var(--sot-border-brass);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
-  margin-bottom: 1.5rem;
+  justify-content: space-between;
+  gap: 0.65rem;
+  background: rgba(14, 21, 30, 0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(197, 160, 89, 0.35);
+  border-radius: 12px;
+  padding: 0.45rem 0.65rem;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
+  margin: 0 auto 1.25rem;
+  width: 100%;
+  max-width: 680px;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
-.mode-switch-btn {
+.modes-pills-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.mode-pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.45rem 1.1rem;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
   border-radius: var(--sot-border-radius-pill);
   font-family: var(--font-serif);
-  font-size: 0.88rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--sot-text-muted);
+  text-decoration: none;
+  background: transparent;
+  border: 1px solid transparent;
   transition: all 0.2s ease;
   position: relative;
+  white-space: nowrap;
 }
 
-.mode-switch-btn:hover {
+.mode-pill-btn:hover {
   color: var(--sot-text-light);
   background: rgba(255, 255, 255, 0.05);
 }
 
-.mode-switch-btn.active {
+.mode-pill-btn.active {
   background: linear-gradient(180deg, #243547 0%, #16222f 100%);
   color: var(--sot-gold-bright);
   border: 1px solid var(--sot-gold-main);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 10px var(--sot-gold-glow);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
-.mode-switch-icon {
-  font-size: 1.05rem;
+.mode-pill-icon {
+  font-size: 0.95rem;
 }
 
-.mode-switch-check {
-  font-size: 0.75rem;
-  color: #22c55e;
+.mode-pill-check {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #15803d;
+  color: #f0fdf4;
+  font-size: 0.68rem;
   font-weight: 900;
-  margin-left: -0.15rem;
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.6);
+}
+
+.mode-pill-btn.is-completed .mode-pill-check {
+  display: inline-flex;
+}
+
+/* Jauge de Progression des Défis du Jour */
+.modes-prog-track-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  min-width: 85px;
+  max-width: 120px;
+  flex: 1 1 auto;
+}
+
+.modes-prog-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 0.7rem;
+  font-family: var(--font-serif);
+  color: var(--sot-text-muted);
+}
+
+.modes-prog-fraction {
+  color: var(--sot-gold-bright);
+  font-weight: 700;
+}
+
+.modes-prog-bar-bg {
+  width: 100%;
+  height: 5px;
+  background: #080d13;
+  border: 1px solid rgba(197, 160, 89, 0.25);
+  border-radius: var(--sot-border-radius-pill);
+  overflow: hidden;
+}
+
+.modes-prog-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--sot-gold-main) 0%, #22c55e 100%);
+  border-radius: var(--sot-border-radius-pill);
+  transition: width 0.4s ease;
+}
+
+/* Bouton Bien en Évidence pour aller au mode suivant */
+.btn-next-mode-prominent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.8rem;
+  background: linear-gradient(180deg, #c5a059 0%, #967434 100%);
+  border: 1px solid #f3d482;
+  border-radius: 8px;
+  color: #0b1016;
+  font-family: var(--font-serif);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-next-mode-prominent:hover {
+  background: linear-gradient(180deg, #f3d482 0%, #c5a059 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  color: #05080c;
+}
+
+.btn-next-mode-prominent.highlight {
+  background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+  border-color: #86efac;
+  color: #ffffff;
+  animation: pulseButton 2s infinite ease-in-out;
+}
+
+@keyframes pulseButton {
+  0%, 100% { transform: scale(1); box-shadow: 0 2px 8px rgba(34, 197, 94, 0.4); }
+  50% { transform: scale(1.02); box-shadow: 0 4px 14px rgba(34, 197, 94, 0.7); }
+}
+
+@media (max-width: 600px) {
+  .modes-progression-bar {
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: 10px;
+    padding: 0.55rem;
+    gap: 0.55rem;
+  }
+  .modes-pills-row {
+    justify-content: center;
+  }
+  .modes-prog-track-wrap {
+    max-width: 100%;
+  }
+  .btn-next-mode-prominent {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* ==========================================================================
+   BOUTON & MODAL "COMMENT JOUER" DIRECTEMENT DANS LE JEU
+   ========================================================================== */
+.btn-rules-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  background: rgba(20, 31, 45, 0.9);
+  border: 1px solid var(--sot-gold-main);
+  border-radius: var(--sot-border-radius-pill);
+  color: var(--sot-gold-bright);
+  font-family: var(--font-serif);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.btn-rules-trigger:hover {
+  background: rgba(36, 53, 71, 0.95);
+  border-color: var(--sot-gold-bright);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.rules-modal-card {
+  max-width: 540px;
+}
+
+.rules-modal-sub {
+  font-size: 0.88rem;
+  color: var(--sot-text-muted);
+  margin-top: 0.25rem;
+}
+
+.rules-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin: 1.25rem 0;
+  text-align: left;
+}
+
+.rules-step-item {
+  display: flex;
+  gap: 0.85rem;
+  background: rgba(11, 16, 22, 0.6);
+  border: 1px solid #1c2735;
+  border-radius: var(--sot-border-radius);
+  padding: 0.75rem 0.95rem;
+}
+
+.rules-step-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #c5a059 0%, #967434 100%);
+  color: #0b1016;
+  font-weight: 800;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rules-step-title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  color: var(--sot-gold-bright);
+  font-size: 0.95rem;
+  margin-bottom: 0.2rem;
+}
+
+.rules-step-desc {
+  font-size: 0.84rem;
+  color: var(--sot-text-parchment);
+  line-height: 1.4;
+}
+
+.rules-color-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+}
+
+.rules-color-pill {
+  font-size: 0.8rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--sot-border-radius-sm);
+}
+
+.rules-color-pill.pill-green {
+  background: rgba(20, 83, 45, 0.5);
+  border: 1px solid #22c55e;
+  color: #86efac;
+}
+
+.rules-color-pill.pill-yellow {
+  background: rgba(120, 53, 15, 0.5);
+  border: 1px solid #f59e0b;
+  color: #fde68a;
+}
+
+.rules-color-pill.pill-red {
+  background: rgba(127, 29, 29, 0.5);
+  border: 1px solid #ef4444;
+  color: #fca5a5;
+}
+
+.rules-modal-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.btn-rules-gotit {
+  padding: 0.65rem 1.8rem;
+  background: linear-gradient(180deg, #c5a059 0%, #967434 100%);
+  border: 1px solid #f3d482;
+  border-radius: var(--sot-border-radius-sm);
+  color: #0b1016;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-rules-gotit:hover {
+  background: linear-gradient(180deg, #f3d482 0%, #c5a059 100%);
+  transform: translateY(-1px);
+}
+
+/* Rétro-compatibilité Sélecteur de Mode */
+.game-modes-switch-bar {
+  display: none;
 }
 
 /* En-tête du jeu */
@@ -434,26 +768,40 @@ input {
   margin-bottom: 1rem;
 }
 
-/* Informations Quotidiennes (Date, Solvers, Tentatives) */
-.daily-info {
+/* ==========================================================================
+   BARRE D'INFOS ÉPURÉE & BOUTON RÈGLES (Date • Victoires • Règles)
+   ========================================================================== */
+.game-meta-bar, .daily-info {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
-  font-size: 0.85rem;
-  margin-bottom: 1rem;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  margin: 0.4rem 0 1.25rem;
+  width: 100%;
 }
 
-.daily-date, .solvers-badge, .attempt-counter {
+.meta-pill, .daily-date, .solvers-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.35rem 0.75rem;
-  background: var(--sot-bg-surface);
-  border: var(--sot-border-panel);
-  border-radius: var(--sot-border-radius-sm);
+  padding: 0.3rem 0.7rem;
+  background: rgba(14, 21, 30, 0.85);
+  border: 1px solid rgba(197, 160, 89, 0.25);
+  border-radius: var(--sot-border-radius-pill);
   color: var(--sot-text-parchment);
+  font-size: 0.8rem;
+  font-family: var(--font-sans);
+  white-space: nowrap;
+}
+
+.meta-date-sep {
+  opacity: 0.4;
+  margin: 0 0.15rem;
+}
+
+.attempt-counter {
+  display: none !important;
 }
 
 .sotdle-edition-tag {
@@ -587,8 +935,11 @@ input {
 
 .treasure-pedestal {
   position: relative;
-  width: 280px;
-  height: 280px;
+  width: 320px;
+  height: 320px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vw - 32px);
+  aspect-ratio: 1/1;
   background: radial-gradient(circle at 50% 50%, #1c2a39 0%, #0d141d 75%);
   border: 2px solid var(--sot-gold-main);
   border-radius: 12px;
@@ -626,7 +977,7 @@ input {
    -------------------------------------------------------------------------- */
 .search-zone {
   width: 100%;
-  max-width: 620px;
+  max-width: 680px;
   display: flex;
   gap: 0.5rem;
   margin: 0 auto 1.25rem;
@@ -743,8 +1094,8 @@ input {
 .suggestion-item {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.55rem 0.85rem;
+  gap: 0.85rem;
+  padding: 0.65rem 0.95rem;
   border-bottom: 1px solid #1c2735;
   cursor: pointer;
   transition: background 0.12s ease;
@@ -765,22 +1116,24 @@ input {
 }
 
 .suggestion-avatar {
-  width: 38px;
-  height: 38px;
-  border-radius: var(--sot-border-radius-sm);
-  background: var(--sot-bg-deep);
-  border: 1px solid #334455;
+  width: 54px;
+  height: 54px;
+  border-radius: var(--sot-border-radius);
+  background: radial-gradient(circle, #1a2838 0%, #0d1520 100%);
+  border: 1.5px solid rgba(197, 160, 89, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
 }
 
 .suggestion-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 2px;
 }
 
 .suggestion-emoji {
@@ -862,7 +1215,7 @@ input {
 .guess-columns {
   width: 100%;
   display: grid;
-  grid-template-columns: 120px repeat(5, minmax(0, 1fr));
+  grid-template-columns: 160px repeat(5, minmax(0, 1fr));
   gap: 6px;
   margin-bottom: 0.5rem;
   user-select: none;
@@ -885,7 +1238,7 @@ input {
 
 .col-header.col-name {
   text-align: left;
-  padding-left: 0.4rem;
+  padding-left: 0.5rem;
 }
 
 .guesses-section,
@@ -901,7 +1254,7 @@ input {
 /* Ligne de Devinette */
 .guess-row {
   display: grid;
-  grid-template-columns: 120px repeat(5, minmax(0, 1fr));
+  grid-template-columns: 160px repeat(5, minmax(0, 1fr));
   gap: 6px;
   width: 100%;
 }
@@ -911,39 +1264,46 @@ input {
   background: var(--sot-bg-surface);
   border: 1px solid #233243;
   border-radius: var(--sot-border-radius-sm);
-  padding: 0.35rem 0.45rem;
+  padding: 0.4rem 0.6rem;
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  min-height: 68px;
+  gap: 0.65rem;
+  min-height: 76px;
   overflow: hidden;
 }
 
 .guess-char-avatar {
-  width: 38px;
-  height: 38px;
-  border-radius: var(--sot-border-radius-sm);
-  background: var(--sot-bg-deep);
-  border: 1px solid var(--sot-gold-main);
+  width: 58px;
+  height: 58px;
+  border-radius: var(--sot-border-radius);
+  background: radial-gradient(circle, #1a2838 0%, #0d1520 100%);
+  border: 1.5px solid var(--sot-gold-main);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   flex-shrink: 0;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
 }
 
 .guess-char-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 2px;
+  transition: transform 0.2s ease;
+}
+
+.guess-char-img:hover {
+  transform: scale(1.08);
 }
 
 .guess-char-emoji {
-  font-size: 1.4rem;
+  font-size: 1.8rem;
 }
 
 .guess-char-name {
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--sot-text-light);
   line-height: 1.15;
@@ -951,16 +1311,70 @@ input {
 }
 
 .guess-char-sub {
-  font-size: 0.65rem;
+  font-size: 0.68rem;
   color: var(--sot-text-muted);
 }
 
-/* Tuiles d'indices LoLdle */
+/* Tuiles d'indices LoLdle : Carte 3D à double face (Face cachée neutre + Face révélée avec indice) */
 .guess-cell {
-  background: var(--sot-bg-surface);
-  border: 1px solid #233243;
+  position: relative;
+  min-height: 76px;
+  perspective: 1000px;
+  -webkit-perspective: 1000px;
   border-radius: var(--sot-border-radius-sm);
-  min-height: 68px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Conteneur 3D pivotant */
+.cell-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 76px;
+  display: flex;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: none;
+}
+
+/* Face A : Face cachée neutre (Visible avant le retournement, indices 100% masqués) */
+.cell-front {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #0d1520;
+  border: 1px solid #233446;
+  border-radius: var(--sot-border-radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateX(0deg);
+  z-index: 2;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6);
+  user-select: none;
+}
+
+.cell-mystery-dot {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #3b5066;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+/* Face B : Face révélée (Contenu de l'indice et couleur de statut) */
+.cell-back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--sot-border-radius-sm);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -970,30 +1384,37 @@ input {
   font-size: 0.76rem;
   font-weight: 600;
   color: var(--sot-text-light);
-  position: relative;
-  transition: transform 0.2s ease;
   word-break: break-word;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateX(180deg);
+  z-index: 1;
+  box-sizing: border-box;
 }
 
-/* Statuts de Couleur LoLdle */
-.guess-cell.cell-correct {
+/* Statuts de Couleur LoLdle appliqués sur la face arrière */
+.cell-correct .cell-back,
+.guess-cell.cell-correct:not(:has(.cell-back)) {
   background: var(--sot-tile-green-bg);
-  border-color: var(--sot-tile-green-border);
+  border: 1px solid var(--sot-tile-green-border);
   color: var(--sot-tile-green-text);
-  box-shadow: 0 0 10px rgba(34, 197, 94, 0.25);
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.3);
 }
 
-.guess-cell.cell-close {
+.cell-close .cell-back,
+.guess-cell.cell-close:not(:has(.cell-back)) {
   background: var(--sot-tile-amber-bg);
-  border-color: var(--sot-tile-amber-border);
+  border: 1px solid var(--sot-tile-amber-border);
   color: var(--sot-tile-amber-text);
-  box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.3);
 }
 
-.guess-cell.cell-wrong {
+.cell-wrong .cell-back,
+.guess-cell.cell-wrong:not(:has(.cell-back)) {
   background: var(--sot-tile-red-bg);
-  border-color: var(--sot-tile-red-border);
+  border: 1px solid var(--sot-tile-red-border);
   color: var(--sot-tile-red-text);
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.2);
 }
 
 .cell-status-icon {
@@ -1022,24 +1443,42 @@ input {
   color: #86efac;
 }
 
-/* Animation 3D Flip LoLdle */
-.guess-cell.flip {
-  animation: tileFlip 0.55s ease forwards;
+/* Animation 3D Flip LoLdle lente et cinématographique (1.85s) */
+.guess-row {
+  perspective: 1000px;
+  -webkit-perspective: 1000px;
 }
 
-@keyframes tileFlip {
+.guess-cell.flip .cell-flipper {
+  animation: flipCard3D 1.85s cubic-bezier(0.45, 0.05, 0.2, 1) both;
+  will-change: transform;
+}
+
+@keyframes flipCard3D {
   0% {
     transform: rotateX(0deg);
-    opacity: 0.3;
-  }
-  45% {
-    transform: rotateX(90deg);
-    opacity: 0.5;
   }
   100% {
-    transform: rotateX(0deg);
-    opacity: 1;
+    transform: rotateX(180deg);
   }
+}
+
+/* Pour les tuiles sans animation (historique / rechargement) */
+.guess-cell:not(.flip) .cell-front {
+  display: none !important;
+}
+
+.guess-cell:not(.flip) .cell-flipper {
+  transform: none !important;
+  animation: none !important;
+}
+
+.guess-cell:not(.flip) .cell-back {
+  position: relative !important;
+  transform: none !important;
+  width: 100%;
+  height: 100%;
+  min-height: 76px;
 }
 
 /* Mode Difficile : Pilules simples */
@@ -1047,17 +1486,18 @@ input {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .pure-guess-pill {
   display: flex;
   align-items: center;
-  padding: 0.5rem 0.85rem;
+  gap: 0.75rem;
+  padding: 0.6rem 0.95rem;
   background: var(--sot-bg-surface);
   border: 1px solid #233243;
-  border-radius: var(--sot-border-radius-sm);
-  font-size: 0.88rem;
+  border-radius: var(--sot-border-radius);
+  font-size: 0.92rem;
   font-weight: 600;
 }
 
@@ -1147,11 +1587,12 @@ input {
 }
 
 .yesterday-avatar-box {
-  width: 72px;
-  height: 72px;
+  width: 92px;
+  height: 92px;
   border-radius: var(--sot-border-radius);
-  background: var(--sot-bg-deep);
-  border: 1px solid var(--sot-gold-main);
+  background: radial-gradient(circle, #1a2838 0%, #0d1520 100%);
+  border: 1.5px solid var(--sot-gold-main);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1348,12 +1789,12 @@ input {
 }
 
 .result-char-card {
-  width: 72px;
-  height: 72px;
+  width: 96px;
+  height: 96px;
   border-radius: var(--sot-border-radius);
-  background: var(--sot-bg-deep);
+  background: radial-gradient(circle, #1a2838 0%, #0d1520 100%);
   border: 2px solid var(--sot-gold-main);
-  box-shadow: 0 0 10px var(--sot-gold-glow);
+  box-shadow: 0 0 15px var(--sot-gold-glow);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2213,7 +2654,7 @@ input {
 .mode-stack-card:hover {
   transform: translateY(-2px);
   border-color: var(--sot-gold-bright);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8), 0 0 15px var(--sot-gold-glow);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8);
 }
 
 .mode-stack-left {
@@ -2715,6 +3156,7 @@ input {
   align-items: center;
 }
 
+
 /* ==========================================================
    TABLE DU CLASSEMENT (#4 à #10+)
    ========================================================== */
@@ -2897,6 +3339,11 @@ input {
    15. RESPONSIVE MOBILE & ADAPTATIONS
    -------------------------------------------------------------------------- */
 @media (max-width: 768px) {
+  .navbar-inner {
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
   .nav-links {
     display: none;
   }
@@ -2925,7 +3372,7 @@ input {
 
   /* Défilement horizontal fluide sur petit écran pour la grille */
   .guess-columns, .guess-row {
-    grid-template-columns: 110px repeat(5, minmax(75px, 1fr));
+    grid-template-columns: 135px repeat(5, minmax(78px, 1fr));
     gap: 4px;
   }
 
@@ -2935,20 +3382,38 @@ input {
   }
 
   .guess-cell {
-    min-height: 56px;
-    font-size: 0.7rem;
-    padding: 0.2rem;
+    min-height: 64px;
+    padding: 0;
+  }
+
+  .cell-flipper {
+    min-height: 64px;
+  }
+
+  .cell-back {
+    min-height: 64px;
+    font-size: 0.72rem;
+    padding: 0.2rem 0.15rem;
+  }
+
+  .guess-cell:not(.flip) .cell-back {
+    min-height: 64px;
   }
 
   .guess-cell-name {
-    min-height: 56px;
-    padding: 0.25rem;
-    gap: 0.35rem;
+    min-height: 64px;
+    padding: 0.3rem 0.4rem;
+    gap: 0.5rem;
   }
 
   .guess-char-avatar {
-    width: 32px;
-    height: 32px;
+    width: 48px;
+    height: 48px;
+  }
+
+  .suggestion-avatar {
+    width: 46px;
+    height: 46px;
   }
 
   .guess-char-name {

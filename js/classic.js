@@ -93,215 +93,13 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(updateCountdown, 1000);
 });
 
-// ==========================================================
-// SYSTÈME DE TEST / DÉBOGAGE LOCAL DU MODE CLASSIQUE
-// ==========================================================
-
-function getActiveTestCharacter() {
-  if (typeof isSotdleAdmin === 'function' && !isSotdleAdmin()) {
-    return null;
-  }
-
-  const params = new URLSearchParams(window.location.search);
-  const paramVal = params.get('test') || params.get('char');
-  const sessionVal = sessionStorage.getItem('sotdle_test_char_id');
-  const raw = paramVal || sessionVal;
-
-  if (raw) {
-    const found = CHARACTERS.find(c => 
-      String(c.id) === String(raw) || 
-      c.name.toLowerCase() === raw.toLowerCase() || 
-      (c.englishName && c.englishName.toLowerCase() === raw.toLowerCase()) ||
-      (c.aliases && c.aliases.some(a => a.toLowerCase() === raw.toLowerCase()))
-    );
-    if (found) return found;
-  }
-  return null;
-}
-
-function renderTestBanner(target) {
-  const existing = document.getElementById('dev-test-banner');
-  if (existing) existing.remove();
-
-  if (!state.isTestMode) return;
-
-  const main = document.getElementById('game-main');
-  if (!main) return;
-
-  const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
-  const targetName = isFr ? target.name : (target.englishName || target.name);
-
-  const banner = document.createElement('div');
-  banner.className = 'dev-test-banner';
-  banner.id = 'dev-test-banner';
-  banner.innerHTML = `
-    <div class="dev-test-banner-text">
-      <span>👑</span>
-      <span><strong>${isFr ? 'PANNEAU ADMIN :' : 'ADMIN PANEL:'}</strong> ${isFr ? `Vous testez "<strong>${targetName}</strong>". Aucune statistique n'est envoyée au classement.` : `Testing "<strong>${targetName}</strong>". No stats sent to leaderboard.`}</span>
-    </div>
-    <div style="display: flex; gap: 8px; align-items: center;">
-      <button type="button" class="dev-test-banner-quit" id="btn-banner-random" title="Tirer un personnage aléatoire">🎲 ${isFr ? 'Aléatoire' : 'Random'}</button>
-      <button type="button" class="dev-test-banner-quit" id="btn-quit-test">${isFr ? 'Quitter le test ✕' : 'Quit test ✕'}</button>
-    </div>
-  `;
-
-  main.insertBefore(banner, main.firstChild);
-
-  const quitBtn = document.getElementById('btn-quit-test');
-  if (quitBtn) {
-    quitBtn.addEventListener('click', () => {
-      sessionStorage.removeItem('sotdle_test_char_id');
-      const url = new URL(window.location.href);
-      url.searchParams.delete('test');
-      url.searchParams.delete('char');
-      window.location.href = url.pathname;
-    });
-  }
-
-  const randomBannerBtn = document.getElementById('btn-banner-random');
-  if (randomBannerBtn) {
-    randomBannerBtn.addEventListener('click', () => {
-      const rand = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
-      sessionStorage.setItem('sotdle_test_char_id', String(rand.id));
-      const url = new URL(window.location.href);
-      url.searchParams.set('test', String(rand.id));
-      window.location.href = url.toString();
-    });
-  }
-}
-
-async function initTestModeWidget() {
-  let isAdmin = typeof isSotdleAdmin === 'function' && isSotdleAdmin();
-  if (!isAdmin && typeof checkSupabaseAdmin === 'function') {
-    isAdmin = await checkSupabaseAdmin();
-  }
-
-  // Si pas administrateur, ne rien afficher aux joueurs
-  if (!isAdmin) {
-    const existing = document.getElementById('dev-test-widget');
-    if (existing) existing.remove();
-    return;
-  }
-
-  if (document.getElementById('dev-test-widget')) return;
-
-  const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
-
-  const widget = document.createElement('div');
-  widget.className = 'dev-test-widget';
-  widget.id = 'dev-test-widget';
-  widget.innerHTML = `
-    <button type="button" class="dev-test-toggle-btn" id="dev-test-toggle-btn" title="${isFr ? 'Panneau Administrateur' : 'Admin Panel'}">
-      👑 ${isFr ? 'Test Admin' : 'Admin Test'}
-    </button>
-    <div class="dev-test-panel" id="dev-test-panel">
-      <div class="dev-test-header">
-        <div class="dev-test-title">👑 ${isFr ? 'Panneau Administrateur' : 'Admin Panel'}</div>
-        <button type="button" class="dev-test-close" id="dev-test-close" aria-label="Fermer">✕</button>
-      </div>
-      <div class="dev-test-disclaimer">
-        ⚡ <strong>${isFr ? 'Espace Administrateur :' : 'Administrator Area:'}</strong> ${isFr ? 'Choisissez un personnage pour tester ses indices en direct. <em>Les autres joueurs voient toujours le vrai défi du jour.</em>' : 'Pick any character to test clues in real time. <em>Other players still see the real daily challenge.</em>'}
-      </div>
-      <div class="dev-test-form-group">
-        <label class="dev-test-label" for="dev-test-select">${isFr ? `Choisir un Personnage (${CHARACTERS.length} dispo) :` : `Choose Character (${CHARACTERS.length} available):`}</label>
-        <select class="dev-test-select" id="dev-test-select"></select>
-      </div>
-      <div class="dev-test-actions">
-        <button type="button" class="dev-test-btn dev-test-btn-apply" id="dev-test-apply-btn">
-          🎯 ${isFr ? 'Charger ce Personnage' : 'Load Character'}
-        </button>
-        <button type="button" class="dev-test-btn" id="dev-test-random-btn" style="background: linear-gradient(135deg, #8b5cf6, #6366f1); color: #fff; font-weight: 700;">
-          🎲 ${isFr ? 'Aléatoire' : 'Random'}
-        </button>
-        <button type="button" class="dev-test-btn dev-test-btn-reset" id="dev-test-reset-btn">
-          🔄 ${isFr ? 'Revenir au Défi du Jour' : 'Return to Daily'}
-        </button>
-      </div>
-    </div>
-  `;
-  document.body.appendChild(widget);
-
-  const select = document.getElementById('dev-test-select');
-  const sorted = [...CHARACTERS].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
-  sorted.forEach(char => {
-    const opt = document.createElement('option');
-    opt.value = char.id;
-    opt.textContent = `${char.emoji || '🏴‍☠️'} ${char.name} (${char.faction} • ${char.role})`;
-    if (state.answer && state.answer.id === char.id) {
-      opt.selected = true;
-    }
-    select.appendChild(opt);
-  });
-
-  const toggleBtn = document.getElementById('dev-test-toggle-btn');
-  const panel = document.getElementById('dev-test-panel');
-  const closeBtn = document.getElementById('dev-test-close');
-
-  toggleBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    panel.classList.toggle('open');
-  });
-
-  closeBtn.addEventListener('click', () => {
-    panel.classList.remove('open');
-  });
-
-  document.addEventListener('click', (e) => {
-    if (!widget.contains(e.target)) {
-      panel.classList.remove('open');
-    }
-  });
-
-  document.getElementById('dev-test-apply-btn').addEventListener('click', () => {
-    const chosenId = select.value;
-    sessionStorage.setItem('sotdle_test_char_id', chosenId);
-    Storage.remove(`sotdle_classic_test_${chosenId}`);
-    const url = new URL(window.location.href);
-    url.searchParams.set('test', chosenId);
-    window.location.href = url.toString();
-  });
-
-  document.getElementById('dev-test-random-btn').addEventListener('click', () => {
-    const rand = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
-    select.value = rand.id;
-    sessionStorage.setItem('sotdle_test_char_id', String(rand.id));
-    Storage.remove(`sotdle_classic_test_${rand.id}`);
-    const url = new URL(window.location.href);
-    url.searchParams.set('test', String(rand.id));
-    window.location.href = url.toString();
-  });
-
-  document.getElementById('dev-test-reset-btn').addEventListener('click', () => {
-    sessionStorage.removeItem('sotdle_test_char_id');
-    try {
-      const keys = Object.keys(sessionStorage);
-      keys.forEach(k => {
-        if (k.startsWith('sotdle_counted_classic_test_')) sessionStorage.removeItem(k);
-      });
-    } catch (e) {}
-    const url = new URL(window.location.href);
-    url.searchParams.delete('test');
-    url.searchParams.delete('char');
-    window.location.href = url.pathname;
-  });
-}
-
 function initGame() {
-  const testChar = getActiveTestCharacter();
-  if (testChar) {
-    state.answer = testChar;
-    state.isTestMode = true;
-  } else {
-    state.answer = getDailyCharacter();
-    state.isTestMode = false;
-  }
-
-  renderTestBanner(state.answer);
+  state.answer = getDailyCharacter();
 
   const today = getTodayString();
   const saved = loadState();
 
-  if (saved && (state.isTestMode || saved.date === today)) {
+  if (saved && saved.date === today) {
     // Reprendre la partie
     state.guesses     = saved.guesses     || [];
     state.gameOver    = saved.gameOver    || false;
@@ -316,25 +114,21 @@ function initGame() {
       gameOver: false,
       won: false,
       gameCounted: false,
-      date: today,
-      isTestMode: state.isTestMode
+      date: today
     };
   }
 
-  // Rendre toutes les devinettes précédentes (sans animation)
-  state.guesses.forEach(g => renderGuessRow(g, false));
+  // Rendre toutes les devinettes précédentes (sans animation, la plus récente en haut)
+  [...state.guesses].reverse().forEach(g => renderGuessRow(g, false));
   updateAttemptCounter();
 
   // Si la partie est déjà terminée, appliquer l'UI
   if (state.gameOver) {
     applyGameOverUI();
-    if (state.won && !state.isTestMode) {
+    if (state.won) {
       recordRealDailyWin();
     }
   }
-
-  // Initialiser le panneau de test
-  initTestModeWidget();
 }
 
 // ==========================================================
@@ -382,9 +176,8 @@ function initDate() {
   const utc2 = new Date(Date.now() + 2 * 3600000);
   el.textContent = utc2.toLocaleDateString(isFr ? 'fr-FR' : 'en-US', {
     timeZone: 'UTC',
-    weekday: 'long',
     day: 'numeric',
-    month: 'long',
+    month: 'short',
     year: 'numeric'
   });
 }
@@ -644,12 +437,6 @@ function updateWinRankBadge(myRank) {
  * Sauvegarde le rang du joueur (1er, 2ème, 20ème...) pour aujourd'hui.
  */
 async function recordRealDailyWin() {
-  if (state.isTestMode) {
-    updateSolversUI(dailySolversCount, 1);
-    showToast("🧪 Mode Test : Victoire test validée ! (Non enregistrée au serveur)");
-    return 1;
-  }
-
   const key = SOLVERS_CONFIG.getDailyKey();
   const today = getTodayString();
   const wonKey = `sotdle_won_${today}`;
@@ -755,7 +542,6 @@ function getYesterdayString() {
 
 function recordPlayerStats(won) {
   const stats = getPlayerStats();
-  if (state.isTestMode) return stats; // Ne pas altérer les statistiques réelles du joueur
 
   const today = getTodayString();
   const recordedKey = `sotdle_stats_recorded_${today}`;
@@ -790,8 +576,166 @@ function recordPlayerStats(won) {
 }
 
 // ==========================================================
-// RECHERCHE & SUGGESTIONS
+// RECHERCHE, SUGGESTIONS & CORRESPONDANCE INTELLIGENTE
 // ==========================================================
+
+function normalizeSearchText(str) {
+  if (!str) return '';
+  return String(str)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/['’\-]/g, ' ')
+    .replace(/[^a-z0-9 ]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function getLevenshteinDistance(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+
+  const row = [];
+  for (let j = 0; j <= a.length; j++) row[j] = j;
+
+  for (let i = 1; i <= b.length; i++) {
+    let prev = i;
+    for (let j = 1; j <= a.length; j++) {
+      let val;
+      if (b.charAt(i - 1) === a.charAt(j - 1)) {
+        val = row[j - 1];
+      } else {
+        val = Math.min(row[j - 1] + 1, prev + 1, row[j] + 1);
+      }
+      row[j - 1] = prev;
+      prev = val;
+    }
+    row[a.length] = prev;
+  }
+  return row[a.length];
+}
+
+function scoreCandidateName(queryNorm, name) {
+  if (!name || !queryNorm) return 0;
+  const candNorm = normalizeSearchText(name);
+  if (!candNorm) return 0;
+
+  // 1. Correspondance exacte
+  if (candNorm === queryNorm) return 10000;
+
+  // 2. Débute exactement par la requête
+  if (candNorm.startsWith(queryNorm)) {
+    return 6000 - (candNorm.length - queryNorm.length) * 10;
+  }
+
+  const words = candNorm.split(' ');
+
+  // 3. Un mot correspond exactement à la requête
+  if (words.some(w => w === queryNorm)) {
+    return 5000 - (candNorm.length - queryNorm.length) * 10;
+  }
+
+  // 4. Si la requête contient plusieurs mots, vérifier qu'ils sont tous présents
+  const queryWords = queryNorm.split(' ').filter(Boolean);
+  if (queryWords.length > 1) {
+    const allWordsPresent = queryWords.every(qw => words.some(w => w.startsWith(qw) || w === qw) || candNorm.includes(qw));
+    if (allWordsPresent) {
+      return 4500 - (candNorm.length - queryNorm.length) * 10;
+    }
+  }
+
+  // 5. Un mot débute par la requête
+  if (words.some(w => w.startsWith(queryNorm))) {
+    return 4000 - (candNorm.length - queryNorm.length) * 10;
+  }
+
+  // 6. La chaîne contient la requête
+  const idx = candNorm.indexOf(queryNorm);
+  if (idx !== -1) {
+    return 3000 - idx * 20 - (candNorm.length - queryNorm.length) * 10;
+  }
+
+  // 7. Tolérance aux fautes de frappe / Levenshtein
+  if (queryNorm.length >= 3) {
+    let bestDist = 999;
+    for (const w of words) {
+      if (w.length >= 3) {
+        const d = getLevenshteinDistance(queryNorm, w);
+        if (d < bestDist) bestDist = d;
+      }
+    }
+    const fullDist = getLevenshteinDistance(queryNorm, candNorm);
+    if (fullDist < bestDist) bestDist = fullDist;
+
+    const maxAllowed = queryNorm.length <= 4 ? 1 : (queryNorm.length <= 7 ? 2 : 3);
+    if (bestDist <= maxAllowed) {
+      return 1500 - bestDist * 300;
+    }
+  }
+
+  return 0;
+}
+
+function getCharacterMatchScore(char, query, isFr) {
+  const qNorm = normalizeSearchText(query);
+  if (!qNorm) return 0;
+
+  let best = 0;
+  const primName = isFr ? (char.nameFr || char.name) : char.name;
+  const secName = isFr ? char.name : (char.nameFr || '');
+
+  const primScore = scoreCandidateName(qNorm, primName);
+  if (primScore > 0) best = Math.max(best, primScore + 50);
+
+  if (secName) {
+    const secScore = scoreCandidateName(qNorm, secName);
+    if (secScore > 0) best = Math.max(best, secScore);
+  }
+
+  if (Array.isArray(char.aliases)) {
+    for (const alias of char.aliases) {
+      const aScore = scoreCandidateName(qNorm, alias);
+      if (aScore > 0) best = Math.max(best, aScore);
+    }
+  }
+
+  return best;
+}
+
+function findClosestCharacter(query) {
+  if (!query || typeof CHARACTERS === 'undefined' || !CHARACTERS.length) return null;
+  const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
+  const guessed = new Set(state.guesses.map(g => g.name));
+
+  let bestChar = null;
+  let bestScore = 0;
+  let fallbackChar = null;
+  let fallbackScore = 0;
+
+  for (const char of CHARACTERS) {
+    const score = getCharacterMatchScore(char, query, isFr);
+    if (score > 0) {
+      if (!guessed.has(char.name)) {
+        if (score > bestScore) {
+          bestScore = score;
+          bestChar = char;
+        }
+      } else {
+        if (score > fallbackScore) {
+          fallbackScore = score;
+          fallbackChar = char;
+        }
+      }
+    }
+  }
+
+  return bestChar || fallbackChar;
+}
+
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
 function initSearch() {
   const input       = document.getElementById('search-input');
@@ -804,7 +748,7 @@ function initSearch() {
   input.addEventListener('input', () => {
     const q = input.value.trim();
     selectedCharacter = null;
-    guessBtn.disabled = true;
+    if (guessBtn) guessBtn.disabled = q.length === 0;
     input.classList.toggle('has-value', q.length > 0);
 
     if (q.length < 1) {
@@ -815,24 +759,57 @@ function initSearch() {
   });
 
   input.addEventListener('keydown', (e) => {
-    const items = suggestions.querySelectorAll('.suggestion-item:not(.already-guessed)');
-    if (!items.length) return;
+    if (state.gameOver) return;
+
+    const items = suggestions ? suggestions.querySelectorAll('.suggestion-item:not(.already-guessed)') : [];
 
     if (e.key === 'ArrowDown') {
+      if (!items.length) return;
       e.preventDefault();
       highlightIndex = Math.min(highlightIndex + 1, items.length - 1);
       updateHighlight(items);
     } else if (e.key === 'ArrowUp') {
+      if (!items.length) return;
       e.preventDefault();
       highlightIndex = Math.max(highlightIndex - 1, -1);
       updateHighlight(items);
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      if (highlightIndex >= 0 && items[highlightIndex]) {
-        items[highlightIndex].click();
-      } else if (selectedCharacter) {
+
+      // 1. Si un élément est surligné au clavier dans les suggestions
+      if (highlightIndex >= 0 && items[highlightIndex] && items[highlightIndex]._character) {
+        selectCharacter(items[highlightIndex]._character);
         submitGuess();
+        return;
       }
+
+      // 2. Si un personnage est déjà sélectionné
+      if (selectedCharacter) {
+        submitGuess();
+        return;
+      }
+
+      // 3. Sinon, chercher directement le personnage qui ressemble le plus à ce qui est écrit
+      const q = input.value.trim();
+      if (!q) return;
+
+      const bestChar = findClosestCharacter(q);
+      const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
+
+      if (!bestChar) {
+        showToast(isFr ? 'Aucun personnage correspondant trouvé' : 'No matching character found', 'info');
+        return;
+      }
+
+      const isAlready = state.guesses.some(g => g.name === bestChar.name);
+      if (isAlready) {
+        showToast(isFr ? 'Ce personnage a déjà été deviné !' : 'This character has already been guessed!', 'error');
+        return;
+      }
+
+      // Sélectionner et valider immédiatement la devinette !
+      selectCharacter(bestChar);
+      submitGuess();
     } else if (e.key === 'Escape') {
       hideSuggestions();
     }
@@ -842,12 +819,27 @@ function initSearch() {
     input.value = '';
     input.classList.remove('has-value');
     selectedCharacter = null;
-    guessBtn.disabled = true;
+    if (guessBtn) guessBtn.disabled = true;
     hideSuggestions();
     input.focus();
   });
 
-  guessBtn?.addEventListener('click', submitGuess);
+  guessBtn?.addEventListener('click', () => {
+    if (state.gameOver) return;
+    if (!selectedCharacter && input.value.trim()) {
+      const best = findClosestCharacter(input.value.trim());
+      if (best) {
+        const isAlready = state.guesses.some(g => g.name === best.name);
+        if (isAlready) {
+          const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
+          showToast(isFr ? 'Ce personnage a déjà été deviné !' : 'This character has already been guessed!', 'error');
+          return;
+        }
+        selectCharacter(best);
+      }
+    }
+    submitGuess();
+  });
 
   // Fermer les suggestions en cliquant ailleurs
   document.addEventListener('click', (e) => {
@@ -860,49 +852,45 @@ function showSuggestions(query) {
   const input = document.getElementById('search-input');
   if (!list) return;
 
-  const q       = query.toLowerCase();
   const isFr    = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
   const guessed = new Set(state.guesses.map(g => g.name));
 
-  // Récupérer tous les personnages qui contiennent la recherche (nom FR, nom EN ou alias)
-  const matches = CHARACTERS.filter(c =>
-    (c.name && c.name.toLowerCase().includes(q)) ||
-    (c.nameFr && c.nameFr.toLowerCase().includes(q)) ||
-    (c.aliases && c.aliases.some(a => a.toLowerCase().includes(q)))
-  );
+  // Scorer tous les personnages
+  const scored = [];
+  if (typeof CHARACTERS !== 'undefined' && Array.isArray(CHARACTERS)) {
+    for (const char of CHARACTERS) {
+      const score = getCharacterMatchScore(char, query, isFr);
+      if (score > 0) {
+        scored.push({ char, score });
+      }
+    }
+  }
 
-  if (!matches.length) {
+  if (!scored.length) {
     hideSuggestions();
     return;
   }
 
-  // Trier : correspondances prioritaires selon la langue active
-  matches.sort((a, b) => {
-    const aMain = (isFr ? (a.nameFr || a.name) : a.name).toLowerCase();
-    const bMain = (isFr ? (b.nameFr || b.name) : b.name).toLowerCase();
-
-    const getScore = (name) => {
-      if (name.startsWith(q)) return 0;
-      const words = name.split(/\s+/);
-      if (words.some(w => w.startsWith(q))) return 1;
-      if (name.includes(q)) return 2;
-      return 3;
-    };
-
-    const diff = getScore(aMain) - getScore(bMain);
-    if (diff !== 0) return diff;
+  // Trier par score décroissant, puis par ordre alphabétique
+  scored.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    const aMain = (isFr ? (a.char.nameFr || a.char.name) : a.char.name).toLowerCase();
+    const bMain = (isFr ? (b.char.nameFr || b.char.name) : b.char.name).toLowerCase();
     return aMain.localeCompare(bMain);
   });
 
   list.innerHTML = '';
   highlightIndex = -1;
 
-  matches.forEach((char, i) => {
+  scored.slice(0, 10).forEach((item, i) => {
+    const char = item.char;
+    const isGuessed = guessed.has(char.name);
     const li = document.createElement('li');
-    li.className = 'suggestion-item' + (guessed.has(char.name) ? ' already-guessed' : '');
+    li.className = 'suggestion-item' + (isGuessed ? ' already-guessed' : '');
     li.setAttribute('role', 'option');
     li.setAttribute('id', `suggestion-${i}`);
     li.setAttribute('aria-selected', 'false');
+    li._character = char;
 
     const primaryName = isFr ? (char.nameFr || char.name) : char.name;
     const secondaryName = isFr ? char.name : (char.nameFr || '');
@@ -934,7 +922,7 @@ function showSuggestions(query) {
 
     li.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (guessed.has(char.name)) {
+      if (isGuessed) {
         showToast(isFr ? 'Ce personnage a déjà été deviné !' : 'This character has already been guessed!', 'error');
         return;
       }
@@ -978,10 +966,6 @@ function selectCharacter(char) {
   hideSuggestions();
 }
 
-function escapeRegex(str) {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
 // ==========================================================
 // LOGIQUE DE JEU
 // ==========================================================
@@ -1005,14 +989,12 @@ function submitGuess() {
   // Comptabiliser la partie jouée au niveau mondial (une seule fois par partie)
   if (!state.gameCounted && typeof incrementSupabaseGamesPlayed === 'function') {
     state.gameCounted = true;
-    const modeKey = state.isTestMode
-      ? `classic_test_${state.answer ? state.answer.id : 'unknown'}`
-      : `classic_${state.date || (typeof getTodayString === 'function' ? getTodayString() : 'today')}`;
+    const modeKey = `classic_${state.date || (typeof getTodayString === 'function' ? getTodayString() : 'today')}`;
     incrementSupabaseGamesPlayed(modeKey);
   }
 
   // Enregistrer la partie jouée pour le joueur (jusqu'à 3/jour tous modes confondus)
-  if (!state.isTestMode && typeof recordUserGamePlayed === 'function') {
+  if (typeof recordUserGamePlayed === 'function') {
     recordUserGamePlayed('classic');
   }
 
@@ -1022,7 +1004,7 @@ function submitGuess() {
     applyGameOverUI();
     recordRealDailyWin();
     recordPlayerStats(true);
-    if (!state.isTestMode && typeof recordUserGameWin === 'function') {
+    if (typeof recordUserGameWin === 'function') {
       recordUserGameWin('classic');
     }
     if (typeof recordGameHistory === 'function') {
@@ -1059,9 +1041,9 @@ function submitGuess() {
   // Rendre la ligne
   renderGuessRow(result, true);
 
-  // Fin de partie
+  // Fin de partie (attendre la fin de l'animation lente et cinématographique des tuiles)
   if (state.gameOver) {
-    setTimeout(() => showResultOverlay(), result.isCorrect ? 1400 : 600);
+    setTimeout(() => showResultOverlay(), result.isCorrect ? 4100 : 700);
   }
 }
 
@@ -1127,6 +1109,22 @@ function renderGuessRow(result, animate) {
 
     cell.setAttribute('aria-label', `${label}: ${localizedValue} - ${attr.status}`);
 
+    const flipper = document.createElement('div');
+    flipper.className = 'cell-flipper';
+
+    if (animate) {
+      cell.classList.add('flip');
+      flipper.style.animationDelay = `${(idx * 0.45).toFixed(2)}s`;
+
+      const front = document.createElement('div');
+      front.className = 'cell-front';
+      front.innerHTML = '<span class="cell-mystery-dot">?</span>';
+      flipper.appendChild(front);
+    }
+
+    const back = document.createElement('div');
+    back.className = 'cell-back';
+
     // Icône de statut
     const statusIcon = document.createElement('span');
     statusIcon.className = 'cell-status-icon';
@@ -1137,24 +1135,26 @@ function renderGuessRow(result, animate) {
     const text = document.createElement('span');
     text.textContent = localizedValue;
 
-    cell.appendChild(statusIcon);
-    cell.appendChild(text);
+    back.appendChild(statusIcon);
+    back.appendChild(text);
+    flipper.appendChild(back);
 
-    if (animate) {
-      cell.classList.add('flip');
-      cell.style.animationDelay = `${idx * 0.12}s`;
-    }
-
+    cell.appendChild(flipper);
     row.appendChild(cell);
   });
 
-  area.appendChild(row);
+  // Insérer la nouvelle devinette tout en haut de la liste
+  if (animate) {
+    area.prepend(row);
+  } else {
+    area.appendChild(row);
+  }
 
-  // Scroll vers la nouvelle ligne
+  // Scroll doux vers la nouvelle ligne en haut
   if (animate) {
     setTimeout(() => {
       row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }, 200);
+    }, 150);
   }
 }
 
@@ -1162,7 +1162,7 @@ function rerenderAllGuesses() {
   const area = document.getElementById('guesses-area');
   if (!area) return;
   area.querySelectorAll('.guess-row').forEach(r => r.remove());
-  state.guesses.forEach(g => renderGuessRow(g, false));
+  [...state.guesses].reverse().forEach(g => renderGuessRow(g, false));
   const emptyState = document.getElementById('empty-state');
   if (emptyState) {
     emptyState.style.display = state.guesses.length === 0 ? 'block' : 'none';
@@ -1458,7 +1458,7 @@ function showToast(message, type = 'info') {
 // ==========================================================
 
 function saveState() {
-  const key = state.isTestMode && state.answer ? `sotdle_classic_test_${state.answer.id}` : STORAGE_KEY;
+  const key = STORAGE_KEY;
   Storage.setJSON(key, {
     date:        state.date,
     guesses:     state.guesses,
@@ -1469,7 +1469,7 @@ function saveState() {
 }
 
 function loadState() {
-  const key = state.isTestMode && state.answer ? `sotdle_classic_test_${state.answer.id}` : STORAGE_KEY;
+  const key = STORAGE_KEY;
   return Storage.getJSON(key);
 }
 

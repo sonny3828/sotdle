@@ -77,8 +77,7 @@ const modeStates = {
     gameOver: false,
     won: false,
     date: '',
-    solverRank: null,
-    isTestMode: false
+    solverRank: null
   },
   hard: {
     target: null,           // Loot du jour Mode Difficile (silhouette différente pure)
@@ -87,12 +86,12 @@ const modeStates = {
     gameOver: false,
     won: false,
     date: '',
-    solverRank: null,
-    isTestMode: false
+    solverRank: null
   }
 };
 
 let gameState = modeStates.normal;
+let winTimeout = null;
 
 let selectedLoot = null;
 let currentHighlightIndex = -1;
@@ -163,7 +162,6 @@ function bootstrapSilhouettePage() {
   try { initSotdleNumber(); } catch (e) { console.error('initSotdleNumber error:', e); }
   try { initGame(); } catch (e) { console.error('initGame error:', e); }
   try { initSearch(); } catch (e) { console.error('initSearch error:', e); }
-  try { initTestModeWidget(); } catch (e) { console.error('initTestModeWidget error:', e); }
   try { initYesterdayCard(); } catch (e) { console.error('initYesterdayCard error:', e); }
   try { updateCountdown(); } catch (e) { console.error('updateCountdown error:', e); }
   try { refreshDailySolvers(); } catch (e) { console.error('refreshDailySolvers error:', e); }
@@ -195,7 +193,7 @@ function initDateDisplay() {
   if (!dateEl) return;
   const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
   const utc2 = new Date(Date.now() + 2 * 3600000);
-  const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' };
+  const options = { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' };
   const str = utc2.toLocaleDateString(isFr ? 'fr-FR' : 'en-US', options);
   dateEl.textContent = str.charAt(0).toUpperCase() + str.slice(1);
 }
@@ -251,6 +249,15 @@ function setDifficulty(diff) {
   if (diff !== 'normal' && diff !== 'hard') diff = 'normal';
   if (currentDifficulty === diff && gameState === modeStates[diff]) return;
 
+  // Si un compte à rebours de victoire était en cours, l'annuler immédiatement
+  if (winTimeout) {
+    clearTimeout(winTimeout);
+    winTimeout = null;
+  }
+
+  // Fermer la modale si elle était ouverte pour éviter de dévoiler le trésor du nouveau mode
+  closeWinModal();
+
   // Sauvegarder l'état actuel avant de changer
   saveGameState();
 
@@ -264,11 +271,6 @@ function setDifficulty(diff) {
 
   // Mettre à jour le canvas pour la cible du mode
   renderSilhouetteCanvas(gameState.target, gameState.won);
-
-  // Mettre à jour la bannière test si mode test
-  if (gameState.isTestMode && gameState.target) {
-    renderTestBanner(gameState.target);
-  }
 
   // Mettre à jour l'historique des essais
   renderAllGuesses();
@@ -329,287 +331,7 @@ function applyDifficultyUI(diff) {
   }
 }
 
-// ==========================================================
-// SYSTÈME DE TEST / DÉBOGAGE LOCAL (SANS IMPACT SUR LES AUTRES JOUEURS)
-// SUPPORT INDÉPENDANT DES DEUX NIVEAUX DE DIFFICULTÉ (NORMAL ET DIFFICILE)
-// ==========================================================
 
-function getActiveTestLoot(mode = currentDifficulty) {
-  if (typeof isSotdleAdmin === 'function' && !isSotdleAdmin()) {
-    return null;
-  }
-
-  const params = new URLSearchParams(window.location.search);
-  let raw = null;
-
-  if (mode === 'normal') {
-    raw = params.get('test_normal') || params.get('loot_normal') || sessionStorage.getItem('sotdle_test_loot_normal_id');
-  } else if (mode === 'hard') {
-    raw = params.get('test_hard') || params.get('loot_hard') || sessionStorage.getItem('sotdle_test_loot_hard_id');
-  }
-
-  // Repli sur le paramètre générique si non spécifié pour ce mode
-  if (!raw) {
-    raw = params.get('test') || params.get('loot') || sessionStorage.getItem('sotdle_test_loot_id');
-  }
-
-  if (raw) {
-    const found = LOOTS.find(l => 
-      String(l.id) === String(raw) || 
-      l.name.toLowerCase() === String(raw).toLowerCase() || 
-      (l.englishName && l.englishName.toLowerCase() === String(raw).toLowerCase())
-    );
-    if (found) return found;
-  }
-  return null;
-}
-
-function renderTestBanner(target) {
-  const existing = document.getElementById('dev-test-banner');
-  if (existing) existing.remove();
-
-  if (!gameState.isTestMode || !target) return;
-
-  const main = document.getElementById('silhouette-main');
-  if (!main) return;
-
-  const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
-  const targetName = isFr ? target.name : (target.englishName || target.name);
-  const modeLabel = currentDifficulty === 'hard'
-    ? (isFr ? 'Mode Difficile' : 'Hard Mode')
-    : (isFr ? 'Mode Normal' : 'Normal Mode');
-
-  const banner = document.createElement('div');
-  banner.className = 'dev-test-banner';
-  banner.id = 'dev-test-banner';
-  banner.innerHTML = `
-    <div class="dev-test-banner-text">
-      <span>👑</span>
-      <span><strong>${isFr ? 'PANNEAU ADMIN :' : 'ADMIN PANEL:'}</strong> ${isFr ? `Test en cours sur [${modeLabel}] : "<strong>${targetName}</strong>". Aucune statistique n'est envoyée au classement.` : `Testing on [${modeLabel}]: "<strong>${targetName}</strong>". No stats sent to leaderboard.`}</span>
-    </div>
-    <div style="display:flex; gap:0.5rem; align-items:center;">
-      <button type="button" class="dev-test-banner-quit" id="btn-banner-random-loot" style="background:rgba(139,92,246,0.3); border-color:#8b5cf6; color:#c4b5fd;">
-        🎲 ${isFr ? 'Aléatoire' : 'Random'}
-      </button>
-      <button type="button" class="dev-test-banner-quit" id="btn-quit-test">
-        ${isFr ? 'Quitter le test ✕' : 'Quit test ✕'}
-      </button>
-    </div>
-  `;
-
-  main.insertBefore(banner, main.firstChild);
-
-  const quitBtn = document.getElementById('btn-quit-test');
-  if (quitBtn) {
-    quitBtn.addEventListener('click', () => {
-      sessionStorage.removeItem('sotdle_test_loot_id');
-      sessionStorage.removeItem('sotdle_test_loot_normal_id');
-      sessionStorage.removeItem('sotdle_test_loot_hard_id');
-      const url = new URL(window.location.href);
-      url.searchParams.delete('test');
-      url.searchParams.delete('loot');
-      url.searchParams.delete('test_normal');
-      url.searchParams.delete('loot_normal');
-      url.searchParams.delete('test_hard');
-      url.searchParams.delete('loot_hard');
-      window.location.href = url.pathname;
-    });
-  }
-
-  const randomBannerBtn = document.getElementById('btn-banner-random-loot');
-  if (randomBannerBtn) {
-    randomBannerBtn.addEventListener('click', () => {
-      const rand = LOOTS[Math.floor(Math.random() * LOOTS.length)];
-      if (currentDifficulty === 'hard') {
-        sessionStorage.setItem('sotdle_test_loot_hard_id', String(rand.id));
-      } else {
-        sessionStorage.setItem('sotdle_test_loot_normal_id', String(rand.id));
-      }
-      Storage.remove(getStorageKeyForMode(currentDifficulty));
-      const url = new URL(window.location.href);
-      url.searchParams.set(currentDifficulty === 'hard' ? 'test_hard' : 'test_normal', String(rand.id));
-      window.location.href = url.toString();
-    });
-  }
-}
-
-async function initTestModeWidget() {
-  let isAdmin = typeof isSotdleAdmin === 'function' && isSotdleAdmin();
-  if (!isAdmin && typeof checkSupabaseAdmin === 'function') {
-    isAdmin = await checkSupabaseAdmin();
-  }
-
-  // Si pas administrateur, ne rien afficher aux joueurs
-  if (!isAdmin) {
-    const existing = document.getElementById('dev-test-widget');
-    if (existing) existing.remove();
-    return;
-  }
-
-  if (document.getElementById('dev-test-widget')) return;
-
-  const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
-
-  const widget = document.createElement('div');
-  widget.className = 'dev-test-widget';
-  widget.id = 'dev-test-widget';
-  widget.innerHTML = `
-    <button type="button" class="dev-test-toggle-btn" id="dev-test-toggle-btn" title="${isFr ? 'Panneau Administrateur' : 'Admin Panel'}">
-      👑 ${isFr ? 'Test Admin' : 'Admin Test'}
-    </button>
-    <div class="dev-test-panel" id="dev-test-panel">
-      <div class="dev-test-header">
-        <div class="dev-test-title">👑 ${isFr ? 'Panneau Administrateur' : 'Admin Panel'}</div>
-        <button type="button" class="dev-test-close" id="dev-test-close" aria-label="Fermer">✕</button>
-      </div>
-      <div class="dev-test-disclaimer">
-        ⚡ <strong>${isFr ? 'Espace Administrateur :' : 'Administrator Area:'}</strong> ${isFr ? 'Choisissez un trésor à tester pour le Mode Normal ou le Mode Difficile. <em>Les autres joueurs voient toujours le vrai défi du jour.</em>' : 'Choose a loot to test for Normal or Hard Mode. <em>Other players still see the real daily challenge.</em>'}
-      </div>
-
-      <div class="dev-test-form-group">
-        <label class="dev-test-label">${isFr ? 'Niveau de difficulté à tester :' : 'Difficulty to test:'}</label>
-        <div style="display:flex; gap:0.5rem; margin-top:0.3rem;">
-          <button type="button" class="dev-test-mode-choice ${currentDifficulty === 'normal' ? 'active' : ''}" id="dev-test-mode-choice-normal" style="flex:1; padding:0.4rem; border-radius:4px; font-size:0.78rem; font-weight:700; cursor:pointer; background:${currentDifficulty === 'normal' ? 'rgba(0,210,223,0.3)' : 'rgba(255,255,255,0.06)'}; border:1px solid ${currentDifficulty === 'normal' ? '#00d2df' : 'rgba(255,255,255,0.15)'}; color:#fff;">
-            ✨ Mode Normal
-          </button>
-          <button type="button" class="dev-test-mode-choice ${currentDifficulty === 'hard' ? 'active' : ''}" id="dev-test-mode-choice-hard" style="flex:1; padding:0.4rem; border-radius:4px; font-size:0.78rem; font-weight:700; cursor:pointer; background:${currentDifficulty === 'hard' ? 'rgba(239,68,68,0.3)' : 'rgba(255,255,255,0.06)'}; border:1px solid ${currentDifficulty === 'hard' ? '#ef4444' : 'rgba(255,255,255,0.15)'}; color:#fff;">
-            💀 Mode Difficile
-          </button>
-        </div>
-      </div>
-
-      <div class="dev-test-form-group">
-        <label class="dev-test-label" for="dev-test-select">${isFr ? `Choisir un Trésor (${LOOTS.length} dispo) :` : `Choose Treasure (${LOOTS.length} available):`}</label>
-        <select class="dev-test-select" id="dev-test-select"></select>
-      </div>
-
-      <div class="dev-test-actions">
-        <button type="button" class="dev-test-btn dev-test-btn-apply" id="dev-test-apply-btn">
-          🎯 ${isFr ? 'Charger cette Silhouette' : 'Load this Silhouette'}
-        </button>
-        <button type="button" class="dev-test-btn" id="dev-test-random-btn" style="background: linear-gradient(135deg, #8b5cf6, #6366f1); color: #fff; font-weight: 700;">
-          🎲 ${isFr ? 'Loot Aléatoire' : 'Random Loot'}
-        </button>
-        <button type="button" class="dev-test-btn dev-test-btn-reset" id="dev-test-reset-btn">
-          🔄 ${isFr ? 'Revenir au Défi du Jour' : 'Return to Daily'}
-        </button>
-      </div>
-    </div>
-  `;
-  document.body.appendChild(widget);
-
-  let targetTestDifficulty = currentDifficulty;
-  const btnChoiceNorm = document.getElementById('dev-test-mode-choice-normal');
-  const btnChoiceHard = document.getElementById('dev-test-mode-choice-hard');
-
-  const updateDifficultyChoiceUI = () => {
-    if (btnChoiceNorm) {
-      const active = targetTestDifficulty === 'normal';
-      btnChoiceNorm.style.background = active ? 'rgba(0,210,223,0.3)' : 'rgba(255,255,255,0.06)';
-      btnChoiceNorm.style.borderColor = active ? '#00d2df' : 'rgba(255,255,255,0.15)';
-    }
-    if (btnChoiceHard) {
-      const active = targetTestDifficulty === 'hard';
-      btnChoiceHard.style.background = active ? 'rgba(239,68,68,0.3)' : 'rgba(255,255,255,0.06)';
-      btnChoiceHard.style.borderColor = active ? '#ef4444' : 'rgba(255,255,255,0.15)';
-    }
-  };
-
-  btnChoiceNorm?.addEventListener('click', () => {
-    targetTestDifficulty = 'normal';
-    updateDifficultyChoiceUI();
-    if (modeStates.normal.target) select.value = modeStates.normal.target.id;
-  });
-
-  btnChoiceHard?.addEventListener('click', () => {
-    targetTestDifficulty = 'hard';
-    updateDifficultyChoiceUI();
-    if (modeStates.hard.target) select.value = modeStates.hard.target.id;
-  });
-
-  const select = document.getElementById('dev-test-select');
-  const categories = [...new Set(LOOTS.map(l => l.category))];
-  categories.forEach(cat => {
-    const group = document.createElement('optgroup');
-    group.label = `--- ${cat.toUpperCase()}S ---`;
-    const items = LOOTS.filter(l => l.category === cat);
-    items.forEach(item => {
-      const opt = document.createElement('option');
-      opt.value = item.id;
-      opt.textContent = `${item.emoji || '📦'} ${item.name} (~${item.baseValue} 🪙)`;
-      if (gameState.target && gameState.target.id === item.id) {
-        opt.selected = true;
-      }
-      group.appendChild(opt);
-    });
-    select.appendChild(group);
-  });
-
-  const toggleBtn = document.getElementById('dev-test-toggle-btn');
-  const panel = document.getElementById('dev-test-panel');
-  const closeBtn = document.getElementById('dev-test-close');
-
-  toggleBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    panel.classList.toggle('open');
-  });
-
-  closeBtn.addEventListener('click', () => {
-    panel.classList.remove('open');
-  });
-
-  document.addEventListener('click', (e) => {
-    if (!widget.contains(e.target)) {
-      panel.classList.remove('open');
-    }
-  });
-
-  document.getElementById('dev-test-apply-btn').addEventListener('click', () => {
-    const chosenId = select.value;
-    if (targetTestDifficulty === 'hard') {
-      sessionStorage.setItem('sotdle_test_loot_hard_id', chosenId);
-    } else {
-      sessionStorage.setItem('sotdle_test_loot_normal_id', chosenId);
-    }
-    Storage.remove(`sotdle_silhouette_test_${targetTestDifficulty}_${chosenId}`);
-    const url = new URL(window.location.href);
-    url.searchParams.set(targetTestDifficulty === 'hard' ? 'test_hard' : 'test_normal', chosenId);
-    window.location.href = url.toString();
-  });
-
-  document.getElementById('dev-test-random-btn').addEventListener('click', () => {
-    const rand = LOOTS[Math.floor(Math.random() * LOOTS.length)];
-    if (targetTestDifficulty === 'hard') {
-      sessionStorage.setItem('sotdle_test_loot_hard_id', String(rand.id));
-    } else {
-      sessionStorage.setItem('sotdle_test_loot_normal_id', String(rand.id));
-    }
-    Storage.remove(`sotdle_silhouette_test_${targetTestDifficulty}_${rand.id}`);
-    const url = new URL(window.location.href);
-    url.searchParams.set(targetTestDifficulty === 'hard' ? 'test_hard' : 'test_normal', String(rand.id));
-    window.location.href = url.toString();
-  });
-
-  document.getElementById('dev-test-reset-btn').addEventListener('click', () => {
-    sessionStorage.removeItem('sotdle_test_loot_id');
-    sessionStorage.removeItem('sotdle_test_loot_normal_id');
-    sessionStorage.removeItem('sotdle_test_loot_hard_id');
-    try {
-      const keys = Object.keys(sessionStorage);
-      keys.forEach(k => {
-        if (k.startsWith('sotdle_counted_silhouette_test_')) sessionStorage.removeItem(k);
-      });
-    } catch (e) {}
-    const url = new URL(window.location.href);
-    url.searchParams.delete('test');
-    url.searchParams.delete('loot');
-    url.searchParams.delete('test_normal');
-    url.searchParams.delete('loot_normal');
-    url.searchParams.delete('test_hard');
-    url.searchParams.delete('loot_hard');
-    window.location.href = url.pathname;
-  });
-}
 
 // ==========================================================
 // LOGIQUE DU JEU & ÉTAT
@@ -617,10 +339,6 @@ async function initTestModeWidget() {
 
 function getStorageKeyForMode(mode) {
   const today = getTodayString();
-  const testLoot = getActiveTestLoot(mode);
-  if (testLoot) {
-    return `sotdle_silhouette_test_${mode}_${testLoot.id}`;
-  }
   return mode === 'hard'
     ? `sotdle_silhouette_hard_${today}`
     : `sotdle_silhouette_normal_${today}`;
@@ -628,29 +346,15 @@ function getStorageKeyForMode(mode) {
 
 function initGame() {
   const today = getTodayString();
-  const testNormal = getActiveTestLoot('normal');
-  const testHard = getActiveTestLoot('hard');
 
   // Initialisation des deux cibles quotidiennes (silhouettes indépendantes pour Normal et Difficile)
-  if (testNormal) {
-    modeStates.normal.target = testNormal;
-    modeStates.normal.isTestMode = true;
-  } else {
-    modeStates.normal.target = typeof getDailyLootNormal === 'function'
-      ? getDailyLootNormal()
-      : (typeof getDailyLoot === 'function' ? getDailyLoot(0, 'normal') : (typeof LOOTS !== 'undefined' ? LOOTS[0] : null));
-    modeStates.normal.isTestMode = false;
-  }
+  modeStates.normal.target = typeof getDailyLootNormal === 'function'
+    ? getDailyLootNormal()
+    : (typeof getDailyLoot === 'function' ? getDailyLoot(0, 'normal') : (typeof LOOTS !== 'undefined' ? LOOTS[0] : null));
 
-  if (testHard) {
-    modeStates.hard.target = testHard;
-    modeStates.hard.isTestMode = true;
-  } else {
-    modeStates.hard.target = typeof getDailyLootHard === 'function'
-      ? getDailyLootHard()
-      : (typeof getDailyLoot === 'function' ? getDailyLoot(0, 'hard') : (typeof LOOTS !== 'undefined' ? (LOOTS[1] || LOOTS[0]) : null));
-    modeStates.hard.isTestMode = false;
-  }
+  modeStates.hard.target = typeof getDailyLootHard === 'function'
+    ? getDailyLootHard()
+    : (typeof getDailyLoot === 'function' ? getDailyLoot(0, 'hard') : (typeof LOOTS !== 'undefined' ? (LOOTS[1] || LOOTS[0]) : null));
 
   // Chargement des deux états de jeu indépendants (Normal et Difficile)
   ['normal', 'hard'].forEach(mode => {
@@ -659,11 +363,11 @@ function initGame() {
     const state = modeStates[mode];
 
     // Rétrocompatibilité pour le mode normal si déjà joué sous l'ancien préfixe
-    if (!saved && mode === 'normal' && !state.isTestMode) {
+    if (!saved && mode === 'normal') {
       saved = Storage.getJSON(`${SILHOUETTE_STORAGE_PREFIX}${today}`);
     }
 
-    if (saved && (state.isTestMode || saved.date === today)) {
+    if (saved && saved.date === today) {
       state.guesses = saved.guesses || [];
       state.gameOver = Boolean(saved.gameOver || saved.won);
       state.won = Boolean(saved.won);
@@ -683,8 +387,6 @@ function initGame() {
   // Associer gameState à la difficulté active
   gameState = modeStates[currentDifficulty];
 
-  renderTestBanner(gameState.target);
-
   // Rendu de la silhouette sur le Canvas anti-triche
   renderSilhouetteCanvas(gameState.target, gameState.won);
 
@@ -696,7 +398,7 @@ function initGame() {
   // Si déjà résolu, afficher la bannière et réinitialiser les boutons
   if (gameState.gameOver) {
     applyGameOverUI();
-    if (gameState.won && !gameState.isTestMode) {
+    if (gameState.won) {
       recordRealDailyLootWin();
     }
   } else {
@@ -706,11 +408,12 @@ function initGame() {
   // Bouton revoir le résultat
   const reopenBtn = document.getElementById('reopen-result-btn');
   if (reopenBtn) {
-    reopenBtn.addEventListener('click', () => showWinModal());
+    reopenBtn.onclick = () => {
+      if (gameState && gameState.won) {
+        showWinModal(currentDifficulty);
+      }
+    };
   }
-
-  // Initialiser le widget de test flottant
-  initTestModeWidget();
 }
 
 function saveGameState() {
@@ -731,7 +434,7 @@ function saveGameState() {
   Storage.setJSON(storageKey, payload);
 
   // Pour le mode normal, synchroniser aussi la clé legacy
-  if (currentDifficulty === 'normal' && !state.isTestMode) {
+  if (currentDifficulty === 'normal') {
     Storage.setJSON(`${SILHOUETTE_STORAGE_PREFIX}${today}`, payload);
   }
 
@@ -973,12 +676,20 @@ function renderVectorSilhouette(ctx, category, w, h) {
     ctx.moveTo(cx, cy - 70);
     ctx.quadraticCurveTo(cx + 25, cy - 95, cx + 15, cy - 110);
     ctx.stroke();
+
+  } else {
+    // Curiosité, Chasse & Pêche ou trésor divers
+    ctx.beginPath();
+    ctx.arc(cx, cy - 10, 60, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.roundRect(cx - 50, cy + 30, 100, 35, 6);
+    ctx.fill();
   }
 
   ctx.restore();
 }
 
-/**
 /**
  * Dessin procédural élégant de trésor doré (sans emoji brut)
  */
@@ -1043,11 +754,190 @@ function renderProceduralColorLoot(ctx, loot, w, h) {
 }
 
 // ==========================================================
-// BARRE DE RECHERCHE AVEC AUTO-COMPLÉTION
 // ==========================================================
+// BARRE DE RECHERCHE AVEC AUTO-COMPLÉTION & CORRESPONDANCE INTELLIGENTE
+// ==========================================================
+
+function normalizeSearchText(str) {
+  if (!str) return '';
+  return String(str)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/['’\-]/g, ' ')
+    .replace(/[^a-z0-9 ]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function getLevenshteinDistance(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+
+  const row = [];
+  for (let j = 0; j <= a.length; j++) row[j] = j;
+
+  for (let i = 1; i <= b.length; i++) {
+    let prev = i;
+    for (let j = 1; j <= a.length; j++) {
+      let val;
+      if (b.charAt(i - 1) === a.charAt(j - 1)) {
+        val = row[j - 1];
+      } else {
+        val = Math.min(row[j - 1] + 1, prev + 1, row[j] + 1);
+      }
+      row[j - 1] = prev;
+      prev = val;
+    }
+    row[a.length] = prev;
+  }
+  return row[a.length];
+}
+
+function scoreCandidateName(queryNorm, name) {
+  if (!name || !queryNorm) return 0;
+  const candNorm = normalizeSearchText(name);
+  if (!candNorm) return 0;
+
+  // 1. Correspondance exacte
+  if (candNorm === queryNorm) return 10000;
+
+  // 2. Débute exactement par la requête
+  if (candNorm.startsWith(queryNorm)) {
+    return 6000 - (candNorm.length - queryNorm.length) * 10;
+  }
+
+  const words = candNorm.split(' ');
+
+  // 3. Un mot correspond exactement à la requête
+  if (words.some(w => w === queryNorm)) {
+    return 5000 - (candNorm.length - queryNorm.length) * 10;
+  }
+
+  // 4. Si la requête contient plusieurs mots, vérifier qu'ils sont tous présents
+  const queryWords = queryNorm.split(' ').filter(Boolean);
+  if (queryWords.length > 1) {
+    const allWordsPresent = queryWords.every(qw => words.some(w => w.startsWith(qw) || w === qw) || candNorm.includes(qw));
+    if (allWordsPresent) {
+      return 4500 - (candNorm.length - queryNorm.length) * 10;
+    }
+  }
+
+  // 5. Un mot débute par la requête
+  if (words.some(w => w.startsWith(queryNorm))) {
+    return 4000 - (candNorm.length - queryNorm.length) * 10;
+  }
+
+  // 6. La chaîne contient la requête
+  const idx = candNorm.indexOf(queryNorm);
+  if (idx !== -1) {
+    return 3000 - idx * 20 - (candNorm.length - queryNorm.length) * 10;
+  }
+
+  // 7. Tolérance aux fautes de frappe / Levenshtein
+  if (queryNorm.length >= 3) {
+    let bestDist = 999;
+    for (const w of words) {
+      if (w.length >= 3) {
+        const d = getLevenshteinDistance(queryNorm, w);
+        if (d < bestDist) bestDist = d;
+      }
+    }
+    const fullDist = getLevenshteinDistance(queryNorm, candNorm);
+    if (fullDist < bestDist) bestDist = fullDist;
+
+    const maxAllowed = queryNorm.length <= 4 ? 1 : (queryNorm.length <= 7 ? 2 : 3);
+    if (bestDist <= maxAllowed) {
+      return 1500 - bestDist * 300;
+    }
+  }
+
+  return 0;
+}
+
+function getLootMatchScore(loot, query, isFr) {
+  const qNorm = normalizeSearchText(query);
+  if (!qNorm) return 0;
+
+  let best = 0;
+  const primName = isFr ? loot.name : (loot.englishName || loot.name);
+  const secName = isFr ? (loot.englishName || '') : loot.name;
+
+  const primScore = scoreCandidateName(qNorm, primName);
+  if (primScore > 0) best = Math.max(best, primScore + 50);
+
+  if (secName) {
+    const secScore = scoreCandidateName(qNorm, secName);
+    if (secScore > 0) best = Math.max(best, secScore);
+  }
+
+  const cat = typeof getLocalizedField === 'function' ? getLocalizedField(loot, 'category') : (isFr ? loot.category : (loot.categoryEn || loot.category));
+  if (cat) {
+    const catScore = scoreCandidateName(qNorm, cat);
+    if (catScore > 0) {
+      best = Math.max(best, Math.min(catScore, 2500));
+    }
+  }
+
+  const fac = isFr ? (loot.faction || loot.factionEn) : (loot.factionEn || loot.faction);
+  if (fac) {
+    const facScore = scoreCandidateName(qNorm, fac);
+    if (facScore > 0) {
+      best = Math.max(best, Math.min(facScore, 2400));
+    }
+  }
+
+  return best;
+}
+
+function findClosestLoot(query) {
+  if (!query || typeof LOOTS === 'undefined' || !LOOTS.length) return null;
+  const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
+  const guessedIds = new Set(gameState.guesses.map(g => g.loot.id));
+
+  let bestLoot = null;
+  let bestScore = 0;
+  let fallbackLoot = null;
+  let fallbackScore = 0;
+
+  for (const loot of LOOTS) {
+    const score = getLootMatchScore(loot, query, isFr);
+    if (score > 0) {
+      if (!guessedIds.has(loot.id)) {
+        if (score > bestScore) {
+          bestScore = score;
+          bestLoot = loot;
+        }
+      } else {
+        if (score > fallbackScore) {
+          fallbackScore = score;
+          fallbackLoot = loot;
+        }
+      }
+    }
+  }
+
+  return bestLoot || fallbackLoot;
+}
 
 function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function selectLoot(loot) {
+  selectedLoot = loot;
+  const input = document.getElementById('search-input');
+  const guessBtn = document.getElementById('guess-btn');
+  const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
+
+  if (input) {
+    input.value = isFr ? loot.name : (loot.englishName || loot.name);
+    input.classList.add('has-value');
+  }
+
+  if (guessBtn) guessBtn.disabled = false;
+  hideSuggestions();
 }
 
 function initSearch() {
@@ -1061,7 +951,7 @@ function initSearch() {
   input.addEventListener('input', () => {
     const q = input.value.trim();
     selectedLoot = null;
-    guessBtn.disabled = true;
+    if (guessBtn) guessBtn.disabled = q.length === 0;
     input.classList.toggle('has-value', q.length > 0);
 
     if (q.length < 1 || gameState.gameOver) {
@@ -1072,24 +962,57 @@ function initSearch() {
   });
 
   input.addEventListener('keydown', (e) => {
-    const items = suggestions.querySelectorAll('.suggestion-item:not(.already-guessed)');
-    if (!items.length) return;
+    if (gameState.gameOver) return;
+
+    const items = suggestions ? suggestions.querySelectorAll('.suggestion-item:not(.already-guessed)') : [];
 
     if (e.key === 'ArrowDown') {
+      if (!items.length) return;
       e.preventDefault();
       currentHighlightIndex = Math.min(currentHighlightIndex + 1, items.length - 1);
       updateHighlight(items);
     } else if (e.key === 'ArrowUp') {
+      if (!items.length) return;
       e.preventDefault();
       currentHighlightIndex = Math.max(currentHighlightIndex - 1, -1);
       updateHighlight(items);
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      if (currentHighlightIndex >= 0 && items[currentHighlightIndex]) {
-        items[currentHighlightIndex].click();
-      } else if (selectedLoot) {
+
+      // 1. Si un élément est surligné au clavier dans les suggestions
+      if (currentHighlightIndex >= 0 && items[currentHighlightIndex] && items[currentHighlightIndex]._loot) {
+        selectLoot(items[currentHighlightIndex]._loot);
         handleGuess();
+        return;
       }
+
+      // 2. Si un loot est déjà sélectionné
+      if (selectedLoot) {
+        handleGuess();
+        return;
+      }
+
+      // 3. Sinon, chercher directement le trésor qui ressemble le plus à ce qui est écrit
+      const q = input.value.trim();
+      if (!q) return;
+
+      const bestLoot = findClosestLoot(q);
+      const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
+
+      if (!bestLoot) {
+        showToast(isFr ? 'Aucun trésor correspondant trouvé' : 'No matching treasure found');
+        return;
+      }
+
+      const isAlready = gameState.guesses.some(g => g.loot.id === bestLoot.id);
+      if (isAlready) {
+        showToast(isFr ? 'Ce trésor a déjà été deviné !' : 'This treasure has already been guessed!');
+        return;
+      }
+
+      // Sélectionner et valider immédiatement la devinette !
+      selectLoot(bestLoot);
+      handleGuess();
     } else if (e.key === 'Escape') {
       hideSuggestions();
     }
@@ -1099,13 +1022,26 @@ function initSearch() {
     input.value = '';
     input.classList.remove('has-value');
     selectedLoot = null;
-    guessBtn.disabled = true;
+    if (guessBtn) guessBtn.disabled = true;
     hideSuggestions();
     input.focus();
   });
 
   guessBtn.addEventListener('click', () => {
-    if (selectedLoot && !gameState.gameOver) {
+    if (gameState.gameOver) return;
+    if (!selectedLoot && input.value.trim()) {
+      const best = findClosestLoot(input.value.trim());
+      if (best) {
+        const isAlready = gameState.guesses.some(g => g.loot.id === best.id);
+        if (isAlready) {
+          const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
+          showToast(isFr ? 'Ce trésor a déjà été deviné !' : 'This treasure has already been guessed!');
+          return;
+        }
+        selectLoot(best);
+      }
+    }
+    if (selectedLoot) {
       handleGuess();
     }
   });
@@ -1121,50 +1057,47 @@ function initSearch() {
 function showSuggestions(query) {
   const list  = document.getElementById('suggestions-list');
   const input = document.getElementById('search-input');
-  const guessBtn = document.getElementById('guess-btn');
   if (!list) return;
 
-  const q = query.toLowerCase();
   const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
   const guessedIds = new Set(gameState.guesses.map(g => g.loot.id));
 
-  // Filtrer les loots contenant la recherche (nom FR, nom EN ou catégorie)
-  const matches = LOOTS.filter(l =>
-    (l.name && l.name.toLowerCase().includes(q)) ||
-    (l.englishName && l.englishName.toLowerCase().includes(q)) ||
-    (l.category && l.category.toLowerCase().includes(q)) ||
-    (l.categoryEn && l.categoryEn.toLowerCase().includes(q))
-  );
+  // Scorer tous les loots
+  const scored = [];
+  if (typeof LOOTS !== 'undefined' && Array.isArray(LOOTS)) {
+    for (const loot of LOOTS) {
+      const score = getLootMatchScore(loot, query, isFr);
+      if (score > 0) {
+        scored.push({ loot, score });
+      }
+    }
+  }
 
-  if (!matches.length) {
+  if (!scored.length) {
     hideSuggestions();
     return;
   }
 
-  // Trier : correspondances prioritaires selon la langue active
-  matches.sort((a, b) => {
-    const aMain = (isFr ? a.name : (a.englishName || a.name)).toLowerCase();
-    const bMain = (isFr ? b.name : (b.englishName || b.name)).toLowerCase();
-    const getScore = (name) => {
-      if (name.startsWith(q)) return 0;
-      if (name.split(/\s+/).some(w => w.startsWith(q))) return 1;
-      return 2;
-    };
-    const diff = getScore(aMain) - getScore(bMain);
-    if (diff !== 0) return diff;
+  // Trier par score décroissant, puis par ordre alphabétique
+  scored.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    const aMain = (isFr ? a.loot.name : (a.loot.englishName || a.loot.name)).toLowerCase();
+    const bMain = (isFr ? b.loot.name : (b.loot.englishName || b.loot.name)).toLowerCase();
     return aMain.localeCompare(bMain);
   });
 
   list.innerHTML = '';
   currentHighlightIndex = -1;
 
-  matches.slice(0, 10).forEach((loot, i) => {
+  scored.slice(0, 10).forEach((item, i) => {
+    const loot = item.loot;
     const isGuessed = guessedIds.has(loot.id);
     const li = document.createElement('li');
     li.className = 'suggestion-item' + (isGuessed ? ' already-guessed' : '');
     li.setAttribute('role', 'option');
     li.setAttribute('id', `suggestion-${loot.id}`);
     li.setAttribute('aria-selected', 'false');
+    li._loot = loot;
 
     const primaryName = isFr ? loot.name : (loot.englishName || loot.name);
     const secondaryName = isFr ? (loot.englishName || '') : loot.name;
@@ -1187,16 +1120,18 @@ function showSuggestions(query) {
       </div>
     `;
 
-    if (!isGuessed) {
-      li.addEventListener('click', () => {
-        selectedLoot = loot;
-        input.value = primaryName;
-        input.classList.add('has-value');
-        hideSuggestions();
-        if (guessBtn) guessBtn.disabled = false;
-        input.focus();
-      });
-    }
+    li.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+    });
+
+    li.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isGuessed) {
+        showToast(isFr ? 'Ce trésor a déjà été deviné !' : 'This treasure has already been guessed!');
+        return;
+      }
+      selectLoot(loot);
+    });
 
     list.appendChild(li);
   });
@@ -1243,14 +1178,12 @@ function handleGuess() {
   // Comptabiliser la partie jouée au niveau mondial (une seule fois par partie)
   if (!gameState.gameCounted && typeof incrementSupabaseGamesPlayed === 'function') {
     gameState.gameCounted = true;
-    const modeKey = gameState.isTestMode
-      ? `silhouette_test_${currentDifficulty}_${target ? target.id : 'unknown'}`
-      : `silhouette_${currentDifficulty}_${gameState.date || (typeof getTodayString === 'function' ? getTodayString() : 'today')}`;
+    const modeKey = `silhouette_${currentDifficulty}_${gameState.date || (typeof getTodayString === 'function' ? getTodayString() : 'today')}`;
     incrementSupabaseGamesPlayed(modeKey);
   }
 
   // Enregistrer la partie jouée pour le joueur (jusqu'à 3/jour tous modes confondus)
-  if (!gameState.isTestMode && typeof recordUserGamePlayed === 'function') {
+  if (typeof recordUserGamePlayed === 'function') {
     recordUserGamePlayed(`silhouette_${currentDifficulty}`);
   }
 
@@ -1268,7 +1201,7 @@ function handleGuess() {
     gameState.won = true;
     updateStatsOnWin();
     recordRealDailyLootWin();
-    if (!gameState.isTestMode && typeof recordUserGameWin === 'function') {
+    if (typeof recordUserGameWin === 'function') {
       recordUserGameWin(`silhouette_${currentDifficulty}`);
     }
     if (typeof recordGameHistory === 'function') {
@@ -1286,17 +1219,26 @@ function handleGuess() {
     renderSilhouetteCanvas(target, true);
     applyGameOverUI();
     saveGameState();
-    renderAllGuesses();
+    renderAllGuesses(true);
     updateAttemptsCounterUI();
     updateDifficultyTabsBadges();
 
-    // Révélation et fenêtre modale de victoire
-    setTimeout(() => {
-      showWinModal();
-    }, 650);
+    // Révélation et fenêtre modale de victoire (attendre la fin de l'animation lente et cinématographique des tuiles)
+    if (winTimeout) {
+      clearTimeout(winTimeout);
+      winTimeout = null;
+    }
+    const wonDifficulty = currentDifficulty;
+    winTimeout = setTimeout(() => {
+      winTimeout = null;
+      // Ouvrir la modale uniquement si l'utilisateur est toujours sur le mode gagné et que ce mode est bien gagné
+      if (currentDifficulty === wonDifficulty && modeStates[wonDifficulty].won) {
+        showWinModal(wonDifficulty);
+      }
+    }, 4100);
   } else {
     saveGameState();
-    renderAllGuesses();
+    renderAllGuesses(true);
     updateAttemptsCounterUI();
   }
 
@@ -1317,7 +1259,7 @@ function handleGuess() {
 // RENDU DE L'HISTORIQUE DES GUESSES
 // ==========================================================
 
-function renderAllGuesses() {
+function renderAllGuesses(animateLatest = false) {
   const emptyState = document.getElementById('empty-state');
   const easyList = document.getElementById('guesses-list');
   const pureList = document.getElementById('pure-guesses-list');
@@ -1334,16 +1276,22 @@ function renderAllGuesses() {
   const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
 
   if (currentDifficulty === 'normal') {
-    // Mode Normal : Grille détaillée avec indices
+    // Mode Normal : Grille détaillée avec indices (la plus récente en haut)
     if (easyList) {
       easyList.innerHTML = '';
-      gameState.guesses.forEach((guessItem) => {
-        const row = createEasyGuessRow(guessItem.loot, guessItem.comparison);
+      gameState.guesses.forEach((guessItem, idx) => {
+        const isLatest = animateLatest && idx === 0;
+        const row = createEasyGuessRow(guessItem.loot, guessItem.comparison, isLatest);
         easyList.appendChild(row);
       });
+      if (animateLatest && easyList.firstElementChild) {
+        setTimeout(() => {
+          easyList.firstElementChild.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 150);
+      }
     }
   } else {
-    // Mode Difficile : Badges compacts avec miniature du trésor
+    // Mode Difficile : Badges compacts avec miniature du trésor (la plus récente en haut)
     if (pureList) {
       pureList.innerHTML = '';
       gameState.guesses.forEach((guessItem) => {
@@ -1358,23 +1306,28 @@ function renderAllGuesses() {
           pill.style.borderColor = '#22c55e';
           pill.style.color = '#86efac';
           pill.innerHTML = `
-            ${hasImg ? `<img src="${guessItem.loot.image}" alt="" style="width:24px;height:24px;object-fit:contain;vertical-align:middle;margin-right:6px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5));" onerror="if(this.src.endsWith('.webp')){ this.src=this.src.replace('.webp','.png'); } else { this.style.display='none'; }">` : ''}
+            ${hasImg ? `<img src="${guessItem.loot.image}" alt="" style="width:42px;height:42px;object-fit:contain;vertical-align:middle;margin-right:8px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.6));" onerror="if(this.src.endsWith('.webp')){ this.src=this.src.replace('.webp','.png'); } else { this.style.display='none'; }">` : ''}
             <span>👑 ${name}</span> <strong>(${isFr ? 'TROUVÉ !' : 'FOUND!'})</strong>
           `;
         } else {
           pill.innerHTML = `
-            <span style="color:#ef4444; font-weight:bold; margin-right:4px;">❌</span>
-            ${hasImg ? `<img src="${guessItem.loot.image}" alt="" style="width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:6px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5));" onerror="if(this.src.endsWith('.webp')){ this.src=this.src.replace('.webp','.png'); } else { this.style.display='none'; }">` : ''}
+            <span style="color:#ef4444; font-weight:bold; margin-right:6px; font-size:1.1rem;">❌</span>
+            ${hasImg ? `<img src="${guessItem.loot.image}" alt="" style="width:42px;height:42px;object-fit:contain;vertical-align:middle;margin-right:8px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.6));" onerror="if(this.src.endsWith('.webp')){ this.src=this.src.replace('.webp','.png'); } else { this.style.display='none'; }">` : ''}
             <span>${name}</span>
           `;
         }
         pureList.appendChild(pill);
       });
+      if (animateLatest && pureList.firstElementChild) {
+        setTimeout(() => {
+          pureList.firstElementChild.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 150);
+      }
     }
   }
 }
 
-function createEasyGuessRow(loot, comp) {
+function createEasyGuessRow(loot, comp, shouldAnimate = true) {
   const row = document.createElement('div');
   row.className = 'guess-row';
 
@@ -1399,18 +1352,15 @@ function createEasyGuessRow(loot, comp) {
 
   // Colonne 2 : Catégorie
   const catText = typeof getLocalizedField === 'function' ? getLocalizedField(loot, 'category') : (isFr ? loot.category : (loot.categoryEn || loot.category));
-  const catCell = createCell(catText, comp.category.status);
-  catCell.style.animationDelay = '0.05s';
+  const catCell = createCell(catText, comp.category.status, shouldAnimate, 0.00);
 
   // Colonne 3 : Faction
   const factionText = typeof getLocalizedField === 'function' ? getLocalizedField(loot, 'faction') : (isFr ? loot.faction : (loot.factionEn || loot.faction));
-  const factionCell = createCell(factionText, comp.faction.status);
-  factionCell.style.animationDelay = '0.15s';
+  const factionCell = createCell(factionText, comp.faction.status, shouldAnimate, 0.45);
 
   // Colonne 4 : Prix en Or avec Flèche
   const priceCell = document.createElement('div');
-  priceCell.className = `guess-cell flip cell-${comp.baseValue.status}`;
-  priceCell.style.animationDelay = '0.25s';
+  priceCell.className = `guess-cell ${shouldAnimate ? 'flip' : ''} cell-${comp.baseValue.status}`;
   let priceSub = '';
   if (comp.baseValue.direction === 'up') {
     priceSub = `<span class="price-sub up">${isFr ? '⬆️ Plus cher' : '⬆️ Higher'}</span>`;
@@ -1420,27 +1370,40 @@ function createEasyGuessRow(loot, comp) {
     priceSub = `<span class="price-sub exact">${isFr ? '✓ Exact' : '✓ Exact'}</span>`;
   }
   const formattedVal = `${loot.baseValue.toLocaleString(isFr ? 'fr-FR' : 'en-US')} 🪙`;
-  priceCell.innerHTML = `
+
+  const priceFlipper = document.createElement('div');
+  priceFlipper.className = 'cell-flipper';
+  if (shouldAnimate) {
+    priceFlipper.style.animationDelay = '0.90s';
+    const front = document.createElement('div');
+    front.className = 'cell-front';
+    front.innerHTML = '<span class="cell-mystery-dot">?</span>';
+    priceFlipper.appendChild(front);
+  }
+
+  const priceBack = document.createElement('div');
+  priceBack.className = 'cell-back';
+  priceBack.innerHTML = `
     <div>
       <div style="font-weight:700;">${formattedVal}</div>
       ${priceSub}
     </div>
     <span class="cell-status-icon">${comp.baseValue.status === 'correct' ? '✓' : comp.baseValue.status === 'close' ? '~' : '✗'}</span>
   `;
+  priceFlipper.appendChild(priceBack);
+  priceCell.appendChild(priceFlipper);
 
   // Colonne 5 : Cendré (Oui / Non)
   const ashenText = comp.isAshen.value 
     ? (isFr ? 'Cendré 🔥' : 'Ashen 🔥') 
     : (isFr ? 'Standard' : 'Standard');
-  const ashenCell = createCell(ashenText, comp.isAshen.status);
-  ashenCell.style.animationDelay = '0.35s';
+  const ashenCell = createCell(ashenText, comp.isAshen.status, shouldAnimate, 1.35);
 
   // Colonne 6 : Variante de Modèle (Oui / Non)
   const skinText = comp.hasSkinVariant.value
     ? (isFr ? 'Variantes Oui' : 'Variants Yes')
     : (isFr ? 'Modèle Unique' : 'Unique Model');
-  const skinCell = createCell(skinText, comp.hasSkinVariant.status);
-  skinCell.style.animationDelay = '0.45s';
+  const skinCell = createCell(skinText, comp.hasSkinVariant.status, shouldAnimate, 1.80);
 
   row.appendChild(nameCell);
   row.appendChild(catCell);
@@ -1452,13 +1415,30 @@ function createEasyGuessRow(loot, comp) {
   return row;
 }
 
-function createCell(text, status) {
+function createCell(text, status, shouldAnimate = true, delaySec = 0) {
   const cell = document.createElement('div');
-  cell.className = `guess-cell flip cell-${status}`;
-  cell.innerHTML = `
+  cell.className = `guess-cell ${shouldAnimate ? 'flip' : ''} cell-${status}`;
+
+  const flipper = document.createElement('div');
+  flipper.className = 'cell-flipper';
+
+  if (shouldAnimate) {
+    flipper.style.animationDelay = `${delaySec.toFixed(2)}s`;
+    const front = document.createElement('div');
+    front.className = 'cell-front';
+    front.innerHTML = '<span class="cell-mystery-dot">?</span>';
+    flipper.appendChild(front);
+  }
+
+  const back = document.createElement('div');
+  back.className = 'cell-back';
+  back.innerHTML = `
     <span>${text}</span>
     <span class="cell-status-icon">${status === 'correct' ? '✓' : status === 'close' ? '~' : '✗'}</span>
   `;
+  flipper.appendChild(back);
+  cell.appendChild(flipper);
+
   return cell;
 }
 
@@ -1536,8 +1516,6 @@ function saveStats(stats) {
 }
 
 function updateStatsOnWin() {
-  if (gameState.isTestMode) return; // Mode test : ne pas altérer les stats réelles
-
   const today = getTodayString();
   const countedKey = `sotdle_silhouette_stat_counted_${currentDifficulty}_${today}`;
   if (Storage.get(countedKey) === 'true') return;
@@ -1565,7 +1543,6 @@ function updateStatsOnWin() {
 }
 
 async function syncSupabaseScore(stats) {
-  if (gameState.isTestMode) return;
   const authUser = typeof getSupabaseAuthUser === 'function' ? await getSupabaseAuthUser() : null;
   const storedPseudo = typeof getStoredPiratePseudo === 'function' ? getStoredPiratePseudo() : '';
   const pseudo = authUser?.displayName || storedPseudo;
@@ -1606,13 +1583,6 @@ async function refreshDailySolvers() {
 }
 
 async function recordRealDailyLootWin() {
-  if (gameState.isTestMode) {
-    gameState.solverRank = 1;
-    updateSolversUI(dailySolversCount, 1);
-    showToast("🧪 Mode Test : Victoire test validée ! (Non enregistrée en ligne)");
-    return 1;
-  }
-
   const today = getTodayString();
   const sentKey = `sotdle_silhouette_${currentDifficulty}_sent_${today}`;
   const rankKey = `sotdle_silhouette_${currentDifficulty}_rank_${today}`;
@@ -1690,16 +1660,21 @@ function formatOrdinal(n) {
 // FENÊTRE MODALE DE VICTOIRE (RESULT OVERLAY)
 // ==========================================================
 
-function showWinModal() {
+function showWinModal(mode = currentDifficulty) {
+  const targetMode = (mode === 'hard' || mode === 'normal') ? mode : currentDifficulty;
+  const state = modeStates[targetMode];
+  // Protection absolue : ne jamais afficher la modale si le mode ciblé n'a pas été gagné
+  if (!state || !state.won || !state.target) return;
+
   const overlay = document.getElementById('result-overlay');
   const card = document.getElementById('result-card');
   if (!overlay || !card) return;
 
-  const target = gameState.target;
-  const attempts = gameState.guesses.length;
+  const target = state.target;
+  const attempts = state.guesses.length;
   const stats = getStats();
   const sotdleNum = typeof getSotdleLootNumber === 'function' ? getSotdleLootNumber() : 1;
-  const myRank = gameState.solverRank || 1;
+  const myRank = state.solverRank || 1;
   const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
 
   const primaryName = isFr ? target.name : (target.englishName || target.name);
@@ -1709,10 +1684,10 @@ function showWinModal() {
   const descText = isFr ? target.description : (target.descriptionEn || target.description);
 
   // Construction de la grille d'emojis pour le partage
-  const shareGrid = generateShareGrid();
+  const shareGrid = generateShareGrid(targetMode);
 
   // Détection du statut des autres modes (2 jeux en 1 pour Silhouette)
-  const isHardMode = currentDifficulty === 'hard';
+  const isHardMode = targetMode === 'hard';
   const otherSilhModeWon = isHardMode ? modeStates.normal.won : modeStates.hard.won;
   const otherSilhModeName = isHardMode ? (isFr ? 'Mode Silhouette Normal' : 'Normal Silhouette Mode') : (isFr ? 'Mode Silhouette Difficile' : 'Hard Silhouette Mode');
   const otherSilhModeDesc = isHardMode 
@@ -1806,7 +1781,7 @@ function showWinModal() {
           <span class="result-char-fallback-emoji" style="display:none;" aria-hidden="true">${target.emoji || '👑'}</span>
         </div>
         <div class="result-answer-details">
-          <div class="result-answer-label">${isFr ? `Trésor du jour • Mode Silhouette ${currentDifficulty === 'hard' ? 'Difficile' : 'Normal'} #${sotdleNum}` : `Treasure of the Day • Silhouette Mode ${currentDifficulty === 'hard' ? 'Hard' : 'Normal'} #${sotdleNum}`}</div>
+          <div class="result-answer-label">${isFr ? `Trésor du jour • Mode Silhouette ${targetMode === 'hard' ? 'Difficile' : 'Normal'} #${sotdleNum}` : `Treasure of the Day • Silhouette Mode ${targetMode === 'hard' ? 'Hard' : 'Normal'} #${sotdleNum}`}</div>
           <div class="result-answer-name" style="color: var(--gold-bright);">${primaryName}</div>
           <div class="result-answer-sub">${catText} • ${isFr ? 'Faction :' : 'Faction:'} <strong>${factionText}</strong></div>
           <div class="result-answer-sub" style="color: #fef08a; font-weight: 700;">${isFr ? `Valeur : ~${target.baseValue.toLocaleString('fr-FR')} Pièces d'Or 🪙` : `Value: ~${target.baseValue.toLocaleString('en-US')} Gold Coins 🪙`}</div>
@@ -1852,7 +1827,7 @@ function showWinModal() {
     <!-- Carte Profil Pirate & Classement -->
     ${typeof getResultPirateCardHtml === 'function' ? getResultPirateCardHtml(isFr, 'modal') : ''}
 
-    <!-- Actions de partage (Alignées sur le Mode Classique sans bouton Twitter) -->
+    <!-- Actions de partage -->
     <div class="result-actions">
       <button class="result-btn result-btn-share" id="btn-share-result">
         📋 ${isFr ? 'Copier résultat' : 'Copy result'}
@@ -1875,35 +1850,35 @@ function showWinModal() {
   // Écouteurs de fermeture
   const closeBtn = document.getElementById('modal-corner-close');
   if (closeBtn) {
-    closeBtn.addEventListener('click', () => closeWinModal());
+    closeBtn.onclick = () => closeWinModal();
   }
 
   const continueBtn = document.getElementById('close-overlay-btn');
   if (continueBtn) {
-    continueBtn.addEventListener('click', () => closeWinModal());
+    continueBtn.onclick = () => closeWinModal();
   }
 
   const switchOtherBtn = document.getElementById('btn-switch-to-other-mode');
   if (switchOtherBtn) {
-    switchOtherBtn.addEventListener('click', () => {
-      const targetMode = switchOtherBtn.getAttribute('data-target-mode');
+    switchOtherBtn.onclick = () => {
+      const nextMode = switchOtherBtn.getAttribute('data-target-mode');
       closeWinModal();
-      if (targetMode) {
-        setDifficulty(targetMode);
+      if (nextMode) {
+        setDifficulty(nextMode);
       }
-    });
+    };
   }
 
   const shareBtn = document.getElementById('btn-share-result');
   if (shareBtn) {
-    shareBtn.addEventListener('click', () => {
-      copyShareText();
-    });
+    shareBtn.onclick = () => {
+      copyShareText(targetMode);
+    };
   }
 
-  overlay.addEventListener('click', (e) => {
+  overlay.onclick = (e) => {
     if (e.target === overlay) closeWinModal();
-  });
+  };
 }
 
 function closeWinModal() {
@@ -1914,17 +1889,18 @@ function closeWinModal() {
   }
 }
 
-function generateShareGrid() {
-  const sotdleNum = typeof getSotdleLootNumber === 'function' ? getSotdleLootNumber() : 1;
-  const attempts = gameState.guesses.length;
+function generateShareGrid(mode = currentDifficulty) {
+  const targetMode = (mode === 'hard' || mode === 'normal') ? mode : currentDifficulty;
+  const state = modeStates[targetMode];
+  if (!state) return '';
   let rows = [];
 
-  const displayGuesses = [...gameState.guesses].reverse();
+  const displayGuesses = [...state.guesses].reverse();
 
-  if (currentDifficulty === 'hard') {
+  if (targetMode === 'hard') {
     let line = '';
     displayGuesses.forEach((g, idx) => {
-      const isWin = g.loot.id === gameState.target.id;
+      const isWin = g.loot.id === state.target.id;
       line += isWin ? '🟩' : '🟥';
       if ((idx + 1) % 6 === 0 && idx < displayGuesses.length - 1) {
         rows.push(line);
@@ -1957,13 +1933,16 @@ function generateShareGrid() {
   return rows.join('\n');
 }
 
-function getShareText() {
+function getShareText(mode = currentDifficulty) {
+  const targetMode = (mode === 'hard' || mode === 'normal') ? mode : currentDifficulty;
+  const state = modeStates[targetMode];
+  if (!state) return '';
   const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
   const sotdleNum = typeof getSotdleLootNumber === 'function' ? getSotdleLootNumber() : 1;
-  const attempts = gameState.guesses.length;
-  const myRank = gameState.solverRank || 1;
-  const grid = generateShareGrid();
-  const diffLabel = currentDifficulty === 'hard' ? (isFr ? 'Difficile 💀' : 'Hard 💀') : (isFr ? 'Normal ✨' : 'Normal ✨');
+  const attempts = state.guesses.length;
+  const myRank = state.solverRank || 1;
+  const grid = generateShareGrid(targetMode);
+  const diffLabel = targetMode === 'hard' ? (isFr ? 'Difficile 💀' : 'Hard 💀') : (isFr ? 'Normal ✨' : 'Normal ✨');
   if (isFr) {
     return `💎 Sotdle Silhouette (${diffLabel}) #${sotdleNum} (${attempts} essai${attempts > 1 ? 's' : ''}) • Rang #${myRank}\n\n${grid}\n\nTrouve le butin sur https://sotdle.com`;
   } else {
@@ -1971,9 +1950,9 @@ function getShareText() {
   }
 }
 
-function copyShareText() {
+function copyShareText(mode = currentDifficulty) {
   const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
-  const text = getShareText();
+  const text = getShareText(mode);
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => {
       showToast(isFr ? 'Résultat copié dans le presse-papiers ! 🏴‍☠️' : 'Result copied to clipboard! 🏴‍☠️');
@@ -2005,43 +1984,13 @@ function fallbackCopy(text) {
 // ==========================================================
 
 function initYesterdayCard() {
-  const sotdleNum = typeof getSotdleLootNumber === 'function' ? getSotdleLootNumber() : 1;
+  const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
   const card = document.getElementById('yesterday-card');
   const toggleBtn = document.getElementById('yesterday-toggle-btn');
   const drawer = document.getElementById('yesterday-drawer');
   const actionText = document.getElementById('yesterday-action-text');
-  const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
-
-  // Si c'est le Jour 1 du Mode Silhouette (aujourd'hui)
-  if (sotdleNum <= 1) {
-    const nameBtn = document.getElementById('yesterday-loot-name');
-    if (nameBtn) nameBtn.textContent = isFr ? 'Premier jour du Mode Silhouette ! 🎉' : 'First day of Silhouette Mode! 🎉';
-    if (actionText) actionText.textContent = isFr ? 'Lancement' : 'Launch';
-
-    if (drawer) {
-      drawer.innerHTML = `
-        <div style="text-align: center; padding: 0.6rem 0.5rem; color: var(--gold-bright); font-family: var(--font-heading); font-size: 0.88rem; line-height: 1.5;">
-          ${isFr ? `💎 Bienvenue pirate ! Aujourd'hui marque le tout premier jour officiel du Mode Silhouette (Défi #1).<br/>
-          <span style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-body);">Le trésor d'hier et sa valeur apparaîtront ici dès demain à minuit (UTC+2) !</span>` : `💎 Welcome pirate! Today marks the very first official day of Silhouette Mode (Challenge #1).<br/>
-          <span style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-body);">Yesterday's treasure and value will appear here starting tomorrow at midnight (UTC+2)!</span>`}
-        </div>
-      `;
-    }
-
-    if (toggleBtn && drawer && card) {
-      toggleBtn.onclick = () => {
-        const isOpen = drawer.style.display === 'block';
-        drawer.style.display = isOpen ? 'none' : 'block';
-        card.classList.toggle('open', !isOpen);
-        toggleBtn.setAttribute('aria-expanded', String(!isOpen));
-        if (actionText) actionText.textContent = isOpen ? (isFr ? 'Masquer' : 'Hide') : (isFr ? 'Lancement' : 'Launch');
-      };
-    }
-    return;
-  }
-
-  const yesterday = typeof getYesterdayLoot === 'function' ? getYesterdayLoot(currentDifficulty) : null;
-  if (!yesterday) return;
+  const tagEl = card ? card.querySelector('.yesterday-tag') : null;
+  const prefixEl = card ? card.querySelector('[data-i18n="yesterday_loot_prefix"]') : null;
 
   const nameBtn = document.getElementById('yesterday-loot-name');
   const fullEl = document.getElementById('yesterday-full-name');
@@ -2053,10 +2002,23 @@ function initYesterdayCard() {
   const imgEl = document.getElementById('yesterday-loot-img');
   const fallbackEl = document.getElementById('yesterday-loot-fallback');
 
+  const diffName = currentDifficulty === 'hard' 
+    ? (isFr ? 'Difficile' : 'Hard') 
+    : (isFr ? 'Normal' : 'Normal');
+
+  const yesterday = typeof getYesterdayLoot === 'function' ? getYesterdayLoot(currentDifficulty) : null;
+  if (!yesterday) return;
+
   const primaryName = isFr ? yesterday.name : (yesterday.englishName || yesterday.name);
   const catText = typeof getLocalizedField === 'function' ? getLocalizedField(yesterday, 'category') : (isFr ? yesterday.category : (yesterday.categoryEn || yesterday.category));
   const factionText = typeof getLocalizedField === 'function' ? getLocalizedField(yesterday, 'faction') : (isFr ? yesterday.faction : (yesterday.factionEn || yesterday.faction));
 
+  if (tagEl) {
+    tagEl.textContent = isFr ? `📜 HIER (${diffName.toUpperCase()})` : `📜 YESTERDAY (${diffName.toUpperCase()})`;
+  }
+  if (prefixEl) {
+    prefixEl.textContent = isFr ? `Trésor d'hier (${diffName}) :` : `Yesterday's loot (${diffName}):`;
+  }
   if (nameBtn) nameBtn.textContent = primaryName;
   if (fullEl) fullEl.textContent = primaryName;
   if (catEl) catEl.textContent = catText;
@@ -2064,34 +2026,54 @@ function initYesterdayCard() {
   if (valEl) valEl.textContent = `~${yesterday.baseValue.toLocaleString(isFr ? 'fr-FR' : 'en-US')} 🪙`;
   if (ashenEl) ashenEl.textContent = yesterday.isAshen ? (isFr ? 'Oui 🔥' : 'Yes 🔥') : (isFr ? 'Non' : 'No');
   if (skinEl) skinEl.textContent = yesterday.hasSkinVariant ? (isFr ? 'Oui 🎨' : 'Yes 🎨') : (isFr ? 'Non' : 'No');
+  if (fallbackEl) fallbackEl.textContent = yesterday.emoji || '👑';
 
-  // Écouteur accordéon avec chargement différé (lazy-load) de l'illustration d'hier
-  // Garantit qu'absolument AUCUNE image de loot n'est demandée au chargement initial dans l'onglet Réseau F12
-  if (fallbackEl) {
-    fallbackEl.textContent = yesterday.emoji || '👑';
+  // Helper pour afficher l'image du loot d'hier avec gestion propre des erreurs et webp/png
+  const loadYesterdayImage = () => {
+    if (!imgEl || !yesterday.image) return;
+    imgEl.src = yesterday.image;
+    imgEl.alt = primaryName;
+    imgEl.style.display = 'block';
+    if (fallbackEl) fallbackEl.style.display = 'none';
+    imgEl.onerror = () => {
+      if (imgEl.src && imgEl.src.endsWith('.webp')) {
+        imgEl.src = imgEl.src.replace('.webp', '.png');
+      } else {
+        imgEl.style.display = 'none';
+        if (fallbackEl) {
+          fallbackEl.style.display = 'flex';
+          fallbackEl.textContent = yesterday.emoji || '👑';
+        }
+      }
+    };
+  };
+
+  // Si le tiroir est déjà ouvert (changement de difficulté ou de langue), actualiser l'image immédiatement
+  const isDrawerOpen = drawer && drawer.style.display === 'block';
+  if (isDrawerOpen) {
+    loadYesterdayImage();
+  } else if (imgEl) {
+    // Si fermé, réinitialiser la source pour recharger proprement à l'ouverture
+    imgEl.removeAttribute('src');
+    imgEl.style.display = 'none';
+    if (fallbackEl) fallbackEl.style.display = 'flex';
   }
 
   if (toggleBtn && drawer && card) {
     toggleBtn.onclick = () => {
       const isOpen = drawer.style.display === 'block';
-      drawer.style.display = isOpen ? 'none' : 'block';
-      card.classList.toggle('open', !isOpen);
-      toggleBtn.setAttribute('aria-expanded', String(!isOpen));
-      if (actionText) actionText.textContent = isOpen ? (isFr ? 'Masquer la fiche' : 'Hide sheet') : (isFr ? 'Voir la fiche' : 'View sheet');
+      const willOpen = !isOpen;
+      drawer.style.display = willOpen ? 'block' : 'none';
+      card.classList.toggle('open', willOpen);
+      toggleBtn.setAttribute('aria-expanded', String(willOpen));
+      if (actionText) {
+        actionText.textContent = willOpen 
+          ? (isFr ? 'Masquer la fiche' : 'Hide sheet') 
+          : (isFr ? 'Voir la fiche' : 'View sheet');
+      }
 
-      // Chargement de l'image d'hier UNIQUEMENT lorsque l'utilisateur clique pour ouvrir la fiche
-      if (!isOpen && imgEl && yesterday.image && (!imgEl.getAttribute('src') || imgEl.getAttribute('src') === '')) {
-        imgEl.src = yesterday.image;
-        imgEl.alt = primaryName;
-        imgEl.style.display = 'block';
-        if (fallbackEl) fallbackEl.style.display = 'none';
-        imgEl.onerror = () => {
-          imgEl.style.display = 'none';
-          if (fallbackEl) {
-            fallbackEl.style.display = 'flex';
-            fallbackEl.textContent = yesterday.emoji || '👑';
-          }
-        };
+      if (willOpen) {
+        loadYesterdayImage();
       }
     };
   }
@@ -2186,9 +2168,6 @@ window.addEventListener('languagechange', () => {
   try { renderAllGuesses(); } catch (e) {}
   try { initYesterdayCard(); } catch (e) {}
   try { updateSolversUI(dailySolversCount, gameState.solverRank); } catch (e) {}
-  if (gameState.isTestMode && gameState.target) {
-    try { renderTestBanner(gameState.target); } catch (e) {}
-  }
   if (gameState.gameOver) {
     try { applyGameOverUI(); } catch (e) {}
     const overlay = document.getElementById('result-overlay');

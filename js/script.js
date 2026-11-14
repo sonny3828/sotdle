@@ -58,40 +58,7 @@ if (typeof window !== 'undefined' && !window.escapeHtml) {
 // (The legacy 2D ocean wave animation has been removed)
 // ==========================================================
 
-// ==========================================================
-// FLOATING PARTICLES
-// ==========================================================
-(function initParticles() {
-  const container = document.getElementById('particles-container');
-  if (!container) return;
 
-  const count = 20;
-
-  for (let i = 0; i < count; i++) {
-    const p = document.createElement('div');
-    p.className = 'particle';
-
-    const size = Math.random() * 3 + 1;
-    const left = Math.random() * 100;
-    const delay = Math.random() * 10;
-    const duration = 8 + Math.random() * 12;
-
-    // Alternate gold and teal particles
-    const isGold = Math.random() > 0.4;
-    p.style.cssText = `
-      width: ${size}px;
-      height: ${size}px;
-      left: ${left}%;
-      bottom: 0;
-      background: ${isGold ? '#d4af37' : '#00d2df'};
-      box-shadow: 0 0 ${size * 2}px ${isGold ? '#d4af37' : '#00d2df'};
-      animation-delay: ${delay}s;
-      animation-duration: ${duration}s;
-    `;
-
-    container.appendChild(p);
-  }
-})();
 
 // ==========================================================
 // STATISTIQUES RÉELLES DU JOUEUR & COMPTEURS AUTHENTIQUES
@@ -248,253 +215,272 @@ if (typeof window !== 'undefined' && !window.escapeHtml) {
   // ==========================================================
   // CLASSEMENT MULTIJOUEUR UNIFIÉ (PODIUM SYMÉTRIQUE, PARTIES, STREAK, AFFICHAGE CONTEXTUEL)
   // ==========================================================
-  async function loadLeaderboardUI() {
+  let lastLeaderboardData = null;
+
+  function renderLeaderboardFromData(data) {
+    if (!data) return;
+
+    const { top10, userContext, currentName, authUser } = data;
+    const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
+
+    // Détection de l'utilisateur courant
+    const isCurrentUser = (p) => {
+      if (!p) return false;
+      if (p.is_you === true) return true;
+      if (authUser && authUser.id && p.user_id && p.user_id === authUser.id) return true;
+      if (currentName && p.pseudo && p.pseudo.trim().toLowerCase() === currentName.trim().toLowerCase()) return true;
+      return false;
+    };
+
+    // Badges
+    const getAuthBadge = (provider, player) => {
+      let p = (provider || '').toLowerCase();
+
+      // Résolution dynamique intelligente : si guest, compte, email ou vide, analyser l'avatar et indicateurs
+      if (!p || p === 'guest' || p === 'compte' || p === 'email') {
+        const av = (player?.avatar_url || '').toLowerCase();
+        if (av.includes('googleusercontent.com') || av.includes('google')) {
+          p = 'google';
+        } else if (av.includes('discordapp.com') || av.includes('discord.com')) {
+          p = 'discord';
+        } else if (player?.is_verified || player?.user_id) {
+          p = 'compte';
+        }
+      }
+
+      if (p === 'discord') {
+        return `<span class="auth-badge-pill auth-badge-discord" title="${isFr ? 'Compte Discord Vérifié' : 'Verified Discord Account'}">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.893.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.078.078 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+          Discord
+        </span>`;
+      }
+      if (p === 'google') {
+        return `<span class="auth-badge-pill auth-badge-google" title="${isFr ? 'Compte Google Vérifié' : 'Verified Google Account'}">
+          <svg width="11" height="11" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
+          Google
+        </span>`;
+      }
+      if (p === 'compte' || (player && (player.is_verified || player.user_id))) {
+        return `<span class="auth-badge-pill auth-badge-verified" title="${isFr ? 'Compte Vérifié' : 'Verified Account'}">✓ ${isFr ? 'Vérifié' : 'Verified'}</span>`;
+      }
+      return `<span class="auth-badge-pill auth-badge-guest">${isFr ? 'Invité' : 'Guest'}</span>`;
+    };
+
+    const getAdminBadgeHtml = (p) => {
+      if (p && (p.is_admin === true || p.user_id === '5bfbf445-5f28-4a07-8c2e-6868dd3196c6')) {
+        return `<span class="badge-admin" title="${isFr ? 'Administrateur du site' : 'Site Administrator'}">ADMIN</span>`;
+      }
+      return '';
+    };
+
+    // 1. Mise à jour du Podium (Symétrie et dimensions uniformes)
+    const updatePodiumSlot = (slotId, player, fallbackEmoji, rankLabel) => {
+      const itemEl = document.querySelector(slotId);
+      if (!itemEl) return;
+
+      const nameEl = itemEl.querySelector('.podium-name');
+      const avatarEl = itemEl.querySelector('.podium-avatar');
+      const badgesEl = itemEl.querySelector('.podium-badges');
+      const statsEl = itemEl.querySelector('.podium-stats');
+      const rankEl = itemEl.querySelector('.podium-rank');
+
+      // Nettoyer surbrillances précédentes
+      itemEl.classList.remove('podium-item-you');
+      const existingTag = itemEl.querySelector('.podium-you-tag');
+      if (existingTag) existingTag.remove();
+
+      if (player) {
+        itemEl.classList.remove('podium-empty');
+        const isUser = isCurrentUser(player);
+        if (isUser) {
+          itemEl.classList.add('podium-item-you');
+          const tag = document.createElement('div');
+          tag.className = 'podium-you-tag';
+          tag.textContent = isFr ? "C'EST VOUS" : "THAT'S YOU";
+          itemEl.appendChild(tag);
+        }
+
+        const safePseudo = (typeof escapeHtml === 'function') 
+          ? escapeHtml(player.pseudo) 
+          : (typeof window.escapeHtml === 'function' ? window.escapeHtml(player.pseudo) : String(player.pseudo || ''));
+
+        if (nameEl) {
+          nameEl.textContent = safePseudo;
+          nameEl.setAttribute('title', safePseudo);
+        }
+
+        if (badgesEl) {
+          badgesEl.innerHTML = `${getAdminBadgeHtml(player)} ${getAuthBadge(player.auth_provider, player)}`;
+        }
+
+        if (statsEl) {
+          const partiesCount = (Number(player.parties) || 0).toLocaleString(isFr ? 'fr-FR' : 'en-US');
+          const streakCount = Number(player.streak) || 0;
+          statsEl.innerHTML = `
+            <span class="podium-stat-pill podium-stat-played" title="${isFr ? 'Nombre total de parties jouées' : 'Total games played'}">
+              ⚓ <strong>${partiesCount}</strong> ${isFr ? 'parties' : 'games'}
+            </span>
+            <span class="podium-stat-pill podium-stat-streak" title="${isFr ? 'Série de victoires en cours' : 'Current winning streak'}">
+              🔥 <strong>${streakCount}</strong> streak
+            </span>
+          `;
+        }
+
+        if (rankEl) {
+          rankEl.textContent = rankLabel;
+        }
+
+        if (avatarEl) {
+          if (player.avatar_url && /^https?:\/\//i.test(player.avatar_url)) {
+            const safeAvatar = (typeof escapeHtml === 'function') ? escapeHtml(player.avatar_url) : player.avatar_url;
+            avatarEl.innerHTML = `<img src="${safeAvatar}" alt="${safePseudo}" />`;
+          } else {
+            avatarEl.textContent = fallbackEmoji;
+          }
+        }
+      } else {
+        itemEl.classList.add('podium-empty');
+        if (nameEl) {
+          nameEl.textContent = isFr ? 'Place libre' : 'Open slot';
+          nameEl.removeAttribute('title');
+        }
+        if (badgesEl) badgesEl.innerHTML = '';
+        if (statsEl) {
+          statsEl.innerHTML = `
+            <span class="podium-stat-pill">⚓ -- ${isFr ? 'parties' : 'games'}</span>
+            <span class="podium-stat-pill">🔥 -- streak</span>
+          `;
+        }
+        if (avatarEl) avatarEl.textContent = '⚔️';
+        if (rankEl) rankEl.textContent = rankLabel;
+      }
+    };
+
+    updatePodiumSlot('#podium-1st', top10[0], '☠', isFr ? '🥇 1er' : '🥇 1st');
+    updatePodiumSlot('#podium-2nd', top10[1], '🦜', isFr ? '🥈 2ème' : '🥈 2nd');
+    updatePodiumSlot('#podium-3rd', top10[2], '🐠', isFr ? '🥉 3ème' : '🥉 3rd');
+
+    // 2. Générateur de ligne de joueur pour le tableau
+    const createPlayerRow = (p, rank, isUser) => {
+      const safePseudo = (typeof escapeHtml === 'function') 
+        ? escapeHtml(p.pseudo) 
+        : (typeof window.escapeHtml === 'function' ? window.escapeHtml(p.pseudo) : String(p.pseudo || ''));
+      
+      const avatarHtml = (p.avatar_url && /^https?:\/\//i.test(p.avatar_url))
+        ? `<img src="${(typeof escapeHtml === 'function') ? escapeHtml(p.avatar_url) : p.avatar_url}" class="lb-table-avatar" alt="${safePseudo}" />`
+        : `<span style="font-size:1.15rem;margin-right:4px;">🏴‍☠️</span>`;
+
+      const streakVal = Number(p.streak) || 0;
+      const streakHtml = streakVal > 0 
+        ? `<span class="lb-streak-active">🔥 ${streakVal}</span>` 
+        : `<span class="lb-streak-zero">—</span>`;
+
+      const row = document.createElement('div');
+      row.className = `lb-row ${isUser ? 'lb-row-you' : ''}`;
+      row.setAttribute('role', 'row');
+      row.innerHTML = `
+        <span class="lb-col-rank lb-rank" role="cell">#${rank}</span>
+        <span class="lb-player-cell" role="cell">
+          ${avatarHtml}
+          <span class="lb-name-text" title="${safePseudo}">${safePseudo}</span>
+          <span class="lb-player-badges">
+            ${getAdminBadgeHtml(p)}
+            ${getAuthBadge(p.auth_provider, p)}
+          </span>
+          ${isUser ? `<span class="lb-you-pill">(${isFr ? 'Vous' : 'You'})</span>` : ''}
+        </span>
+        <span class="lb-col-games lb-games-cell" role="cell">⚓ ${(Number(p.parties) || 0).toLocaleString(isFr ? 'fr-FR' : 'en-US')}</span>
+        <span class="lb-col-streak lb-streak-cell" role="cell">${streakHtml}</span>
+      `;
+      return row;
+    };
+
+    const createEllipsisRow = () => {
+      const row = document.createElement('div');
+      row.className = 'lb-row-ellipsis';
+      row.setAttribute('role', 'presentation');
+      row.innerHTML = `
+        <div class="lb-ellipsis-line"></div>
+        <div class="lb-ellipsis-dots"><span>• • •</span></div>
+        <div class="lb-ellipsis-line"></div>
+      `;
+      return row;
+    };
+
+    // 3. Remplissage du corps du tableau (#lb-table-body)
+    const tableBody = document.getElementById('lb-table-body');
+    if (tableBody) {
+      tableBody.innerHTML = '';
+
+      // Rangs 4 à 10
+      const tablePlayers = top10.slice(3, 10);
+      if (tablePlayers.length > 0) {
+        tablePlayers.forEach((p, idx) => {
+          const rank = idx + 4;
+          const isUser = isCurrentUser(p);
+          tableBody.appendChild(createPlayerRow(p, rank, isUser));
+        });
+      } else if (top10.length <= 3) {
+        const emptyRow = document.createElement('div');
+        emptyRow.className = 'lb-empty-msg';
+        emptyRow.textContent = isFr 
+          ? '⚓ Les prochaines places du classement sont ouvertes ! Jouez une partie pour inscrire votre nom.'
+          : '⚓ Next spots on the leaderboard are wide open! Play a game to carve your name.';
+        tableBody.appendChild(emptyRow);
+      }
+
+      // 4. Affichage contextuel de l'utilisateur connecté (Spécification 4)
+      if (userContext && !userContext.isInTop10 && userContext.player) {
+        // L'utilisateur est classé au-delà du Top 10 (ex : 300ème)
+        tableBody.appendChild(createEllipsisRow());
+
+        // Joueur juste avant (ex : 299ème), s'il n'est pas déjà dans le Top 10
+        if (userContext.prevPlayer && userContext.prevPlayer.rank > 10) {
+          tableBody.appendChild(createPlayerRow(userContext.prevPlayer, userContext.prevPlayer.rank, false));
+        }
+
+        // L'utilisateur lui-même (ex : 300ème, surligné)
+        tableBody.appendChild(createPlayerRow(userContext.player, userContext.rank, true));
+
+        // Joueur juste après (ex : 301ème), s'il existe
+        if (userContext.nextPlayer) {
+          tableBody.appendChild(createPlayerRow(userContext.nextPlayer, userContext.nextPlayer.rank, false));
+        }
+      } else if (!userContext && currentName) {
+        // Joueur avec pseudo mais sans parties enregistrées dans Supabase
+        const unranked = document.createElement('div');
+        unranked.className = 'lb-notice-unranked';
+        unranked.textContent = isFr
+          ? "⚓ Vous n'êtes pas encore classé. Jouez une partie pour entrer dans le classement !"
+          : "⚓ You are not yet ranked. Play a game to carve your name!";
+        tableBody.appendChild(unranked);
+      }
+    }
+  }
+
+  async function loadLeaderboardUI(forceRefresh = false) {
     if (typeof fetchSupabaseLeaderboardData !== 'function') return;
 
     try {
+      if (lastLeaderboardData && !forceRefresh) {
+        renderLeaderboardFromData(lastLeaderboardData);
+      }
       const data = await fetchSupabaseLeaderboardData();
       if (!data) return;
-
-      const { top10, userContext, currentName, authUser } = data;
-      const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
-
-      // Détection de l'utilisateur courant
-      const isCurrentUser = (p) => {
-        if (!p) return false;
-        if (p.is_you === true) return true;
-        if (authUser && authUser.id && p.user_id && p.user_id === authUser.id) return true;
-        if (currentName && p.pseudo && p.pseudo.trim().toLowerCase() === currentName.trim().toLowerCase()) return true;
-        return false;
-      };
-
-      // Badges
-      const getAuthBadge = (provider, player) => {
-        let p = (provider || '').toLowerCase();
-
-        // Résolution dynamique intelligente : si guest, compte, email ou vide, analyser l'avatar et indicateurs
-        if (!p || p === 'guest' || p === 'compte' || p === 'email') {
-          const av = (player?.avatar_url || '').toLowerCase();
-          if (av.includes('googleusercontent.com') || av.includes('google')) {
-            p = 'google';
-          } else if (av.includes('discordapp.com') || av.includes('discord.com')) {
-            p = 'discord';
-          } else if (player?.is_verified || player?.user_id) {
-            p = 'compte';
-          }
-        }
-
-        if (p === 'discord') {
-          return `<span class="auth-badge-pill auth-badge-discord" title="${isFr ? 'Compte Discord Vérifié' : 'Verified Discord Account'}">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.893.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.078.078 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
-            Discord
-          </span>`;
-        }
-        if (p === 'google') {
-          return `<span class="auth-badge-pill auth-badge-google" title="${isFr ? 'Compte Google Vérifié' : 'Verified Google Account'}">
-            <svg width="11" height="11" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
-            Google
-          </span>`;
-        }
-        if (p === 'compte' || (player && (player.is_verified || player.user_id))) {
-          return `<span class="auth-badge-pill auth-badge-verified" title="${isFr ? 'Compte Vérifié' : 'Verified Account'}">✓ ${isFr ? 'Vérifié' : 'Verified'}</span>`;
-        }
-        return `<span class="auth-badge-pill auth-badge-guest">${isFr ? 'Invité' : 'Guest'}</span>`;
-      };
-
-      const getAdminBadgeHtml = (p) => {
-        if (p && (p.is_admin === true || p.user_id === '5bfbf445-5f28-4a07-8c2e-6868dd3196c6')) {
-          return `<span class="badge-admin" title="${isFr ? 'Administrateur du site' : 'Site Administrator'}">ADMIN</span>`;
-        }
-        return '';
-      };
-
-      // 1. Mise à jour du Podium (Symétrie et dimensions uniformes)
-      const updatePodiumSlot = (slotId, player, fallbackEmoji, rankLabel) => {
-        const itemEl = document.querySelector(slotId);
-        if (!itemEl) return;
-
-        const nameEl = itemEl.querySelector('.podium-name');
-        const avatarEl = itemEl.querySelector('.podium-avatar');
-        const badgesEl = itemEl.querySelector('.podium-badges');
-        const statsEl = itemEl.querySelector('.podium-stats');
-        const rankEl = itemEl.querySelector('.podium-rank');
-
-        // Nettoyer surbrillances précédentes
-        itemEl.classList.remove('podium-item-you');
-        const existingTag = itemEl.querySelector('.podium-you-tag');
-        if (existingTag) existingTag.remove();
-
-        if (player) {
-          itemEl.classList.remove('podium-empty');
-          const isUser = isCurrentUser(player);
-          if (isUser) {
-            itemEl.classList.add('podium-item-you');
-            const tag = document.createElement('div');
-            tag.className = 'podium-you-tag';
-            tag.textContent = isFr ? "C'EST VOUS" : "THAT'S YOU";
-            itemEl.appendChild(tag);
-          }
-
-          const safePseudo = (typeof escapeHtml === 'function') 
-            ? escapeHtml(player.pseudo) 
-            : (typeof window.escapeHtml === 'function' ? window.escapeHtml(player.pseudo) : String(player.pseudo || ''));
-
-          if (nameEl) {
-            nameEl.textContent = safePseudo;
-            nameEl.setAttribute('title', safePseudo);
-          }
-
-          if (badgesEl) {
-            badgesEl.innerHTML = `${getAdminBadgeHtml(player)} ${getAuthBadge(player.auth_provider, player)}`;
-          }
-
-          if (statsEl) {
-            const partiesCount = (Number(player.parties) || 0).toLocaleString(isFr ? 'fr-FR' : 'en-US');
-            const streakCount = Number(player.streak) || 0;
-            statsEl.innerHTML = `
-              <span class="podium-stat-pill podium-stat-played" title="${isFr ? 'Nombre total de parties jouées' : 'Total games played'}">
-                ⚓ <strong>${partiesCount}</strong> ${isFr ? 'parties' : 'games'}
-              </span>
-              <span class="podium-stat-pill podium-stat-streak" title="${isFr ? 'Série de victoires en cours' : 'Current winning streak'}">
-                🔥 <strong>${streakCount}</strong> ${isFr ? 'streak' : 'streak'}
-              </span>
-            `;
-          }
-
-          if (rankEl) {
-            rankEl.textContent = rankLabel;
-          }
-
-          if (avatarEl) {
-            if (player.avatar_url && /^https?:\/\//i.test(player.avatar_url)) {
-              const safeAvatar = (typeof escapeHtml === 'function') ? escapeHtml(player.avatar_url) : player.avatar_url;
-              avatarEl.innerHTML = `<img src="${safeAvatar}" alt="${safePseudo}" />`;
-            } else {
-              avatarEl.textContent = fallbackEmoji;
-            }
-          }
-        } else {
-          itemEl.classList.add('podium-empty');
-          if (nameEl) {
-            nameEl.textContent = isFr ? 'Place libre' : 'Open slot';
-            nameEl.removeAttribute('title');
-          }
-          if (badgesEl) badgesEl.innerHTML = '';
-          if (statsEl) {
-            statsEl.innerHTML = `
-              <span class="podium-stat-pill">⚓ -- parties</span>
-              <span class="podium-stat-pill">🔥 -- streak</span>
-            `;
-          }
-          if (avatarEl) avatarEl.textContent = '⚔️';
-          if (rankEl) rankEl.textContent = rankLabel;
-        }
-      };
-
-      updatePodiumSlot('#podium-1st', top10[0], '☠', '🥇 1er');
-      updatePodiumSlot('#podium-2nd', top10[1], '🦜', '🥈 2ème');
-      updatePodiumSlot('#podium-3rd', top10[2], '🐠', '🥉 3ème');
-
-      // 2. Générateur de ligne de joueur pour le tableau
-      const createPlayerRow = (p, rank, isUser) => {
-        const safePseudo = (typeof escapeHtml === 'function') 
-          ? escapeHtml(p.pseudo) 
-          : (typeof window.escapeHtml === 'function' ? window.escapeHtml(p.pseudo) : String(p.pseudo || ''));
-        
-        const avatarHtml = (p.avatar_url && /^https?:\/\//i.test(p.avatar_url))
-          ? `<img src="${(typeof escapeHtml === 'function') ? escapeHtml(p.avatar_url) : p.avatar_url}" class="lb-table-avatar" alt="${safePseudo}" />`
-          : `<span style="font-size:1.15rem;margin-right:4px;">🏴‍☠️</span>`;
-
-        const streakVal = Number(p.streak) || 0;
-        const streakHtml = streakVal > 0 
-          ? `<span class="lb-streak-active">🔥 ${streakVal}</span>` 
-          : `<span class="lb-streak-zero">—</span>`;
-
-        const row = document.createElement('div');
-        row.className = `lb-row ${isUser ? 'lb-row-you' : ''}`;
-        row.setAttribute('role', 'row');
-        row.innerHTML = `
-          <span class="lb-col-rank lb-rank" role="cell">#${rank}</span>
-          <span class="lb-player-cell" role="cell">
-            ${avatarHtml}
-            <span class="lb-name-text" title="${safePseudo}">${safePseudo}</span>
-            <span class="lb-player-badges">
-              ${getAdminBadgeHtml(p)}
-              ${getAuthBadge(p.auth_provider, p)}
-            </span>
-            ${isUser ? `<span class="lb-you-pill">(${isFr ? 'Vous' : 'You'})</span>` : ''}
-          </span>
-          <span class="lb-col-games lb-games-cell" role="cell">⚓ ${(Number(p.parties) || 0).toLocaleString(isFr ? 'fr-FR' : 'en-US')}</span>
-          <span class="lb-col-streak lb-streak-cell" role="cell">${streakHtml}</span>
-        `;
-        return row;
-      };
-
-      const createEllipsisRow = () => {
-        const row = document.createElement('div');
-        row.className = 'lb-row-ellipsis';
-        row.setAttribute('role', 'presentation');
-        row.innerHTML = `
-          <div class="lb-ellipsis-line"></div>
-          <div class="lb-ellipsis-dots"><span>• • •</span></div>
-          <div class="lb-ellipsis-line"></div>
-        `;
-        return row;
-      };
-
-      // 3. Remplissage du corps du tableau (#lb-table-body)
-      const tableBody = document.getElementById('lb-table-body');
-      if (tableBody) {
-        tableBody.innerHTML = '';
-
-        // Rangs 4 à 10
-        const tablePlayers = top10.slice(3, 10);
-        if (tablePlayers.length > 0) {
-          tablePlayers.forEach((p, idx) => {
-            const rank = idx + 4;
-            const isUser = isCurrentUser(p);
-            tableBody.appendChild(createPlayerRow(p, rank, isUser));
-          });
-        } else if (top10.length <= 3) {
-          const emptyRow = document.createElement('div');
-          emptyRow.className = 'lb-empty-msg';
-          emptyRow.textContent = isFr 
-            ? '⚓ Les prochaines places du classement sont ouvertes ! Jouez une partie pour inscrire votre nom.'
-            : '⚓ Next spots on the leaderboard are wide open! Play a game to carve your name.';
-          tableBody.appendChild(emptyRow);
-        }
-
-        // 4. Affichage contextuel de l'utilisateur connecté (Spécification 4)
-        if (userContext && !userContext.isInTop10 && userContext.player) {
-          // L'utilisateur est classé au-delà du Top 10 (ex : 300ème)
-          tableBody.appendChild(createEllipsisRow());
-
-          // Joueur juste avant (ex : 299ème), s'il n'est pas déjà dans le Top 10
-          if (userContext.prevPlayer && userContext.prevPlayer.rank > 10) {
-            tableBody.appendChild(createPlayerRow(userContext.prevPlayer, userContext.prevPlayer.rank, false));
-          }
-
-          // L'utilisateur lui-même (ex : 300ème, surligné)
-          tableBody.appendChild(createPlayerRow(userContext.player, userContext.rank, true));
-
-          // Joueur juste après (ex : 301ème), s'il existe
-          if (userContext.nextPlayer) {
-            tableBody.appendChild(createPlayerRow(userContext.nextPlayer, userContext.nextPlayer.rank, false));
-          }
-        } else if (!userContext && currentName) {
-          // Joueur avec pseudo mais sans parties enregistrées dans Supabase
-          const unranked = document.createElement('div');
-          unranked.className = 'lb-notice-unranked';
-          unranked.textContent = isFr
-            ? "⚓ Vous n'êtes pas encore classé. Jouez une partie pour entrer dans le classement !"
-            : "⚓ You are not yet ranked. Play a game to carve your name!";
-          tableBody.appendChild(unranked);
-        }
-      }
+      lastLeaderboardData = data;
+      renderLeaderboardFromData(data);
     } catch (err) {
       console.warn('Erreur affichage classement:', err);
     }
   }
+
+  window.addEventListener('languagechange', () => {
+    if (lastLeaderboardData) {
+      renderLeaderboardFromData(lastLeaderboardData);
+    } else {
+      loadLeaderboardUI();
+    }
+  });
 
   window.loadLeaderboardUI = loadLeaderboardUI;
   loadLeaderboardUI();

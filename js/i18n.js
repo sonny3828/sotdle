@@ -38,8 +38,9 @@ const TRANSLATIONS = {
     diff_normal_desc: "Silhouette pure sans aucun indice de prix ou de catégorie.",
 
     // Compteurs & Solvers
-    solvers_today: "pirates ont découvert le trésor aujourd'hui",
-    solvers_today_char: "pirates ont trouvé le pirate du jour",
+    solvers_today: "trouvés",
+    solvers_today_char: "trouvés",
+    solvers_today_short: "trouvés",
     next_reset_in: "Prochain pirate dans :",
     next_reset_loot_in: "Prochain trésor dans :",
 
@@ -101,14 +102,6 @@ const TRANSLATIONS = {
     win_next_sotdle: "Prochain défi dans",
     btn_reopen_result: "👑 Revoir le résultat du jour",
 
-    // Panneau Admin
-    admin_banner_char: "PANNEAU ADMIN : Vous testez \"{name}\". Aucune stat envoyée.",
-    admin_banner_loot: "PANNEAU ADMIN : Vous testez \"{name}\". Aucune stat envoyée.",
-    admin_btn_quit: "Quitter le test ✕",
-    admin_select_char: "Choisir un personnage...",
-    admin_select_loot: "Choisir un trésor...",
-    admin_mode_test: "MODE TEST ACTIF",
-
     // Modale Profil
     profile_title: "Mon Profil Pirate",
     profile_name_label: "Nom de Pirate (Classement)",
@@ -128,10 +121,29 @@ const TRANSLATIONS = {
     history_empty: "Aucune partie enregistrée dans le journal de bord pour l'instant.",
     history_try_one: "1 essai",
     history_try_plural: "{n} essais",
-    history_victory: "Victoire 🏆",
-    lb_wins: "Victoires",
+    // Classement
+    lb_eyebrow: "☠ CLASSEMENT ☠",
+    lb_title: "Classement des Pirates",
+    lb_subtitle: "Les meilleurs pirates de Sea of Thieves",
+    lb_col_rank: "#",
+    lb_col_pirate: "Pirate",
     lb_col_games: "Parties jouées",
     lb_col_streak: "Série (Streak)",
+    lb_wins: "Victoires",
+    lb_rank_1: "🥇 1er",
+    lb_rank_2: "🥈 2ème",
+    lb_rank_3: "🥉 3ème",
+    lb_open_slot: "Place libre",
+    lb_stat_games_empty: "⚓ -- parties",
+    lb_stat_streak_empty: "🔥 -- streak",
+    lb_podium_you: "C'EST VOUS",
+    lb_you_pill: "(Vous)",
+    lb_stat_games: "parties",
+    lb_stat_streak: "streak",
+    lb_tooltip_played: "Nombre total de parties jouées",
+    lb_tooltip_streak: "Série de victoires en cours",
+    lb_empty_msg: "⚓ Les prochaines places du classement sont ouvertes ! Jouez une partie pour inscrire votre nom.",
+    lb_unranked_notice: "⚓ Vous n'êtes pas encore classé. Jouez une partie pour entrer dans le classement !",
 
     // LoLdle Style Navigation & Progression
     modes_bar_classic: "Classique",
@@ -141,6 +153,27 @@ const TRANSLATIONS = {
     mode_status_completed: "COMPLÉTÉ ✓",
     mode_btn_play: "Jouer ➔",
     mode_btn_review: "Revoir ➔",
+    daily_prog_label: "Défis du Jour",
+    btn_rules_label: "Comment Jouer",
+    rules_got_it: "Compris, à l'abordage ! ➔",
+    rules_classic_title: "Comment Jouer — Mode Classique",
+    rules_classic_sub: "Découvrez le pirate mystère de Sea of Thieves chaque jour",
+    rules_classic_step1_title: "Choisissez un Pirate",
+    rules_classic_step1_desc: "Tapez les premières lettres d'un personnage de Sea of Thieves et sélectionnez-le dans les suggestions.",
+    rules_classic_step2_title: "Analysez les 5 Attributs",
+    rules_classic_step2_desc: "Chaque essai teste 5 critères : <strong>Faction</strong>, <strong>Région</strong>, <strong>Rôle</strong>, <strong>Espèce</strong> et <strong>Genre</strong>.",
+    rules_classic_step3_title: "Suivez le Code Couleur",
+    rules_color_green: "🟩 Vert = Exact (Attribut parfait)",
+    rules_color_yellow: "🟨 Jaune = Partiel (Faction ou région proche)",
+    rules_color_red: "🟥 Rouge = Incorrect",
+    rules_silhouette_title: "Comment Jouer — Mode Silhouette",
+    rules_silhouette_sub: "Identifiez le trésor ou butin de Sea of Thieves à partir de son ombre",
+    rules_silhouette_step1_title: "Observez l'Ombre",
+    rules_silhouette_step1_desc: "Une silhouette noire et opaque d'un butin marin est affichée sur le piédestal.",
+    rules_silhouette_step2_title: "Choisissez la Difficulté",
+    rules_silhouette_step2_desc: "<strong>Normal :</strong> Disposez d'indices de valeur en pièces d'or 🪙 (plus cher ⬆️ ou moins cher ⬇️).<br/><strong>Difficile :</strong> Silhouette pure sans indices de prix pour les corsaires aguerris !",
+    rules_silhouette_step3_title: "Devinez le Trésor",
+    rules_silhouette_step3_desc: "Tapez le nom du trésor pour le démasquer en un minimum d'essais. Chaque jour propose 2 butins uniques (Normal & Difficile) !",
     daily_progress_title: "Défis Quotidiens",
     daily_progress_summary: "{completed} sur {total} terminés",
     daily_progress_all_done: "Tous les défis du jour complétés ! 🏆",
@@ -226,6 +259,7 @@ const TRANSLATIONS = {
       "Sovereigns": "Souverains",
       "Dark Brethren": "Frères de l'Ombre",
       "Bilge Rats": "Fonds de Cale",
+      "Fonds de Cale": "Fonds de Cale",
       "Indépendant": "Indépendant",
       "Toutes": "Toutes"
     },
@@ -297,7 +331,12 @@ const TRANSLATIONS = {
       "Caisse Marchande": "Caisse Marchande",
       "Baril": "Baril",
       "Relique": "Relique",
-      "Gemme": "Gemme"
+      "Gemme": "Gemme",
+      "Curiosité": "Curiosité",
+      "Chasse & Pêche": "Chasse & Pêche",
+      "Projectile": "Projectile",
+      "Nourriture": "Nourriture",
+      "Appât": "Appât"
     }
   },
 
@@ -329,8 +368,9 @@ const TRANSLATIONS = {
     diff_normal_desc: "Pure silhouette without price or category hints.",
 
     // Compteurs & Solvers
-    solvers_today: "pirates found the treasure today",
-    solvers_today_char: "pirates guessed the pirate today",
+    solvers_today: "solved",
+    solvers_today_char: "solved",
+    solvers_today_short: "solved",
     next_reset_in: "Next pirate in:",
     next_reset_loot_in: "Next treasure in:",
 
@@ -392,14 +432,6 @@ const TRANSLATIONS = {
     win_next_sotdle: "Next puzzle in",
     btn_reopen_result: "👑 View today's result",
 
-    // Panneau Admin
-    admin_banner_char: "ADMIN PANEL: Testing \"{name}\". No stats sent.",
-    admin_banner_loot: "ADMIN PANEL: Testing \"{name}\". No stats sent.",
-    admin_btn_quit: "Quit test ✕",
-    admin_select_char: "Select a character...",
-    admin_select_loot: "Select a treasure...",
-    admin_mode_test: "TEST MODE ACTIVE",
-
     // Modale Profil
     profile_title: "My Pirate Profile",
     profile_name_label: "Pirate Name (Leaderboard)",
@@ -419,10 +451,29 @@ const TRANSLATIONS = {
     history_empty: "No games recorded in your logbook yet.",
     history_try_one: "1 try",
     history_try_plural: "{n} tries",
-    history_victory: "Victory 🏆",
-    lb_wins: "Wins",
+    // Leaderboard
+    lb_eyebrow: "☠ LEADERBOARD ☠",
+    lb_title: "Pirate Leaderboard",
+    lb_subtitle: "The greatest pirates of Sea of Thieves",
+    lb_col_rank: "#",
+    lb_col_pirate: "Pirate",
     lb_col_games: "Games Played",
     lb_col_streak: "Streak",
+    lb_wins: "Wins",
+    lb_rank_1: "🥇 1st",
+    lb_rank_2: "🥈 2nd",
+    lb_rank_3: "🥉 3rd",
+    lb_open_slot: "Open slot",
+    lb_stat_games_empty: "⚓ -- games",
+    lb_stat_streak_empty: "🔥 -- streak",
+    lb_podium_you: "THAT'S YOU",
+    lb_you_pill: "(You)",
+    lb_stat_games: "games",
+    lb_stat_streak: "streak",
+    lb_tooltip_played: "Total games played",
+    lb_tooltip_streak: "Current winning streak",
+    lb_empty_msg: "⚓ Next spots on the leaderboard are wide open! Play a game to carve your name.",
+    lb_unranked_notice: "⚓ You are not yet ranked. Play a game to carve your name!",
 
     // LoLdle Style Navigation & Progression
     modes_bar_classic: "Classic",
@@ -432,6 +483,27 @@ const TRANSLATIONS = {
     mode_status_completed: "SOLVED ✓",
     mode_btn_play: "Play ➔",
     mode_btn_review: "Review ➔",
+    daily_prog_label: "Daily Challenges",
+    btn_rules_label: "How to Play",
+    rules_got_it: "Got it, anchors aweigh! ➔",
+    rules_classic_title: "How to Play — Classic Mode",
+    rules_classic_sub: "Uncover the mystery Sea of Thieves pirate every day",
+    rules_classic_step1_title: "Choose a Pirate",
+    rules_classic_step1_desc: "Type the first letters of a Sea of Thieves character and pick them from suggestions.",
+    rules_classic_step2_title: "Analyze the 5 Attributes",
+    rules_classic_step2_desc: "Each guess checks 5 criteria: <strong>Faction</strong>, <strong>Region</strong>, <strong>Role</strong>, <strong>Species</strong>, and <strong>Gender</strong>.",
+    rules_classic_step3_title: "Follow the Color Code",
+    rules_color_green: "🟩 Green = Exact Match (Perfect)",
+    rules_color_yellow: "🟨 Yellow = Partial Match (Close faction or region)",
+    rules_color_red: "🟥 Red = Incorrect",
+    rules_silhouette_title: "How to Play — Silhouette Mode",
+    rules_silhouette_sub: "Identify the Sea of Thieves treasure from its shadow",
+    rules_silhouette_step1_title: "Observe the Shadow",
+    rules_silhouette_step1_desc: "A solid black silhouette of a nautical loot is displayed on the pedestal.",
+    rules_silhouette_step2_title: "Choose Your Difficulty",
+    rules_silhouette_step2_desc: "<strong>Normal:</strong> Value clues in gold coins 🪙 (higher ⬆️ or lower ⬇️).<br/><strong>Hard:</strong> Pure silhouette without price clues for seasoned sailors!",
+    rules_silhouette_step3_title: "Guess the Treasure",
+    rules_silhouette_step3_desc: "Type the treasure's name to unmask it in the fewest tries. Every day features 2 unique loots (Normal & Hard)!",
     daily_progress_title: "Daily Challenges",
     daily_progress_summary: "{completed} of {total} completed",
     daily_progress_all_done: "All daily challenges solved! 🏆",
@@ -517,6 +589,7 @@ const TRANSLATIONS = {
       "Sovereigns": "Sovereigns",
       "Dark Brethren": "Dark Brethren",
       "Bilge Rats": "Bilge Rats",
+      "Fonds de Cale": "Bilge Rats",
       "Indépendant": "Independent",
       "Toutes": "All Factions"
     },
@@ -582,7 +655,12 @@ const TRANSLATIONS = {
       "Caisse Marchande": "Merchant Crate",
       "Baril": "Gunpowder Barrel",
       "Relique": "Relic",
-      "Gemme": "Mermaid Gem"
+      "Gemme": "Mermaid Gem",
+      "Curiosité": "Curiosity",
+      "Chasse & Pêche": "Hunter's Call",
+      "Projectile": "Projectile",
+      "Nourriture": "Food",
+      "Appât": "Bait"
     }
   }
 };
@@ -699,6 +777,10 @@ function applyLanguageToDOM() {
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
     const key = el.getAttribute('data-i18n-placeholder');
     el.placeholder = t(key);
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+    const key = el.getAttribute('data-i18n-aria');
+    el.setAttribute('aria-label', t(key));
   });
 
   // 4. Mettre à jour la balise HTML lang
