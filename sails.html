@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sotdle — Mode Voiles Floutees (Sea of Thieves)</title>
+  <meta name="description" content="Devinez la voile Sea of Thieves a partir de son image floutee en 5 tentatives. Mode normal avec indices ou mode difficile sans indice." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400;1,700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Pirata+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/sails.css" />
+</head>
+<body class="game-page">
+
+  <!-- ===================== FOND D'ECRAN DEFILANT AUTHENTIQUE ===================== -->
+  <div class="sot-bg-slideshow is-loading" id="sot-bg-slideshow" aria-hidden="true">
+    <div class="bg-slide" style="background-image: url('images/backgrounds/bg_sunset_pirates.jpg');"></div>
+    <div class="bg-slide" style="background-image: url('images/backgrounds/bg_fort_damned.jpg');"></div>
+    <div class="bg-slide" style="background-image: url('images/backgrounds/bg_skull_cave.jpg');"></div>
+    <div class="bg-slide" style="background-image: url('images/backgrounds/bg_ghost_fleet.webp');"></div>
+    <div class="bg-slide" style="background-image: url('images/backgrounds/bg_ships_ocean.webp');"></div>
+    <div class="bg-slide" style="background-image: url('images/backgrounds/bg_gold_vault.webp');"></div>
+    <div class="bg-slide" style="background-image: url('images/backgrounds/bg_legend_tavern.webp');"></div>
+    <div class="bg-vignette"></div>
+  </div>
+  <script>
+    (function() {
+      try {
+        var el = document.getElementById('sot-bg-slideshow');
+        if (!el) return;
+        var slides = el.querySelectorAll('.bg-slide');
+        if (!slides.length) return;
+        var rawIdx = localStorage.getItem('sotdle_bg_slide_idx');
+        var rawTs = localStorage.getItem('sotdle_bg_slide_ts');
+        var now = Date.now();
+        var interval = 8500;
+        var currentIdx = 0;
+
+        if (rawIdx !== null && !isNaN(parseInt(rawIdx, 10)) && rawTs !== null && !isNaN(parseInt(rawTs, 10))) {
+          var savedIdx = parseInt(rawIdx, 10);
+          var savedTs = parseInt(rawTs, 10);
+          var elapsed = now - savedTs;
+          if (elapsed >= 0) {
+            var advanced = Math.floor(elapsed / interval);
+            currentIdx = (savedIdx + advanced) % slides.length;
+          }
+        } else {
+          localStorage.setItem('sotdle_bg_slide_idx', 0);
+          localStorage.setItem('sotdle_bg_slide_ts', now);
+        }
+
+        for (var i = 0; i < slides.length; i++) {
+          if (i === currentIdx) slides[i].classList.add('active');
+          else slides[i].classList.remove('active');
+        }
+
+        setTimeout(function() {
+          if (el) el.classList.remove('is-loading');
+        }, 50);
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- ===================== NAVIGATION ===================== -->
+  <header class="navbar scrolled" id="navbar">
+    <div class="navbar-inner">
+      <div class="navbar-brand-group">
+        <a href="index.html" class="logo" id="logo-link">
+          <span class="logo-text">SOTDLE</span>
+        </a>
+      </div>
+
+      <nav class="nav-links" id="nav-links" aria-label="Navigation principale">
+        <a href="index.html" class="nav-link" id="nav-home" data-i18n="nav_home">Accueil</a>
+        <span class="nav-separator" aria-hidden="true">/</span>
+        <a href="index.html#leaderboard" class="nav-link" id="nav-board" data-i18n="nav_board">Classement</a>
+      </nav>
+
+      <div class="navbar-actions-group">
+        <!-- Bouton Sélecteur de Langue (FR 🇫🇷 / EN 🇬🇧) -->
+        <button class="nav-lang-btn" id="nav-lang-btn" title="Changer de langue / Change language" aria-label="Langue">
+          <span class="lang-flag" id="lang-flag">🇫🇷</span>
+          <span class="lang-code" id="lang-code">FR</span>
+        </button>
+
+        <!-- Badge Profil Pirate / Auth -->
+        <button class="nav-auth-badge" id="nav-auth-badge" title="Mon Profil Pirate & Sauvegarde" aria-label="Mon Profil Pirate">
+          <span class="nav-auth-icon" id="nav-auth-icon">🏴‍☠️</span>
+          <span class="nav-auth-text" id="nav-auth-text" data-i18n="nav_profile">Mon Profil</span>
+        </button>
+
+        <button class="hamburger" id="hamburger-btn" aria-label="Ouvrir le menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-nav" id="mobile-nav" aria-hidden="true">
+      <a href="index.html" class="mobile-nav-link" data-i18n="nav_home">Accueil</a>
+      <a href="index.html#leaderboard" class="mobile-nav-link" data-i18n="nav_board">Classement</a>
+      <button class="mobile-nav-lang-btn" id="mnav-lang-btn">
+        <span id="mnav-lang-flag">🇫🇷</span> <span id="mnav-lang-text">Passer en Anglais (EN)</span>
+      </button>
+      <button class="mobile-nav-link" id="mnav-auth-badge">
+        🏴‍☠️ <span id="mnav-auth-text">Mon Profil Pirate</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================== CONTENU DU JEU (STRUCTURE SILHOUETTE) ===================== -->
+  <main class="silhouette-main" id="silhouette-main">
+
+    <!-- En-tete du jeu -->
+    <div class="game-header">
+      <!-- Barre de Progression & Navigation des Modes -->
+      <div class="modes-progression-bar" id="modes-progression-bar" role="navigation" aria-label="Progression des modes du jour">
+        <div class="modes-pills-row">
+          <a href="classic.html" class="mode-pill-btn" id="mpill-classic" title="Mode Classique (Devinez le Pirate)">
+            <span class="mode-pill-icon"><img src="images/icons/mode_classic.svg" class="mode-pill-img" alt="" /></span>
+            <span class="mode-pill-title" data-i18n="modes_bar_classic">Classique</span>
+            <span class="mode-pill-check" id="mcheck-classic" style="display: none;" title="Défi complété aujourd'hui">&#10003;</span>
+          </a>
+          <a href="silhouette.html" class="mode-pill-btn" id="mpill-silhouette" title="Mode Silhouette (Devinez le Trésor)">
+            <span class="mode-pill-icon"><img src="images/icons/mode_silhouette.svg" class="mode-pill-img" alt="" /></span>
+            <span class="mode-pill-title" data-i18n="modes_bar_silhouette">Silhouette</span>
+            <span class="mode-pill-check" id="mcheck-silhouette" style="display: none;" title="Défi complété aujourd'hui">&#10003;</span>
+          </a>
+          <a href="sails.html" class="mode-pill-btn active" id="mpill-sails" title="Mode Voiles Floutées (Devinez la Voile)">
+            <span class="mode-pill-icon"><img src="images/icons/mode_sails_active.svg" class="mode-pill-img" alt="" /></span>
+            <span class="mode-pill-title" data-i18n="modes_bar_sails">Voiles</span>
+            <span class="mode-pill-check" id="mcheck-sails" style="display: none;" title="Défi complété aujourd'hui">&#10003;</span>
+          </a>
+          <a href="shanty.html" class="mode-pill-btn" id="mpill-shanty" title="Mode Shanty (Devinez la Musique)">
+            <span class="mode-pill-icon"><img src="images/icons/mode_shanty.svg" class="mode-pill-img" alt="" /></span>
+            <span class="mode-pill-title" data-i18n="modes_bar_shanty">Shanty</span>
+            <span class="mode-pill-check" id="mcheck-shanty" style="display: none;" title="Défi complété aujourd'hui">&#10003;</span>
+          </a>
+        </div>
+
+        <div class="modes-prog-track-wrap" title="Progression des défis du jour">
+          <div class="modes-prog-meta">
+            <span class="modes-prog-label" data-i18n="daily_prog_label">Défis du Jour</span>
+            <span class="modes-prog-fraction" id="modes-prog-fraction">0 / 4</span>
+          </div>
+          <div class="modes-prog-bar-bg">
+            <div class="modes-prog-bar-fill" id="modes-prog-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <a href="shanty.html" class="btn-next-mode-prominent" id="btn-next-mode-action" title="Passer au mode suivant">
+          <span class="btn-next-mode-text" id="btn-next-mode-text">Shanty ➔</span>
+        </a>
+      </div>
+
+      <h1 class="game-title" data-i18n="sails_title">Quelle est cette Voile ?</h1>
+      <p class="game-subtitle" data-i18n="sails_subtitle">
+        Identifiez la voile de Sea of Thieves en 5 essais maximum. L'image devient plus nette apres chaque tentative.
+      </p>
+
+      <!-- Selecteur de Difficulte -->
+      <div class="difficulty-selector-wrap">
+        <div class="difficulty-tabs" role="tablist" aria-label="Choix de la difficulte">
+          <button type="button" class="diff-tab active" id="tab-diff-normal" role="tab" aria-selected="true" data-mode="normal" title="Mode Normal : Voile + indices" data-i18n-title="sails_diff_normal_title">
+            <span data-i18n="sails_diff_normal">Mode Normal</span>
+            <span class="diff-tab-check" id="check-diff-normal" style="display: none;" title="Défi Normal réussi aujourd'hui !" data-i18n-title="sails_diff_normal_check">&#10003;</span>
+          </button>
+          <button type="button" class="diff-tab" id="tab-diff-hard" role="tab" aria-selected="false" data-mode="hard" title="Mode Difficile : Voile pure sans aucun indice" data-i18n-title="sails_diff_hard_title">
+            <span data-i18n="sails_diff_hard">Mode Difficile</span>
+            <span class="diff-tab-check" id="check-diff-hard" style="display: none;" title="Défi Difficile réussi aujourd'hui !" data-i18n-title="sails_diff_hard_check">&#10003;</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barre d'informations -->
+      <div class="game-meta-bar" id="game-meta-bar">
+        <div class="meta-pill" id="daily-date">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="sotdle-edition-tag" id="sotdle-edition-tag">#...</span>
+          <span class="meta-date-sep">—</span>
+          <span id="date-display"></span>
+        </div>
+        <div class="meta-pill" id="solvers-badge" title="Pirates ayant découvert la voile aujourd'hui" data-i18n-title="sails_solvers_title">
+          <span class="live-pulse" aria-hidden="true"></span>
+          <span id="solvers-count">--</span> <span data-i18n="solvers_today">trouvés aujourd'hui</span>
+        </div>
+        <div class="meta-pill" id="attempts-pill">
+          Tentative <strong id="attempt-current-num">1</strong> / 5
+        </div>
+        <button type="button" class="btn-rules-trigger" id="btn-open-rules" aria-haspopup="dialog" aria-expanded="false" title="Comment jouer au Mode Voiles" data-i18n-title="sails_rules_btn_title">
+          <span class="rules-label" data-i18n="sails_rules_btn">Comment Jouer ?</span>
+        </button>
+      </div>
+
+      <!-- Banniere de Fin de Partie -->
+      <div class="solved-banner" id="solved-banner" style="display: none;" role="status">
+        <div class="solved-banner-inner">
+          <span class="solved-badge-icon" aria-hidden="true"><img src="images/icons/mode_sails.svg" width="24" height="24" alt="" /></span>
+          <div class="solved-banner-text">
+            <span class="solved-banner-title" id="banner-title" data-i18n="sails_banner_win">Voile Identifiee avec Succes !</span>
+            <span class="solved-banner-rank" id="solved-banner-rank" style="display: none;"></span>
+            <span class="solved-banner-sub" id="banner-sub">
+              Bien joué pirate ! Prochaine voile dans <strong class="next-countdown-val countdown-glow">--:--:--</strong> (Minuit UTC+2)
+            </span>
+          </div>
+          <button class="solved-reopen-btn" id="reopen-result-btn" aria-label="Revoir la voile" style="margin-left: auto;" data-i18n="sails_reopen_btn">
+            Revoir le résultat du jour
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PIEDESTAL AVEC CADRE IDENTIQUE AU MODE SILHOUETTE ===================== -->
+    <section class="pedestal-section" aria-label="Piedestal de la voile">
+      <div class="treasure-pedestal" id="treasure-pedestal">
+        <div class="pedestal-aura" aria-hidden="true"></div>
+        <div class="pedestal-badge" id="sail-blur-status">
+          Flou : Niveau <strong id="blur-level-val">5</strong> / 5
+        </div>
+        <img
+          id="sail-display-img"
+          class="sail-pedestal-img"
+          src="images/sails/v_dcc43626_lvl5.webp"
+          alt="Voile mystere floutee"
+          draggable="false"
+        />
+      </div>
+    </section>
+
+    <!-- ===================== BARRE DE RECHERCHE ===================== -->
+    <div class="search-zone" id="search-zone">
+      <div class="search-container" id="search-container" role="search">
+        <label for="search-input" class="sr-only">Nom de la voile</label>
+        <div class="search-input-wrap">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            type="text"
+            id="search-input"
+            class="search-input"
+            placeholder="Tapez le nom d'une voile (ex: Kraken, Lodestar, Amiral...)"
+            data-i18n-placeholder="sails_search_placeholder"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            aria-autocomplete="list"
+            aria-controls="suggestions-list"
+          />
+          <button class="search-clear" id="search-clear" aria-label="Effacer la recherche" tabindex="-1">✕</button>
+        </div>
+        <!-- Liste deroulante des suggestions -->
+        <ul class="suggestions-list" id="suggestions-list" role="listbox" hidden></ul>
+      </div>
+
+      <button class="guess-btn" id="guess-btn" disabled aria-label="Valider la proposition" data-i18n-aria="sails_btn_guess">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span data-i18n="sails_btn_guess">Deviner</span>
+      </button>
+    </div>
+
+    <!-- ===================== LEGENDE DES COULEURS (IDENTIQUE AU MODE SILHOUETTE) ===================== -->
+    <div class="legend" id="easy-legend" aria-label="Légende des indices">
+      <div class="legend-item">
+        <div class="legend-dot legend-correct" aria-hidden="true"></div>
+        <span data-i18n="legend_correct">Correct ✓</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot legend-close" aria-hidden="true"></div>
+        <span data-i18n="sails_legend_close">Partiel ~ (ex: Année proche ±1 an)</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot legend-wrong" aria-hidden="true"></div>
+        <span data-i18n="legend_wrong">Incorrect ✗</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-arrow-icon">↑ / ↓</span>
+        <span data-i18n="legend_price_arrows">Prix plus cher ou moins cher</span>
+      </div>
+    </div>
+
+    <!-- ===================== SECTION DES GUESSES (STYLE SILHOUETTE) ===================== -->
+    <section class="guesses-section" id="guesses-section" aria-label="Historique des devinettes">
+      <!-- En-tetes de colonnes (Mode Normal) -->
+      <div class="guess-columns" id="guess-columns" aria-hidden="true">
+        <div class="col-header col-name" data-i18n="sails_col_sail">Voile</div>
+        <div class="col-header" data-i18n="sails_col_luminescent">Luminescente</div>
+        <div class="col-header" data-i18n="sails_col_promotion">Promotion</div>
+        <div class="col-header" data-i18n="sails_col_currency">Monnaie</div>
+        <div class="col-header" data-i18n="sails_col_price">Prix</div>
+        <div class="col-header" data-i18n="sails_col_release_date">Date de sortie</div>
+      </div>
+
+      <!-- Liste des essais en Mode Normal -->
+      <div class="guesses-list" id="guesses-list" role="region" aria-live="polite"></div>
+
+      <!-- Liste des essais en Mode Difficile -->
+      <div class="pure-guesses-list" id="pure-guesses-list" style="display: none;" role="region" aria-live="polite"></div>
+
+      <!-- Etat vide -->
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon" aria-hidden="true"><img src="images/icons/mode_sails.svg" width="48" height="48" alt="" style="opacity: 0.65;" /></div>
+        <p data-i18n="sails_empty_title">Aucune proposition pour l'instant.<br/>Examinez la voile sur le piedestal et proposez votre premier skin !</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== WIN / RESULT OVERLAY ===================== -->
+  <div class="result-overlay" id="result-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div class="result-card" id="result-card">
+      <!-- Rempli dynamiquement par JS -->
+    </div>
+  </div>
+
+  <!-- ===================== MODAL REGLES DU JEU ===================== -->
+  <div class="result-overlay" id="rules-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="result-card rules-modal-card" id="rules-modal-card">
+      <button class="result-close-corner" id="rules-corner-close" aria-label="Fermer la fenetre" title="Fermer">✕</button>
+      
+      <div class="result-header">
+        <div class="result-emoji" aria-hidden="true"><img src="images/icons/mode_sails.svg" width="48" height="48" alt="" style="vertical-align:middle;" /></div>
+        <h2 class="result-title win" id="rules-title" data-i18n="sails_rules_title">Comment Jouer — Mode Voiles Floutees</h2>
+        <p class="rules-modal-sub" data-i18n="sails_rules_sub">Identifiez la voile de Sea of Thieves en 5 essais maximum</p>
+      </div>
+
+      <div class="rules-modal-body">
+        <div class="rules-step-item">
+          <div class="rules-step-badge">1</div>
+          <div class="rules-step-content">
+            <div class="rules-step-title" data-i18n="sails_rules_step1_title">Observez le Piedestal</div>
+            <div class="rules-step-desc" data-i18n="sails_rules_step1_desc">Au premier essai, l'image est floutee au niveau 5. A chaque erreur, la voile s'affine et devient plus nette.</div>
+          </div>
+        </div>
+
+        <div class="rules-step-item">
+          <div class="rules-step-badge">2</div>
+          <div class="rules-step-content">
+            <div class="rules-step-title" data-i18n="sails_rules_step2_title">Consultez les Indices (Mode Normal)</div>
+            <div class="rules-step-desc" data-i18n="sails_rules_step2_desc">
+              Comparez 5 criteres essentiels : Luminescence, Promotion requise, Monnaie, Prix et Date de sortie avec indicateurs de direction.
+            </div>
+          </div>
+        </div>
+
+        <div class="rules-step-item">
+          <div class="rules-step-badge">3</div>
+          <div class="rules-step-content">
+            <div class="rules-step-title" data-i18n="sails_rules_step3_title">Mode Difficile pour les Legendes</div>
+            <div class="rules-step-desc" data-i18n="sails_rules_step3_desc">Aucun indice textuel ni tableau comparatif. Seul le defloutage progressif vous guide vers la victoire !</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rules-modal-footer">
+        <button type="button" class="btn-rules-gotit" id="rules-btn-gotit" data-i18n="sails_rules_gotit">Compris, a l'abordage !</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL PROFIL & AUTHENTIFICATION ===================== -->
+  <div class="result-overlay" id="profile-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+    <div class="result-card profile-modal-card" id="profile-modal-card">
+      <button class="result-close-corner" id="profile-corner-close" aria-label="Fermer la fenêtre" title="Fermer">✕</button>
+      
+      <div class="result-header">
+        <div class="result-emoji" aria-hidden="true">🏴‍☠️</div>
+        <h2 class="result-title win" id="profile-title" data-i18n="profile_title">Mon Profil Pirate</h2>
+      </div>
+
+      <div class="result-pirate-card">
+        
+        <!-- ÉTAT 1 : UTILISATEUR CONNECTÉ (DISCORD / GOOGLE) -->
+        <div class="pirate-connected-row" id="profile-connected-row" style="display: none;">
+          <img id="profile-user-avatar" class="connected-user-avatar" src="" alt="Avatar" />
+          <div class="connected-user-info">
+            <div class="connected-user-name" id="profile-user-name"></div>
+            <div class="connected-user-badge" id="profile-user-badge" data-i18n="profile_linked">Compte Lié ✓</div>
+          </div>
+          <button type="button" id="profile-btn-signout" class="btn-signout" title="Se déconnecter" data-i18n="profile_signout">Déconnexion</button>
+        </div>
+
+        <!-- ÉTAT 2 : INVITÉ AVEC SAISIE DU PSEUDO -->
+        <div id="profile-guest-section">
+          <div class="pirate-card-header">
+            <span class="pirate-card-icon">⚓</span>
+            <div class="pirate-card-title-group">
+              <div class="pirate-card-title" data-i18n="profile_name_label">Nom de Pirate (Classement)</div>
+              <div class="pirate-card-sub" id="profile-modal-status" data-i18n="profile_status_default">Ce nom sera affiché publiquement au Panthéon des pirates.</div>
+            </div>
+          </div>
+          <div class="pirate-pseudo-input-row" id="profile-pseudo-row">
+            <input type="text" id="profile-pseudo-input" class="pirate-pseudo-input" placeholder="Ex: Capitaine Flamme..." maxlength="24" autocomplete="off" />
+            <button type="button" id="profile-save-pseudo-btn" class="save-pseudo-btn" data-i18n="profile_btn_save">Valider</button>
+          </div>
+
+          <div class="pirate-auth-optional" id="profile-auth-optional">
+            <div class="auth-optional-divider">
+              <span data-i18n="profile_or_link">OU LIER UN COMPTE (FACULTATIF)</span>
+            </div>
+            <p class="auth-optional-desc" data-i18n="profile_link_desc">Pour sécuriser ton pseudo et synchroniser tes victoires sur tous tes appareils :</p>
+            <div class="auth-oauth-btns">
+              <button type="button" class="btn-oauth btn-oauth-discord" id="profile-oauth-discord">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.893.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+                </svg>
+                <span>Discord</span>
+              </button>
+              <button type="button" class="btn-oauth btn-oauth-google" id="profile-oauth-google">
+                <svg width="18" height="18" viewBox="0 0 24 24">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                </svg>
+                <span>Google</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ONGLETS STATISTIQUES / HISTORIQUE -->
+        <div class="profile-tabs-nav" role="tablist">
+          <button type="button" class="profile-tab-btn active" id="ptab-btn-stats" role="tab" aria-selected="true" data-tab="stats">
+            📊 <span data-i18n="tab_stats">Statistiques</span>
+          </button>
+          <button type="button" class="profile-tab-btn" id="ptab-btn-history" role="tab" aria-selected="false" data-tab="history">
+            📜 <span data-i18n="tab_history">Journal de Bord</span> <span class="profile-tab-count" id="profile-history-count">0</span>
+          </button>
+        </div>
+
+        <!-- CONTENU ONGLET 1 : STATS PAR JEU -->
+        <div class="profile-tab-pane" id="ptab-pane-stats" role="tabpanel">
+          <!-- Total Cumulé Flotte -->
+          <div class="profile-fleet-summary" id="profile-fleet-summary">
+            <div class="fleet-summary-header">
+              <span>⚓</span> <span data-i18n="total_fleet">Total Flotte (Tous Modes)</span>
+            </div>
+            <div class="fleet-summary-grid">
+              <div class="fleet-stat-cell">
+                <span class="fleet-stat-val" id="fleet-stat-played">0</span>
+                <span class="fleet-stat-lbl" data-i18n="hero_stat_played">Parties</span>
+              </div>
+              <div class="fleet-stat-cell">
+                <span class="fleet-stat-val" id="fleet-stat-wins">0</span>
+                <span class="fleet-stat-lbl" data-i18n="lb_wins">Victoires</span>
+              </div>
+              <div class="fleet-stat-cell">
+                <span class="fleet-stat-val" id="fleet-stat-winrate">0%</span>
+                <span class="fleet-stat-lbl" data-i18n="hero_stat_wins">% Victoires</span>
+              </div>
+              <div class="fleet-stat-cell">
+                <span class="fleet-stat-val" id="fleet-stat-streak">0</span>
+                <span class="fleet-stat-lbl" data-i18n="win_stat_max_streak">Record Série</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode Classique -->
+          <div class="profile-mode-card" id="profile-classic-card">
+            <div class="profile-mode-header">
+              <img src="images/icons/mode_classic.svg" class="profile-mode-img" alt="" />
+              <span class="mode-title" data-i18n="mode_classic_title">Mode Classique</span>
+            </div>
+            <div class="profile-stats-grid">
+              <div class="profile-stat-box">
+                <span class="profile-stat-val" id="classic-stat-played">0</span>
+                <span class="profile-stat-lbl" data-i18n="hero_stat_played">Parties</span>
+              </div>
+              <div class="profile-stat-box">
+                <span class="profile-stat-val" id="classic-stat-wins">0</span>
+                <span class="profile-stat-lbl" data-i18n="lb_wins">Victoires</span>
+              </div>
+              <div class="profile-stat-box">
+                <span class="profile-stat-val" id="classic-stat-winrate">0%</span>
+                <span class="profile-stat-lbl" data-i18n="hero_stat_wins">% Victoires</span>
+              </div>
+              <div class="profile-stat-box">
+                <span class="profile-stat-val" id="classic-stat-streak">0</span>
+                <span class="profile-stat-lbl"><span data-i18n="hero_stat_streak">Série</span> (Max <span id="classic-stat-maxstreak">0</span>)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode Silhouette -->
+          <div class="profile-mode-card" id="profile-silhouette-card">
+            <div class="profile-mode-header">
+              <img src="images/icons/mode_silhouette.svg" class="profile-mode-img" alt="" />
+              <span class="mode-title" data-i18n="mode_silhouette_title">Mode Silhouette</span>
+            </div>
+            <div class="profile-stats-grid">
+              <div class="profile-stat-box">
+                <span class="profile-stat-val" id="silhouette-stat-played">0</span>
+                <span class="profile-stat-lbl" data-i18n="hero_stat_played">Parties</span>
+              </div>
+              <div class="profile-stat-box">
+                <span class="profile-stat-val" id="silhouette-stat-wins">0</span>
+                <span class="profile-stat-lbl" data-i18n="lb_wins">Victoires</span>
+              </div>
+              <div class="profile-stat-box">
+                <span class="profile-stat-val" id="silhouette-stat-winrate">0%</span>
+                <span class="profile-stat-lbl" data-i18n="hero_stat_wins">% Victoires</span>
+              </div>
+              <div class="profile-stat-box">
+                <span class="profile-stat-val" id="silhouette-stat-streak">0</span>
+                <span class="profile-stat-lbl"><span data-i18n="hero_stat_streak">Série</span> (Max <span id="silhouette-stat-maxstreak">0</span>)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTENU ONGLET 2 : HISTORIQUE DES PARTIES JOUÉES -->
+        <div class="profile-tab-pane" id="ptab-pane-history" role="tabpanel" style="display: none;">
+          <div class="profile-history-container" id="profile-history-list">
+            <!-- Rempli dynamiquement avec chaque partie jouée -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="footer" id="footer">
+    <div class="footer-rope" aria-hidden="true"></div>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo-text">SOTDLE</div>
+        <p class="footer-tagline">Un jeu de fans, non officiel, inspire de Sea of Thieves.<br/>Rare Ltd. est proprietaire de tous les droits sur Sea of Thieves.</p>
+      </div>
+      <div class="footer-links" id="footer-links">
+        <div class="footer-link-group">
+          <div class="footer-link-title">Jeux</div>
+          <a href="classic.html" class="footer-link" id="flink-classic">Mode Classique</a>
+          <a href="silhouette.html" class="footer-link" id="flink-silhouette">Mode Silhouette</a>
+          <a href="sails.html" class="footer-link active" id="flink-sails">Mode Voiles</a>
+          <a href="shanty.html" class="footer-link" id="flink-shanty">Mode Shanty</a>
+        </div>
+        <div class="footer-link-group">
+          <div class="footer-link-title">Communaute</div>
+          <a href="https://discord.gg" target="_blank" rel="noopener" class="footer-link" id="flink-discord">Discord</a>
+          <a href="https://x.com" target="_blank" rel="noopener" class="footer-link" id="flink-twitter">Twitter / X</a>
+          <a href="https://reddit.com" target="_blank" rel="noopener" class="footer-link" id="flink-reddit">Reddit</a>
+        </div>
+        <div class="footer-link-group">
+          <div class="footer-link-title">Sotdle</div>
+          <a href="index.html#how-to-play" class="footer-link" id="flink-about">Regles du Jeu</a>
+          <a href="index.html#leaderboard" class="footer-link" id="flink-leaderboard" data-i18n="nav_board">Classement</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2026 Sotdle - Fan Project. Sea of Thieves est une marque deposee de Rare Ltd.</p>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-hidden="true"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/backend.js"></script>
+  <script src="js/sails_data.js"></script>
+  <script src="js/sails.js"></script>
+</body>
+</html>

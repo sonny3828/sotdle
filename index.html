@@ -7,7 +7,7 @@
   <meta name="description" content="Sotdle is a Sea of Thieves fan-made guessing game. Can you find the hidden pirate, island, or ship? Play the daily challenge and test your Sea of Thieves knowledge!" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Pirata+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400;1,700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Pirata+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="prefetch" href="classic.html" />
   <link rel="prefetch" href="silhouette.html" />
@@ -172,7 +172,7 @@
             <a href="classic.html" class="mode-stack-card" id="card-classic" aria-label="Mode Classique">
               <div class="mode-stack-left">
                 <div class="mode-stack-icon-wrap" aria-hidden="true">
-                  <span class="mode-stack-emoji">🏴‍☠️</span>
+                  <img src="images/icons/mode_classic.svg" class="mode-token-icon" alt="" />
                 </div>
                 <div class="mode-stack-info">
                   <div class="mode-stack-header-row">
@@ -192,12 +192,12 @@
             <a href="silhouette.html" class="mode-stack-card" id="card-silhouette" aria-label="Mode Silhouette">
               <div class="mode-stack-left">
                 <div class="mode-stack-icon-wrap mode-stack-icon-silhouette" aria-hidden="true">
-                  <span class="mode-stack-emoji">💎</span>
+                  <img src="images/icons/mode_silhouette.svg" class="mode-token-icon" alt="" />
                 </div>
                 <div class="mode-stack-info">
                   <div class="mode-stack-header-row">
                     <h2 class="mode-stack-title" data-i18n="mode_silhouette_title">Silhouette</h2>
-                    <span class="card-badge card-badge-new" id="home-badge-silhouette" data-i18n="card_badge_new">NOUVEAU</span>
+                    <span class="card-badge card-badge-daily" id="home-badge-silhouette">Défi du Jour</span>
                     <span class="card-check-icon" id="card-check-silhouette" style="display: none;" title="Complété aujourd'hui">✓</span>
                   </div>
                   <p class="mode-stack-desc" data-i18n="mode_silhouette_card_desc">Devinez le trésor à partir de son ombre.</p>
@@ -205,6 +205,46 @@
               </div>
               <div class="mode-stack-right">
                 <span class="btn-mode-stacked" id="btn-silhouette-play"><span data-i18n="nav_play">Jouer</span> ➔</span>
+              </div>
+            </a>
+
+            <!-- Mode 3 : VOILES FLOUTÉES -->
+            <a href="sails.html" class="mode-stack-card" id="card-sails" aria-label="Mode Voiles Floutées">
+              <div class="mode-stack-left">
+                <div class="mode-stack-icon-wrap mode-stack-icon-sails" aria-hidden="true">
+                  <img src="images/icons/mode_sails.svg" class="mode-token-icon" alt="" />
+                </div>
+                <div class="mode-stack-info">
+                  <div class="mode-stack-header-row">
+                    <h2 class="mode-stack-title">Voiles Floutées</h2>
+                    <span class="card-badge card-badge-new">NOUVEAU</span>
+                    <span class="card-check-icon" id="card-check-sails" style="display: none;" title="Complété aujourd'hui">✓</span>
+                  </div>
+                  <p class="mode-stack-desc">Devinez la voile qui se défloute en 5 essais.</p>
+                </div>
+              </div>
+              <div class="mode-stack-right">
+                <span class="btn-mode-stacked" id="btn-sails-play"><span>Jouer</span> ➔</span>
+              </div>
+            </a>
+
+            <!-- Mode 4 : SHANTY MUSIQUE -->
+            <a href="shanty.html" class="mode-stack-card" id="card-shanty" aria-label="Mode Shanty Musique">
+              <div class="mode-stack-left">
+                <div class="mode-stack-icon-wrap mode-stack-icon-shanty" aria-hidden="true">
+                  <img src="images/icons/mode_shanty.svg" class="mode-token-icon" alt="" />
+                </div>
+                <div class="mode-stack-info">
+                  <div class="mode-stack-header-row">
+                    <h2 class="mode-stack-title">Devine la Shanty</h2>
+                    <span class="card-badge card-badge-new">NOUVEAU</span>
+                    <span class="card-check-icon" id="card-check-shanty" style="display: none;" title="Complété aujourd'hui">✓</span>
+                  </div>
+                  <p class="mode-stack-desc">Reconnaissez le chant pirate à l'oreille en 5 essais.</p>
+                </div>
+              </div>
+              <div class="mode-stack-right">
+                <span class="btn-mode-stacked" id="btn-shanty-play"><span>Jouer</span> ➔</span>
               </div>
             </a>
 
@@ -231,10 +271,10 @@
         <!-- Onglets de sélection de mode pour les règles -->
         <div class="how-to-tabs" role="tablist">
           <button type="button" class="how-to-tab active" id="htab-btn-classic" role="tab" aria-selected="true">
-            🏴‍☠️ Mode Classique
+            <img src="images/icons/mode_classic.svg" class="tab-mode-img" alt="" /> <span data-i18n="how_tab_classic">Mode Classique</span>
           </button>
           <button type="button" class="how-to-tab" id="htab-btn-silhouette" role="tab" aria-selected="false">
-            💎 Mode Silhouette
+            <img src="images/icons/mode_silhouette.svg" class="tab-mode-img" alt="" /> <span data-i18n="how_tab_silhouette">Mode Silhouette</span>
           </button>
         </div>
 
@@ -434,6 +474,8 @@
           <div class="footer-link-title">Jeux</div>
           <a href="classic.html" class="footer-link" id="flink-classic">Mode Classique</a>
           <a href="silhouette.html" class="footer-link" id="flink-silhouette">Mode Silhouette</a>
+          <a href="sails.html" class="footer-link" id="flink-sails">Mode Voiles</a>
+          <a href="shanty.html" class="footer-link" id="flink-shanty">Mode Shanty</a>
         </div>
         <div class="footer-link-group">
           <div class="footer-link-title">Communauté</div>
@@ -555,7 +597,7 @@
           <!-- Mode Classique -->
           <div class="profile-mode-card" id="profile-classic-card">
             <div class="profile-mode-header">
-              <span class="mode-icon">🏴‍☠️</span>
+              <img src="images/icons/mode_classic.svg" class="profile-mode-img" alt="" />
               <span class="mode-title" data-i18n="mode_classic_title">Mode Classique</span>
             </div>
             <div class="profile-stats-grid">
@@ -581,7 +623,7 @@
           <!-- Mode Silhouette -->
           <div class="profile-mode-card" id="profile-silhouette-card">
             <div class="profile-mode-header">
-              <span class="mode-icon">💎</span>
+              <img src="images/icons/mode_silhouette.svg" class="profile-mode-img" alt="" />
               <span class="mode-title" data-i18n="mode_silhouette_title">Mode Silhouette</span>
             </div>
             <div class="profile-stats-grid">

@@ -1216,7 +1216,7 @@ function showResultOverlay() {
         <div class="next-mode-badge">${silhDoneCount === 1 ? (isFr ? 'DÉFI SUIVANT (1/2 FAIT)' : 'NEXT CHALLENGE (1/2 DONE)') : (isFr ? 'DÉFI SUIVANT (2 EN 1)' : 'NEXT CHALLENGE (2 IN 1)')}</div>
         <div class="next-mode-content">
           <div class="next-mode-left">
-            <div class="next-mode-icon">💎</div>
+            <div class="next-mode-icon"><img src="images/icons/mode_silhouette.svg" class="next-mode-token" width="34" height="34" alt="" /></div>
             <div class="next-mode-info">
               <div class="next-mode-title">${isFr ? 'Mode Silhouette' : 'Silhouette Mode'} ${silhDoneCount === 1 ? '• 1/2' : ''}</div>
               <div class="next-mode-desc">${silhDoneCount === 1 ? (isFr ? 'Le Mode Difficile vous attend !' : 'Hard Mode awaits you!') : (isFr ? '2 silhouettes distinctes à deviner (Normal & Difficile) !' : '2 distinct silhouettes to guess (Normal & Hard)!')}</div>
@@ -1227,23 +1227,41 @@ function showResultOverlay() {
           </a>
         </div>
       </div>
-    ` : `
+    ` : (
+      (typeof isSailsSolvedToday === 'function' && !isSailsSolvedToday()) ? `
       <div class="result-next-mode-card">
-        <div class="next-mode-badge" style="background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.5); color: #10b981;">${isFr ? 'MODE SUIVANT • DÉJÀ RÉUSSI ✓ (2/2)' : 'NEXT MODE • ALREADY SOLVED ✓ (2/2)'}</div>
+        <div class="next-mode-badge">${(typeof isSailsAnySolvedToday === 'function' && isSailsAnySolvedToday()) ? (isFr ? 'DÉFI DISPONIBLE (1/2 FAIT)' : 'CHALLENGE AVAILABLE (1/2 DONE)') : (isFr ? 'DÉFI SUIVANT (2 EN 1)' : 'NEXT CHALLENGE (2 IN 1)')}</div>
         <div class="next-mode-content">
           <div class="next-mode-left">
-            <div class="next-mode-icon">💎</div>
+            <div class="next-mode-icon"><img src="images/icons/mode_sails.svg" class="next-mode-token" width="34" height="34" alt="" /></div>
             <div class="next-mode-info">
-              <div class="next-mode-title">${isFr ? 'Mode Silhouette' : 'Silhouette Mode'} <span style="color: #10b981; font-weight: 700;">✓ (2/2)</span></div>
-              <div class="next-mode-desc">${isFr ? 'Les 2 trésors du jour ont déjà été démasqués !' : 'Both treasures already uncovered today!'}</div>
+              <div class="next-mode-title">${isFr ? 'Mode Voiles Floutées' : 'Blurred Sails Mode'} ${(typeof isSailsAnySolvedToday === 'function' && isSailsAnySolvedToday()) ? '• 1/2' : ''}</div>
+              <div class="next-mode-desc">${(typeof isSailsAnySolvedToday === 'function' && isSailsAnySolvedToday()) ? (isFr ? 'Le Mode Difficile vous attend !' : 'Hard Mode awaits you!') : (isFr ? 'Devinez la voile mystère en 5 essais max !' : 'Identify the mystery sail in up to 5 tries!')}</div>
             </div>
           </div>
-          <a href="silhouette.html" class="btn-next-mode-action" id="btn-next-mode-action">
-            <span>${isFr ? 'Voir' : 'View'}</span> ➔
+          <a href="sails.html" class="btn-next-mode-action" id="btn-next-mode-sails">
+            <span>${isFr ? 'Jouer' : 'Play'}</span> ➔
           </a>
         </div>
       </div>
-    `
+      ` : `
+      <div class="result-next-mode-card next-mode-locked">
+        <div class="next-mode-badge">${isFr ? 'TOUS LES DÉFIS RÉUSSIS (3/3)' : 'ALL CHALLENGES COMPLETE (3/3)'}</div>
+        <div class="next-mode-content">
+          <div class="next-mode-left">
+            <div class="next-mode-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="12 6 14 10 18 12 14 14 12 18 10 14 6 12 10 10 12 6"/></svg></div>
+            <div class="next-mode-info">
+              <div class="next-mode-title">${isFr ? 'Tous les défis du jour' : 'All daily challenges'}</div>
+              <div class="next-mode-desc">${isFr ? 'Félicitations pirate ! Reviens demain à minuit UTC.' : 'Well done pirate! Return tomorrow at midnight UTC.'}</div>
+            </div>
+          </div>
+          <span class="btn-next-mode-action btn-next-mode-disabled">
+            <span>${isFr ? 'Terminé' : 'Completed'}</span> ✓
+          </span>
+        </div>
+      </div>
+      `
+    )
   ) : '';
 
   // Construire la grille emoji à partager
@@ -1316,8 +1334,9 @@ function showResultOverlay() {
         <span><strong id="modal-solvers-count">${dailySolversCount.toLocaleString('fr-FR')}</strong> pirates ont trouvé</span>
       </div>
       <div class="result-reset-timer">
-        <span>Reset dans :</span>
+        <span>${isFr ? 'Reset dans :' : 'Reset in:'}</span>
         <span class="next-countdown-val countdown-glow result-reset-val">--:--:--</span>
+        <span class="result-reset-tz">(${isFr ? 'Minuit UTC+2' : 'Midnight UTC+2'})</span>
       </div>
     </div>
 
@@ -1414,7 +1433,7 @@ function copyResult(emojiGrid) {
   const rankLine  = (state.won && myRank) ? `🎯 ${formatOrdinal(myRank)} pirate à trouver aujourd'hui !` : '';
 
   const text = [
-    `🏴‍☠️ Sotdle #${sotdleNum} — Mode Classique`,
+    `Sotdle #${sotdleNum} — Mode Classique`,
     `📅 ${today}`,
     rankLine,
     `${state.won ? `✅ Trouvé en ${attempts} tentative${attempts > 1 ? 's' : ''}` : '❌ Non trouvé'}`,

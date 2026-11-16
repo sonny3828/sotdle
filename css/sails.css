@@ -1,0 +1,44 @@
+/* ============================================================
+   SOTDLE - css/sails.css
+   Feuille de style complementaire pour le Mode Voiles Floutees.
+   S'aligne a 100% sur le style et les dimensions du Mode Silhouette.
+   Strictement aucun emoji dans l'ensemble du fichier.
+   ============================================================ */
+
+/* Badge de niveau de flou sur le piedestal */
+.pedestal-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  background: rgba(10, 20, 30, 0.88);
+  border: 1.5px solid rgba(197, 160, 89, 0.6);
+  color: var(--sot-gold-light, #f4d06f);
+  font-family: var(--font-almendra, 'Almendra', serif);
+  font-size: 0.85rem;
+  letter-spacing: 0.5px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+
+.pedestal-badge strong {
+  color: #fff;
+  font-size: 0.95rem;
+}
+
+/* Image de la voile centree dans le piedestal (identique au piedestal silhouette) */
+.sail-pedestal-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 1.25rem;
+  box-sizing: border-box;
+  filter: drop-shadow(0 0 16px rgba(0, 0, 0, 0.9));
+  transition: filter 0.4s ease, opacity 0.3s ease;
+  user-select: none;
+  -webkit-user-drag: none;
+}

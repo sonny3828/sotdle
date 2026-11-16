@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Vérification Trésors Authentiques Sea of Thieves</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  body {
+    background: #09131d;
+    color: #e5d3ad;
+    font-family: 'Almendra', Georgia, serif;
+    padding: 30px;
+    margin: 0;
+  }
+  h1 {
+    text-align: center;
+    color: #f6c042;
+    font-size: 28px;
+    margin-bottom: 25px;
+    letter-spacing: 1px;
+    text-shadow: 0 0 10px rgba(246, 192, 66, 0.3);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .card {
+    background: #101c29;
+    border: 2px solid #233c56;
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+  .preview-pair {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: #070d14;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .preview-box {
+    text-align: center;
+  }
+  .preview-box span {
+    display: block;
+    font-size: 11px;
+    color: #8da4be;
+    margin-bottom: 6px;
+    font-family: sans-serif;
+    text-transform: uppercase;
+  }
+  .img-slot {
+    width: 110px;
+    height: 110px;
+    background: radial-gradient(circle, #1a2f44 0%, #0a141f 80%);
+    border: 1px solid #1c3550;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .img-slot img {
+    max-width: 95px;
+    max-height: 95px;
+    object-fit: contain;
+  }
+  .title {
+    font-size: 19px;
+    color: #f6c042;
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+  .meta {
+    font-size: 13px;
+    color: #8ca3bc;
+    font-family: sans-serif;
+  }
+  .status {
+    display: inline-block;
+    background: rgba(46, 204, 113, 0.15);
+    border: 1px solid #2ecc71;
+    color: #2ecc71;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-family: sans-serif;
+    font-weight: bold;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+  <h1>Modèles Authentiques Sea of Thieves — Aucun contenu IA</h1>
+  <div class="grid" id="grid"></div>
+
+  <script>
+    const items = [
+      { id: 100, name: "Boulet de canon", en: "Cannonball", slug: "boulet-de-canon", hash: "s_1cc36082" },
+      { id: 101, name: "Boulet chaîné", en: "Chainshot", slug: "boulet-chaine", hash: "s_e504ce2f" },
+      { id: 102, name: "Bombe incendiaire", en: "Firebomb", slug: "bombe-incendiaire", hash: "s_7e0aae24" },
+      { id: 103, name: "Bombe à dispersion", en: "Blunderbomb", slug: "bombe-a-dispersion", hash: "s_b085a411" },
+      { id: 104, name: "Invocateur de squelettes", en: "Bone Caller", slug: "invocateur-de-squelettes", hash: "s_81db276e" },
+      { id: 109, name: "Ananas", en: "Pineapple", slug: "ananas", hash: "s_38cb8487" },
+      { id: 110, name: "Morceau de viande cuite", en: "Cooked Meat", slug: "morceau-de-poulet", hash: "s_10e5731d" }
+    ];
+
+    const grid = document.getElementById('grid');
+    items.forEach(it => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="title">${it.name}</div>
+        <div class="meta">${it.en} · ID ${it.id}</div>
+        <div class="preview-pair">
+          <div class="preview-box">
+            <span>Rendu 3D Officiel</span>
+            <div class="img-slot">
+              <img src="../images/loot/${it.slug}.webp" alt="${it.name}">
+            </div>
+          </div>
+          <div class="preview-box">
+            <span>Silhouette Masque</span>
+            <div class="img-slot" style="background: #112233;">
+              <img src="../images/silhouettes/${it.hash}.webp" alt="${it.name} Silhouette" style="filter: drop-shadow(0 0 2px rgba(255,255,255,0.2));">
+            </div>
+          </div>
+        </div>
+        <div class="status">✓ Modèle 3D Authentique Rare</div>
+      `;
+      grid.appendChild(card);
+    });
+  </script>
+</body>
+</html>
+

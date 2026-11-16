@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Preview Items</title>
+<style>
+  body { background: #1c2a39; color: white; font-family: sans-serif; padding: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; }
+  .card { background: #0d141d; border: 1px solid #444; border-radius: 8px; padding: 10px; text-align: center; }
+  img { max-width: 100%; height: 120px; object-fit: contain; }
+  .title { font-size: 13px; font-weight: bold; margin-top: 5px; }
+</style>
+</head>
+<body>
+<h1>Inspect Items 90-113</h1>
+<div class="grid" id="grid"></div>
+<script>
+const items = [
+  { id: 90, name: "Monstrous Eye of the Kraken", img: "images/loot/oeil-de-kraken-monstrueux.webp" },
+  { id: 91, name: "Pristine Boar Tusk", img: "images/loot/defense-de-sanglier-immaculee.webp" },
+  { id: 92, name: "Shark Trophy", img: "images/loot/requin.webp" },
+  { id: 93, name: "Megalodon Trophy", img: "images/loot/megalodon.webp" },
+  { id: 94, name: "Megalodon Tooth", img: "images/loot/dent-effroyable-de-megalodon.webp" },
+  { id: 95, name: "Kraken Trophy", img: "images/loot/tentacule-de-kraken.webp" },
+  { id: 96, name: "Fish Bones", img: "images/loot/aretes.webp" },
+  { id: 97, name: "Old Boot", img: "images/loot/vieille-botte.webp" },
+  { id: 98, name: "Old Hat", img: "images/loot/vieux-chapeau.webp" },
+  { id: 99, name: "Bait Bundle", img: "images/loot/paquet-dappats-irresistibles.webp" },
+  { id: 100, name: "Cannonball (Boulet)", img: "images/loot/boulet-de-canon.webp" },
+  { id: 101, name: "Chainshot (Boulet chaîné)", img: "images/loot/boulet-chaine.webp" },
+  { id: 102, name: "Firebomb", img: "images/loot/bombe-incendiaire.webp" },
+  { id: 103, name: "Blunderbomb", img: "images/loot/bombe-a-dispersion.webp" },
+  { id: 104, name: "Bone Caller", img: "images/loot/invocateur-de-squelettes.webp" },
+  { id: 105, name: "Banana", img: "images/loot/banane.webp" },
+  { id: 106, name: "Coconut", img: "images/loot/noix-de-coco.webp" },
+  { id: 107, name: "Pomegranate", img: "images/loot/grenade-fruit.webp" },
+  { id: 108, name: "Mango", img: "images/loot/mangue.webp" },
+  { id: 109, name: "Pineapple", img: "images/loot/ananas.webp" },
+  { id: 110, name: "Cooked Meat", img: "images/loot/morceau-de-poulet.webp" },
+  { id: 111, name: "Grubs", img: "images/loot/asticots.webp" },
+  { id: 112, name: "Earthworms", img: "images/loot/vers-de-terre.webp" },
+  { id: 113, name: "Leeches", img: "images/loot/sangsues.webp" }
+];
+const grid = document.getElementById('grid');
+items.forEach(it => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `<img src="../${it.img}" alt="${it.name}"><div class="title">[${it.id}] ${it.name}</div><small>${it.img}</small>`;
+  grid.appendChild(card);
+});
+</script>
+</body>
+</html>
+

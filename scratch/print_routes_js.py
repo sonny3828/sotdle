@@ -1,0 +1,10 @@
+import urllib.request
+
+headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'}
+url = 'https://compass-assets.com/_astro/routes.CG0svk40.js'
+req = urllib.request.Request(url, headers=headers)
+with urllib.request.urlopen(req, timeout=10) as resp:
+    js_text = resp.read().decode('utf-8', errors='ignore')
+
+print(js_text)
+

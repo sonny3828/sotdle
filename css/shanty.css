@@ -1,0 +1,748 @@
+/* ============================================================
+   SOTDLE - css/shanty.css
+   Feuille de style structurelle pour le Mode "Devine la Shanty (Musique)".
+   Fournit uniquement la structure et les classes necessaires,
+   en integrant le systeme de tokens et variables globales du site.
+   Strictement aucun emoji dans l'ensemble du fichier.
+   ============================================================ */
+
+/* Conteneur principal du mode Shanty */
+.shanty-main {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Carte du lecteur audio principal */
+.shanty-player-card {
+  width: 100%;
+  background: var(--sot-bg-surface, #111822);
+  border: 1px solid var(--sot-gold-deep, #967434);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  box-sizing: border-box;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+  margin-bottom: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Zone d'affichage de la Waveform (Canvas) */
+.shanty-waveform-wrap {
+  width: 100%;
+  height: 96px;
+  position: relative;
+  background: var(--sot-bg-deep, #070a0e);
+  border: 1px solid rgba(197, 160, 89, 0.25);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+  cursor: pointer;
+}
+
+.shanty-waveform-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Tete de lecture (Playhead) sur la Waveform */
+.shanty-playhead-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--sot-gold-bright, #f3d482);
+  box-shadow: 0 0 8px var(--sot-gold-bright, #f3d482);
+  pointer-events: none;
+  transform: translateX(-50%);
+  left: 0;
+  transition: opacity 0.2s ease;
+}
+
+/* Piste de progression temporelle (Timeline) */
+.shanty-timeline-track {
+  width: 100%;
+  height: 12px;
+  background: var(--sot-bg-input, #0e141c);
+  border: 1px solid rgba(197, 160, 89, 0.3);
+  border-radius: 6px;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+}
+
+/* Zone debloquee active (1s, 3s, 6s, 10s ou 20s) */
+.shanty-unlocked-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(25, 120, 134, 0.35);
+  border-right: 1.5px solid var(--sot-teal-bright, #00d2df);
+  pointer-events: none;
+  transition: width 0.3s ease;
+}
+
+/* Barre de progression pendant la lecture */
+.shanty-timeline-progress {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0%;
+  background: linear-gradient(90deg, var(--sot-teal-main, #197886), var(--sot-gold-bright, #f3d482));
+  box-shadow: 0 0 8px rgba(0, 210, 223, 0.5);
+  pointer-events: none;
+}
+
+/* Reperes visuels des 5 essais sur la timeline */
+.shanty-timeline-markers {
+  width: 100%;
+  height: 16px;
+  position: relative;
+  margin-bottom: 1rem;
+}
+
+.shanty-timeline-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-family: var(--font-inter, 'Inter', sans-serif);
+  font-size: 0.7rem;
+  color: var(--sot-text-muted, #8b99a8);
+  user-select: none;
+  pointer-events: none;
+}
+
+.shanty-timeline-tick.is-unlocked {
+  color: var(--sot-gold-bright, #f3d482);
+  font-weight: 600;
+}
+
+/* Ligne des commandes audio (Play/Pause, Chrono, Essai) */
+.shanty-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+/* Groupe Play + Volume */
+.shanty-play-volume-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.shanty-volume-control {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(14, 21, 30, 0.65);
+  border: 1px solid rgba(197, 160, 89, 0.4);
+  border-radius: 20px;
+  padding: 4px 8px 4px 6px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.shanty-volume-control:hover,
+.shanty-volume-control:focus-within {
+  border-color: var(--sot-gold-bright, #f3d482);
+  background: rgba(14, 21, 30, 0.9);
+  box-shadow: 0 0 12px rgba(197, 160, 89, 0.3), inset 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.shanty-volume-btn {
+  background: transparent;
+  border: none;
+  color: var(--sot-gold-main, #c5a059);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border-radius: 50%;
+  transition: color 0.15s ease, transform 0.15s ease;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.shanty-volume-btn:hover {
+  color: var(--sot-gold-bright, #f3d482);
+  transform: scale(1.12);
+}
+
+.shanty-volume-btn svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+/* Slider de volume personnalisé (thème Sea of Thieves) */
+.shanty-volume-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 78px;
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--sot-gold-bright, #f3d482) 80%, rgba(255, 255, 255, 0.18) 80%);
+  outline: none;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.shanty-volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--sot-teal-main, #197886);
+  border: 2px solid var(--sot-gold-bright, #f3d482);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.shanty-volume-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.25);
+  background: var(--sot-teal-light, #2099ab);
+  box-shadow: 0 0 8px rgba(243, 212, 130, 0.7);
+}
+
+.shanty-volume-slider::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--sot-teal-main, #197886);
+  border: 2px solid var(--sot-gold-bright, #f3d482);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.shanty-volume-slider::-moz-range-thumb:hover {
+  transform: scale(1.25);
+  background: var(--sot-teal-light, #2099ab);
+  box-shadow: 0 0 8px rgba(243, 212, 130, 0.7);
+}
+
+.shanty-volume-slider::-moz-range-track {
+  height: 5px;
+  border-radius: 3px;
+  background: transparent;
+}
+
+.shanty-play-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--sot-teal-main, #197886), var(--sot-teal-deep, #0e444c));
+  border: 2px solid var(--sot-gold-main, #c5a059);
+  color: var(--sot-text-light, #f4efe6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  flex-shrink: 0;
+}
+
+.shanty-play-btn:hover {
+  transform: scale(1.06);
+  border-color: var(--sot-gold-bright, #f3d482);
+  box-shadow: 0 0 16px rgba(197, 160, 89, 0.4);
+}
+
+.shanty-play-btn:active {
+  transform: scale(0.96);
+}
+
+.shanty-play-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+.shanty-time-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.shanty-time-text {
+  font-family: var(--font-inter, 'Inter', sans-serif);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--sot-text-light, #f4efe6);
+}
+
+.shanty-time-sub {
+  font-size: 0.75rem;
+  color: var(--sot-text-muted, #8b99a8);
+}
+
+.shanty-attempt-badge {
+  background: var(--sot-bg-elevated, #1c2937);
+  border: 1px solid var(--sot-gold-deep, #967434);
+  color: var(--sot-gold-bright, #f3d482);
+  font-family: var(--font-almendra, 'Almendra', serif);
+  font-size: 0.9rem;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+/* Zone de formulaire : Saisie + Boutons Guess et Skip */
+.shanty-actions-card {
+  width: 100%;
+  margin-bottom: 1.5rem;
+}
+
+.shanty-input-wrapper {
+  position: relative;
+  width: 100%;
+  margin-bottom: 0.75rem;
+}
+
+.shanty-search-input {
+  width: 100%;
+  height: 48px;
+  background: var(--sot-bg-input, #0e141c);
+  border: 1.5px solid var(--sot-gold-deep, #967434);
+  border-radius: 8px;
+  padding: 0 1rem;
+  box-sizing: border-box;
+  color: var(--sot-text-light, #f4efe6);
+  font-family: var(--font-inter, 'Inter', sans-serif);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.shanty-search-input:focus {
+  border-color: var(--sot-gold-bright, #f3d482);
+  box-shadow: 0 0 10px rgba(197, 160, 89, 0.35);
+}
+
+/* Liste d'autocompletion */
+.shanty-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: var(--sot-bg-elevated, #1c2937);
+  border: 1.5px solid var(--sot-gold-main, #c5a059);
+  border-radius: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+  z-index: 100;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
+  display: none;
+}
+
+.shanty-dropdown.active {
+  display: block;
+}
+
+.shanty-dropdown-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(197, 160, 89, 0.15);
+  transition: background 0.15s ease;
+}
+
+.shanty-dropdown-item:last-child {
+  border-bottom: none;
+}
+
+.shanty-dropdown-item:hover,
+.shanty-dropdown-item.selected {
+  background: var(--sot-bg-hover, #223244);
+}
+
+.shanty-dropdown-thumb {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  margin-right: 12px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+}
+
+.shanty-dropdown-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.shanty-dropdown-name {
+  color: var(--sot-text-light, #f4efe6);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.shanty-dropdown-sub {
+  color: var(--sot-text-muted, #8b99a8);
+  font-size: 0.75rem;
+}
+
+/* Boutons d'action (Skip & Guess) */
+.shanty-buttons-row {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.btn-shanty-skip {
+  height: 46px;
+  background: var(--sot-bg-surface, #111822);
+  border: 1.5px solid var(--sot-text-faint, #566474);
+  border-radius: 8px;
+  color: var(--sot-text-parchment, #e2dac9);
+  font-family: var(--font-almendra, 'Almendra', serif);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.btn-shanty-skip:hover:not(:disabled) {
+  background: var(--sot-bg-hover, #223244);
+  border-color: var(--sot-gold-deep, #967434);
+  color: var(--sot-gold-bright, #f3d482);
+}
+
+.btn-shanty-guess {
+  height: 46px;
+  background: linear-gradient(135deg, var(--sot-gold-main, #c5a059), var(--sot-gold-deep, #967434));
+  border: 1.5px solid var(--sot-gold-bright, #f3d482);
+  border-radius: 8px;
+  color: #070a0e;
+  font-family: var(--font-almendra, 'Almendra', serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-shanty-guess:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(197, 160, 89, 0.45);
+  filter: brightness(1.08);
+}
+
+.btn-shanty-guess:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-shanty-skip:disabled,
+.btn-shanty-guess:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(0.5);
+}
+
+/* Grille des 5 essais du joueur (Heardle Slots) */
+.shanty-attempts-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+}
+
+.shanty-slot {
+  width: 100%;
+  min-height: 44px;
+  background: var(--sot-bg-surface, #111822);
+  border: 1px solid rgba(197, 160, 89, 0.2);
+  border-radius: 8px;
+  padding: 6px 12px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.shanty-slot-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.shanty-slot-num {
+  font-family: var(--font-almendra, 'Almendra', serif);
+  font-size: 0.85rem;
+  color: var(--sot-text-faint, #566474);
+  width: 18px;
+}
+
+.shanty-slot-thumb {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+}
+
+.shanty-slot-title {
+  font-family: var(--font-inter, 'Inter', sans-serif);
+  font-size: 0.9rem;
+  color: var(--sot-text-light, #f4efe6);
+}
+
+.shanty-slot-status {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+}
+
+/* Statuts d'essai */
+.shanty-slot.status-correct {
+  background: var(--sot-tile-green-bg, #14532d);
+  border-color: var(--sot-tile-green-border, #22c55e);
+}
+.shanty-slot.status-correct .shanty-slot-status {
+  color: var(--sot-tile-green-text, #f0fdf4);
+  background: rgba(34, 197, 94, 0.25);
+}
+
+.shanty-slot.status-wrong {
+  background: var(--sot-tile-red-bg, #7f1d1d);
+  border-color: var(--sot-tile-red-border, #ef4444);
+}
+.shanty-slot.status-wrong .shanty-slot-status {
+  color: var(--sot-tile-red-text, #fef2f2);
+  background: rgba(239, 68, 68, 0.25);
+}
+
+.shanty-slot.status-skipped {
+  background: var(--sot-bg-card, #16202c);
+  border-color: var(--sot-text-faint, #566474);
+}
+.shanty-slot.status-skipped .shanty-slot-title {
+  color: var(--sot-text-muted, #8b99a8);
+  font-style: italic;
+}
+.shanty-slot.status-skipped .shanty-slot-status {
+  color: var(--sot-text-muted, #8b99a8);
+  background: rgba(86, 100, 116, 0.25);
+}
+
+/* Modale de fin de partie (Victoire / Defaite) */
+.shanty-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(7, 10, 14, 0.85);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.shanty-modal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.shanty-modal-card {
+  width: 100%;
+  max-width: 480px;
+  background: linear-gradient(180deg, #182330 0%, #101720 100%);
+  border: 2px solid var(--sot-gold-main, #c5a059);
+  border-radius: 10px;
+  padding: 1.75rem 1.5rem;
+  box-sizing: border-box;
+  text-align: center;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.9), 0 0 20px var(--sot-gold-glow, rgba(197, 160, 89, 0.25));
+  position: relative;
+  transform: translateY(20px);
+  transition: transform 0.3s ease;
+}
+
+/* Modal Défaite (Victoire identique a Silhouette & Classic) */
+.shanty-modal-card.lose {
+  border: 2px solid #ef4444;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.9);
+  background: linear-gradient(180deg, rgba(90, 18, 18, 0.35) 0%, #101720 100%);
+}
+
+.shanty-modal-card.lose .shanty-modal-title {
+  color: #ef4444;
+  text-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
+}
+
+.shanty-modal-card.lose .shanty-modal-meta-box {
+  border-color: rgba(239, 68, 68, 0.35);
+  box-shadow: none;
+}
+
+.shanty-modal-overlay.active .shanty-modal-card {
+  transform: translateY(0);
+}
+
+.shanty-modal-icon {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  margin: 0 auto 1rem;
+  filter: drop-shadow(0 6px 16px rgba(0,0,0,0.8));
+}
+
+.shanty-modal-title {
+  font-family: var(--font-pirate, var(--font-almendra, 'Almendra', serif));
+  font-size: 2.2rem;
+  letter-spacing: 1.5px;
+  line-height: 1.1;
+  color: var(--sot-gold-bright, #f3d482);
+  text-shadow: 0 2px 8px rgba(197, 160, 89, 0.4);
+  margin-bottom: 0.35rem;
+}
+
+.shanty-modal-sub {
+  font-size: 0.95rem;
+  color: var(--sot-text-muted, #8b99a8);
+  margin-bottom: 1.25rem;
+}
+
+.shanty-modal-meta-box {
+  background: var(--sot-bg-deep, #070a0e);
+  border: 1px solid rgba(197, 160, 89, 0.25);
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.85rem;
+  color: var(--sot-text-parchment, #e2dac9);
+  text-align: left;
+}
+
+.shanty-modal-meta-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.shanty-modal-meta-row:last-child {
+  border-bottom: none;
+}
+
+.shanty-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.btn-shanty-modal-replay {
+  width: 100%;
+  height: 44px;
+  background: rgba(30, 180, 140, 0.18);
+  border: 1.5px solid rgba(0, 210, 223, 0.7);
+  border-radius: 8px;
+  color: var(--sot-gold-bright, #f3d482);
+  font-family: var(--font-almendra, 'Almendra', serif);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.btn-shanty-modal-replay:hover {
+  background: rgba(30, 180, 140, 0.35);
+  border-color: var(--sot-gold-bright, #f3d482);
+  color: #fff;
+}
+
+.btn-shanty-share {
+  width: 100%;
+  height: 46px;
+  background: linear-gradient(135deg, var(--sot-teal-main, #197886), var(--sot-teal-deep, #0e444c));
+  border: 1.5px solid var(--sot-teal-bright, #00d2df);
+  border-radius: 8px;
+  color: #fff;
+  font-family: var(--font-almendra, 'Almendra', serif);
+  font-size: 1.05rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: filter 0.2s ease;
+}
+
+.btn-shanty-share:hover {
+  filter: brightness(1.15);
+}
+
+.btn-shanty-close {
+  background: transparent;
+  border: none;
+  color: var(--sot-text-muted, #8b99a8);
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 6px;
+  transition: color 0.2s ease;
+}
+
+.btn-shanty-close:hover {
+  color: var(--sot-text-light, #f4efe6);
+}
+
+/* Responsive mobile */
+@media (max-width: 520px) {
+  .shanty-player-card {
+    padding: 1rem;
+  }
+  .shanty-waveform-wrap {
+    height: 76px;
+  }
+  .shanty-controls-row {
+    gap: 0.5rem;
+  }
+  .shanty-play-volume-group {
+    gap: 0.4rem;
+  }
+  .shanty-volume-control {
+    padding: 3px 6px 3px 4px;
+    gap: 0.25rem;
+  }
+  .shanty-volume-slider {
+    width: 58px;
+  }
+  .shanty-buttons-row {
+    grid-template-columns: 1fr 1.5fr;
+  }
+}
+

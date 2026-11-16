@@ -157,10 +157,10 @@ const SoundFx = {
 
 function bootstrapSilhouettePage() {
   try { initNavbar(); } catch (e) { console.error('initNavbar error:', e); }
+  try { initGame(); } catch (e) { console.error('initGame error:', e); }
   try { initDifficultyTabs(); } catch (e) { console.error('initDifficultyTabs error:', e); }
   try { initDateDisplay(); } catch (e) { console.error('initDateDisplay error:', e); }
   try { initSotdleNumber(); } catch (e) { console.error('initSotdleNumber error:', e); }
-  try { initGame(); } catch (e) { console.error('initGame error:', e); }
   try { initSearch(); } catch (e) { console.error('initSearch error:', e); }
   try { initYesterdayCard(); } catch (e) { console.error('initYesterdayCard error:', e); }
   try { updateCountdown(); } catch (e) { console.error('updateCountdown error:', e); }
@@ -265,6 +265,15 @@ function setDifficulty(diff) {
   gameState = modeStates[currentDifficulty];
   Storage.set(DIFF_STORAGE_KEY, currentDifficulty);
 
+  // S'assurer que la cible du mode est bien chargée
+  if (!gameState.target) {
+    if (currentDifficulty === 'hard') {
+      gameState.target = typeof getDailyLootHard === 'function' ? getDailyLootHard() : (typeof LOOTS !== 'undefined' ? (LOOTS[1] || LOOTS[0]) : null);
+    } else {
+      gameState.target = typeof getDailyLootNormal === 'function' ? getDailyLootNormal() : (typeof LOOTS !== 'undefined' ? LOOTS[0] : null);
+    }
+  }
+
   // Mettre à jour l'UI des onglets
   applyDifficultyUI(currentDifficulty);
   updateDifficultyTabsBadges();
@@ -367,13 +376,31 @@ function initGame() {
       saved = Storage.getJSON(`${SILHOUETTE_STORAGE_PREFIX}${today}`);
     }
 
-    if (saved && saved.date === today) {
-      state.guesses = saved.guesses || [];
+    if (saved && saved.date === today && Array.isArray(saved.guesses)) {
+      // Filtrage ultra-défensif : ignorer toute devinette corrompue ou incomplète
+      state.guesses = saved.guesses.filter(g => {
+        return g && g.loot && typeof g.loot.id !== 'undefined';
+      });
+
+      // Recalculer comparison si manquante
+      state.guesses.forEach(g => {
+        if (!g.comparison && state.target) {
+          try {
+            g.comparison = compareLoot(g.loot, state.target);
+          } catch (e) {}
+        }
+      });
+
       state.gameOver = Boolean(saved.gameOver || saved.won);
       state.won = Boolean(saved.won);
       state.gameCounted = Boolean(saved.gameCounted);
       state.solverRank = saved.solverRank || null;
       state.date = today;
+
+      // Nettoyer le storage si des devinettes corrompues ont été purgées
+      if (state.guesses.length !== saved.guesses.length) {
+        saveGameState();
+      }
     } else {
       state.guesses = [];
       state.gameOver = false;
@@ -385,7 +412,12 @@ function initGame() {
   });
 
   // Associer gameState à la difficulté active
-  gameState = modeStates[currentDifficulty];
+  gameState = modeStates[currentDifficulty] || modeStates.normal;
+
+  // S'assurer que gameState.target est toujours valide
+  if (!gameState.target) {
+    gameState.target = modeStates.normal.target || (typeof LOOTS !== 'undefined' ? LOOTS[0] : null);
+  }
 
   // Rendu de la silhouette sur le Canvas anti-triche
   renderSilhouetteCanvas(gameState.target, gameState.won);
@@ -894,7 +926,11 @@ function getLootMatchScore(loot, query, isFr) {
 function findClosestLoot(query) {
   if (!query || typeof LOOTS === 'undefined' || !LOOTS.length) return null;
   const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
-  const guessedIds = new Set(gameState.guesses.map(g => g.loot.id));
+  const guessedIds = new Set(
+    (gameState.guesses || [])
+      .filter(g => g && g.loot && typeof g.loot.id !== 'undefined')
+      .map(g => g.loot.id)
+  );
 
   let bestLoot = null;
   let bestScore = 0;
@@ -1004,7 +1040,7 @@ function initSearch() {
         return;
       }
 
-      const isAlready = gameState.guesses.some(g => g.loot.id === bestLoot.id);
+      const isAlready = (gameState.guesses || []).some(g => g && g.loot && g.loot.id === bestLoot.id);
       if (isAlready) {
         showToast(isFr ? 'Ce trésor a déjà été deviné !' : 'This treasure has already been guessed!');
         return;
@@ -1032,7 +1068,7 @@ function initSearch() {
     if (!selectedLoot && input.value.trim()) {
       const best = findClosestLoot(input.value.trim());
       if (best) {
-        const isAlready = gameState.guesses.some(g => g.loot.id === best.id);
+        const isAlready = (gameState.guesses || []).some(g => g && g.loot && g.loot.id === best.id);
         if (isAlready) {
           const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
           showToast(isFr ? 'Ce trésor a déjà été deviné !' : 'This treasure has already been guessed!');
@@ -1060,7 +1096,11 @@ function showSuggestions(query) {
   if (!list) return;
 
   const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
-  const guessedIds = new Set(gameState.guesses.map(g => g.loot.id));
+  const guessedIds = new Set(
+    (gameState.guesses || [])
+      .filter(g => g && g.loot && typeof g.loot.id !== 'undefined')
+      .map(g => g.loot.id)
+  );
 
   // Scorer tous les loots
   const scored = [];
@@ -1264,7 +1304,10 @@ function renderAllGuesses(animateLatest = false) {
   const easyList = document.getElementById('guesses-list');
   const pureList = document.getElementById('pure-guesses-list');
 
-  if (gameState.guesses.length === 0) {
+  // Filtrer les essais valides avec loot
+  const validGuesses = (gameState.guesses || []).filter(g => g && g.loot && typeof g.loot.id !== 'undefined');
+
+  if (validGuesses.length === 0) {
     if (emptyState) emptyState.style.display = 'block';
     if (easyList) easyList.innerHTML = '';
     if (pureList) pureList.innerHTML = '';
@@ -1279,9 +1322,14 @@ function renderAllGuesses(animateLatest = false) {
     // Mode Normal : Grille détaillée avec indices (la plus récente en haut)
     if (easyList) {
       easyList.innerHTML = '';
-      gameState.guesses.forEach((guessItem, idx) => {
+      validGuesses.forEach((guessItem, idx) => {
         const isLatest = animateLatest && idx === 0;
-        const row = createEasyGuessRow(guessItem.loot, guessItem.comparison, isLatest);
+        let comp = guessItem.comparison;
+        if (!comp && gameState.target) {
+          try { comp = compareLoot(guessItem.loot, gameState.target); } catch (e) {}
+        }
+        if (!comp) return;
+        const row = createEasyGuessRow(guessItem.loot, comp, isLatest);
         easyList.appendChild(row);
       });
       if (animateLatest && easyList.firstElementChild) {
@@ -1294,10 +1342,10 @@ function renderAllGuesses(animateLatest = false) {
     // Mode Difficile : Badges compacts avec miniature du trésor (la plus récente en haut)
     if (pureList) {
       pureList.innerHTML = '';
-      gameState.guesses.forEach((guessItem) => {
+      validGuesses.forEach((guessItem) => {
         const pill = document.createElement('div');
         pill.className = 'pure-guess-pill';
-        const isWin = guessItem.loot.id === gameState.target.id;
+        const isWin = gameState.target && guessItem.loot.id === gameState.target.id;
         const name = isFr ? guessItem.loot.name : (guessItem.loot.englishName || guessItem.loot.name);
         const hasImg = Boolean(guessItem.loot.image);
 
@@ -1719,14 +1767,34 @@ function showWinModal(mode = currentDifficulty) {
         </div>
       </div>
     `;
+  } else if (typeof isSailsSolvedToday === 'function' && !isSailsSolvedToday()) {
+    // Les 2 silhouettes sont faites mais le mode Voiles n'est pas encore complété
+    const sailsAny = typeof isSailsAnySolvedToday === 'function' ? isSailsAnySolvedToday() : false;
+    nextModeHtml = `
+      <div class="result-next-mode-card">
+        <div class="next-mode-badge">${sailsAny ? (isFr ? 'DÉFI DISPONIBLE (1/2 FAIT)' : 'CHALLENGE AVAILABLE (1/2 DONE)') : (isFr ? 'DÉFI SUIVANT (2 EN 1)' : 'NEXT CHALLENGE (2 IN 1)')}</div>
+        <div class="next-mode-content">
+          <div class="next-mode-left">
+            <div class="next-mode-icon"><img src="images/icons/mode_sails.svg" class="next-mode-token" width="34" height="34" alt="" /></div>
+            <div class="next-mode-info">
+              <div class="next-mode-title">${isFr ? 'Mode Voiles Floutées' : 'Blurred Sails Mode'} ${sailsAny ? '• 1/2' : ''}</div>
+              <div class="next-mode-desc">${sailsAny ? (isFr ? 'Le Mode Difficile vous attend !' : 'Hard Mode awaits you!') : (isFr ? 'Devinez la voile mystère en 5 essais max !' : 'Identify the mystery sail in up to 5 tries!')}</div>
+            </div>
+          </div>
+          <a href="sails.html" class="btn-next-mode-action" id="btn-next-mode-sails">
+            <span>${isFr ? 'Jouer' : 'Play'}</span> ➔
+          </a>
+        </div>
+      </div>
+    `;
   } else if (!classicSolved) {
-    // Les 2 silhouettes sont faites mais le classique n'est pas encore fait
+    // Les silhouettes et voiles sont faites mais le classique n'est pas encore fait
     nextModeHtml = `
       <div class="result-next-mode-card">
         <div class="next-mode-badge">${isFr ? 'DÉFI DISPONIBLE (1 RESTANT)' : 'CHALLENGE AVAILABLE (1 LEFT)'}</div>
         <div class="next-mode-content">
           <div class="next-mode-left">
-            <div class="next-mode-icon">🏴‍☠️</div>
+            <div class="next-mode-icon"><img src="images/icons/mode_classic.svg" class="next-mode-token" width="34" height="34" alt="" /></div>
             <div class="next-mode-info">
               <div class="next-mode-title">${isFr ? 'Mode Classique' : 'Classic Mode'}</div>
               <div class="next-mode-desc">${isFr ? 'Devinez le personnage avec des indices.' : 'Guess the character with clues.'}</div>
@@ -1742,17 +1810,17 @@ function showWinModal(mode = currentDifficulty) {
     // Tous les 3 défis sont réussis
     nextModeHtml = `
       <div class="result-next-mode-card next-mode-locked">
-        <div class="next-mode-badge">${isFr ? 'TOUS LES DÉFIS RÉUSSIS 🏆 (3/3)' : 'ALL CHALLENGES COMPLETE 🏆 (3/3)'}</div>
+        <div class="next-mode-badge">${isFr ? 'TOUS LES DÉFIS RÉUSSIS (3/3)' : 'ALL CHALLENGES COMPLETE (3/3)'}</div>
         <div class="next-mode-content">
           <div class="next-mode-left">
-            <div class="next-mode-icon">🗺️</div>
+            <div class="next-mode-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="12 6 14 10 18 12 14 14 12 18 10 14 6 12 10 10 12 6"/></svg></div>
             <div class="next-mode-info">
-              <div class="next-mode-title">${isFr ? 'Prochain Mode' : 'Next Mode'}</div>
-              <div class="next-mode-desc">${isFr ? 'Bientôt disponible...' : 'Coming soon...'}</div>
+              <div class="next-mode-title">${isFr ? 'Tous les défis du jour' : 'All daily challenges'}</div>
+              <div class="next-mode-desc">${isFr ? 'Félicitations pirate ! Reviens demain à minuit UTC.' : 'Well done pirate! Return tomorrow at midnight UTC.'}</div>
             </div>
           </div>
           <span class="btn-next-mode-action btn-next-mode-disabled">
-            <span>${isFr ? 'Bientôt' : 'Soon'}</span> 🔒
+            <span>${isFr ? 'Terminé' : 'Completed'}</span> ✓
           </span>
         </div>
       </div>
@@ -1763,7 +1831,7 @@ function showWinModal(mode = currentDifficulty) {
     <button class="result-close-corner" id="modal-corner-close" aria-label="${isFr ? 'Fermer la fenêtre' : 'Close window'}" title="${isFr ? 'Fermer' : 'Close'}">✕</button>
 
     <div class="result-header">
-      <div class="result-emoji" aria-hidden="true">💎</div>
+      <div class="result-emoji" aria-hidden="true"><img src="images/icons/mode_silhouette.svg" width="48" height="48" alt="" style="vertical-align:middle;" /></div>
       <h2 class="result-title win">${isFr ? 'Trésor Découvert !' : 'Treasure Discovered!'}</h2>
       <div class="result-solver-rank-badge" id="modal-rank-badge">
         <span class="rank-badge-medal">${getRankMedal(myRank)}</span>
@@ -1821,6 +1889,7 @@ function showWinModal(mode = currentDifficulty) {
       <div class="result-reset-timer">
         <span>${isFr ? 'Reset dans :' : 'Reset in:'}</span>
         <span class="next-countdown-val countdown-glow result-reset-val">--:--:--</span>
+        <span class="result-reset-tz">(${isFr ? 'Minuit UTC+2' : 'Midnight UTC+2'})</span>
       </div>
     </div>
 
@@ -1942,11 +2011,11 @@ function getShareText(mode = currentDifficulty) {
   const attempts = state.guesses.length;
   const myRank = state.solverRank || 1;
   const grid = generateShareGrid(targetMode);
-  const diffLabel = targetMode === 'hard' ? (isFr ? 'Difficile 💀' : 'Hard 💀') : (isFr ? 'Normal ✨' : 'Normal ✨');
+  const diffLabel = targetMode === 'hard' ? (isFr ? 'Difficile' : 'Hard') : (isFr ? 'Normal' : 'Normal');
   if (isFr) {
-    return `💎 Sotdle Silhouette (${diffLabel}) #${sotdleNum} (${attempts} essai${attempts > 1 ? 's' : ''}) • Rang #${myRank}\n\n${grid}\n\nTrouve le butin sur https://sotdle.com`;
+    return `Sotdle Silhouette (${diffLabel}) #${sotdleNum} (${attempts} essai${attempts > 1 ? 's' : ''}) • Rang #${myRank}\n\n${grid}\n\nTrouve le butin sur https://sotdle.com`;
   } else {
-    return `💎 Sotdle Silhouette (${diffLabel}) #${sotdleNum} (${attempts} attempt${attempts > 1 ? 's' : ''}) • Rank #${myRank}\n\n${grid}\n\nFind the loot on https://sotdle.com`;
+    return `Sotdle Silhouette (${diffLabel}) #${sotdleNum} (${attempts} attempt${attempts > 1 ? 's' : ''}) • Rank #${myRank}\n\n${grid}\n\nFind the loot on https://sotdle.com`;
   }
 }
 

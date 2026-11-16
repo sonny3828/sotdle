@@ -1532,7 +1532,8 @@ function renderHistoryTab() {
   historyList.innerHTML = history.map(item => {
     const isClassic = item.mode === 'classic';
     const modeBadgeClass = isClassic ? 'mode-classic' : 'mode-silhouette';
-    const modeLabel = isClassic ? '🏴‍☠️ Classique' : '💎 Silhouette';
+    const modeIcon = isClassic ? '<img src="images/icons/mode_classic.svg" class="history-mode-icon" alt="" />' : '<img src="images/icons/mode_silhouette.svg" class="history-mode-icon" alt="" />';
+    const modeLabel = isClassic ? `${modeIcon} Classique` : `${modeIcon} Silhouette`;
 
     let dateLabel = item.date;
     if (item.date === todayStr) {
@@ -1553,7 +1554,7 @@ function renderHistoryTab() {
       <div class="profile-history-item">
         <div class="profile-history-avatar">
           ${item.image ? `<img src="${item.image}" alt="${name}" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline';">` : ''}
-          <span style="${item.image ? 'display:none;' : ''}; font-size:1.15rem;">${isClassic ? '🏴‍☠️' : '💎'}</span>
+          <span style="${item.image ? 'display:none;' : ''}; font-size:1.15rem;">${modeIcon}</span>
         </div>
         <div class="profile-history-main">
           <div class="profile-history-top">
@@ -1777,9 +1778,23 @@ function initUnifiedProfileModal() {
 // NAVIGATION & PROGRESSION STYLE LOLDLE
 // ==========================================================
 
+/**
+ * Calcul universel et deterministe de la date du jour (fuseau Europe / UTC+2 Sea of Thieves)
+ */
+function getTodayString() {
+  const utc2 = new Date(Date.now() + 2 * 3600000);
+  const y = utc2.getUTCFullYear();
+  const m = String(utc2.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(utc2.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+if (typeof window !== 'undefined') {
+  window.getTodayString = getTodayString;
+}
+
 function isClassicSolvedToday() {
   try {
-    const today = typeof getTodayString === 'function' ? getTodayString() : new Date().toISOString().split('T')[0];
+    const today = getTodayString();
     const raw = localStorage.getItem('sotdle_classic');
     if (raw) {
       const data = JSON.parse(raw);
@@ -1791,7 +1806,7 @@ function isClassicSolvedToday() {
 
 function isSilhouetteNormalSolvedToday() {
   try {
-    const today = typeof getTodayString === 'function' ? getTodayString() : new Date().toISOString().split('T')[0];
+    const today = getTodayString();
     const rawNormal = localStorage.getItem(`sotdle_silhouette_normal_${today}`);
     if (rawNormal) {
       const data = JSON.parse(rawNormal);
@@ -1808,7 +1823,7 @@ function isSilhouetteNormalSolvedToday() {
 
 function isSilhouetteHardSolvedToday() {
   try {
-    const today = typeof getTodayString === 'function' ? getTodayString() : new Date().toISOString().split('T')[0];
+    const today = getTodayString();
     const rawHard = localStorage.getItem(`sotdle_silhouette_hard_${today}`);
     if (rawHard) {
       const data = JSON.parse(rawHard);
@@ -1832,12 +1847,84 @@ function isSilhouetteAnySolvedToday() {
   return isSilhouetteNormalSolvedToday() || isSilhouetteHardSolvedToday();
 }
 
+function isSailsNormalSolvedToday() {
+  try {
+    const today = getTodayString();
+    const rawNormal = localStorage.getItem(`sotdle_sails_game_normal_${today}`);
+    if (rawNormal) {
+      const data = JSON.parse(rawNormal);
+      if (data && data.won) return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+function isSailsHardSolvedToday() {
+  try {
+    const today = getTodayString();
+    const rawHard = localStorage.getItem(`sotdle_sails_game_hard_${today}`);
+    if (rawHard) {
+      const data = JSON.parse(rawHard);
+      if (data && data.won) return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+function isSailsSolvedToday() {
+  // Les deux modes (Normal et Difficile) doivent être réussis pour considérer Voiles complété à 100%
+  return isSailsNormalSolvedToday() && isSailsHardSolvedToday();
+}
+
+function isSailsAnySolvedToday() {
+  return isSailsNormalSolvedToday() || isSailsHardSolvedToday();
+}
+
+function isShantySolvedToday() {
+  try {
+    const today = getTodayString();
+    const raw = localStorage.getItem(`sotdle_shanty_game_${today}`);
+    if (raw) {
+      const data = JSON.parse(raw);
+      if (data && (data.won || data.gameOver)) return Boolean(data.won);
+    }
+  } catch (e) {}
+  return false;
+}
+if (typeof window !== 'undefined') {
+  window.isShantySolvedToday = isShantySolvedToday;
+}
+
+/**
+ * Calcul universel du numéro d'édition (#1, #2, ...) basé sur la date de lancement de Sotdle
+ */
+function getSotdleNumber(offsetDays = 0) {
+  const utc2 = new Date(Date.now() + 2 * 3600000 + offsetDays * 86400000);
+  const epochDays = Math.floor(Date.UTC(utc2.getUTCFullYear(), utc2.getUTCMonth(), utc2.getUTCDate()) / 86400000);
+  const LAUNCH_EPOCH_DAYS = 20744;
+  return Math.max(epochDays - LAUNCH_EPOCH_DAYS, 1);
+}
+if (typeof window !== 'undefined' && !window.getSotdleNumber) {
+  window.getSotdleNumber = getSotdleNumber;
+}
+
 function getDailyModesStatus() {
   const classic = isClassicSolvedToday();
   const silhNormal = isSilhouetteNormalSolvedToday();
   const silhHard = isSilhouetteHardSolvedToday();
   const silhCount = (silhNormal ? 1 : 0) + (silhHard ? 1 : 0);
   const silhouette = silhNormal && silhHard;
+  const sailsNormal = isSailsNormalSolvedToday();
+  const sailsHard = isSailsHardSolvedToday();
+  const sailsCount = (sailsNormal ? 1 : 0) + (sailsHard ? 1 : 0);
+  const sails = sailsNormal && sailsHard;
+  const shanty = isShantySolvedToday();
+
+  const classicDone = classic ? 1 : 0;
+  const silhDone = silhouette ? 1 : 0;
+  const sailsDone = sails ? 1 : 0;
+  const shantyDone = shanty ? 1 : 0;
+  const completedCount = classicDone + silhDone + sailsDone + shantyDone;
 
   return {
     classic,
@@ -1845,55 +1932,157 @@ function getDailyModesStatus() {
     silhHard,
     silhouette,
     silhCount,
-    completedCount: (classic ? 1 : 0) + silhCount,
-    totalCount: 3 // 1 Classique + 2 Silhouette (Normal & Difficile) = 3 jeux en tout !
+    sailsNormal,
+    sailsHard,
+    sails,
+    sailsCount,
+    shanty,
+    completedCount,
+    totalCount: 4 // 4 modes de jeu quotidiens : Classique, Silhouette, Voiles, Shanty
   };
 }
 
 /**
  * Met à jour dynamiquement la barre de sélection des modes (style LoLdle)
+ * Gestion stricte : Vert si 2/2 réussis, Orange si 1/2 réussi, Masqué si 0/2
  */
 function updateLoldleModesBar() {
   const status = getDailyModesStatus();
   const currentPath = window.location.pathname.toLowerCase();
   const isClassicPage = currentPath.includes('classic.html');
   const isSilhouettePage = currentPath.includes('silhouette.html');
+  const isSailsPage = currentPath.includes('sails.html');
+  const isShantyPage = currentPath.includes('shanty.html');
   const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
 
-  // 1. Bouton / Pillule Mode Classique
+  // 1. Bouton / Pillule Mode Classique (1 seul mode)
   const pillClassic = document.getElementById('mpill-classic');
   const checkClassic = document.getElementById('mcheck-classic');
   if (pillClassic) {
     pillClassic.classList.toggle('active', isClassicPage);
     pillClassic.classList.toggle('is-completed', Boolean(status.classic));
+    pillClassic.classList.remove('is-partial');
+    const iconImg = pillClassic.querySelector('.mode-pill-img');
+    if (iconImg) {
+      iconImg.src = isClassicPage ? 'images/icons/mode_classic_active.svg' : 'images/icons/mode_classic.svg';
+    }
   }
   if (checkClassic) {
-    checkClassic.style.display = status.classic ? 'inline-flex' : 'none';
+    if (status.classic) {
+      checkClassic.style.display = 'inline-flex';
+      checkClassic.classList.add('check-completed');
+      checkClassic.classList.remove('check-partial');
+      checkClassic.title = isFr ? "Défi Classique complété aujourd'hui" : "Classic daily completed today";
+    } else {
+      checkClassic.style.display = 'none';
+      checkClassic.classList.remove('check-completed', 'check-partial');
+    }
   }
 
-  // 2. Bouton / Pillule Mode Silhouette
+  // 2. Bouton / Pillule Mode Silhouette (2 jeux en 1 : Normal & Difficile)
   const pillSilhouette = document.getElementById('mpill-silhouette');
   const checkSilhouette = document.getElementById('mcheck-silhouette');
   if (pillSilhouette) {
     pillSilhouette.classList.toggle('active', isSilhouettePage);
-    pillSilhouette.classList.toggle('is-completed', Boolean(status.silhouette || status.silhCount > 0));
+    pillSilhouette.classList.toggle('is-completed', Boolean(status.silhCount === 2));
+    pillSilhouette.classList.toggle('is-partial', Boolean(status.silhCount === 1));
+    const iconImg = pillSilhouette.querySelector('.mode-pill-img');
+    if (iconImg) {
+      iconImg.src = isSilhouettePage ? 'images/icons/mode_silhouette_active.svg' : 'images/icons/mode_silhouette.svg';
+    }
   }
   if (checkSilhouette) {
-    checkSilhouette.style.display = (status.silhouette || status.silhCount > 0) ? 'inline-flex' : 'none';
+    if (status.silhCount === 2) {
+      // Les 2 sont finis : COCHE VERTE
+      checkSilhouette.style.display = 'inline-flex';
+      checkSilhouette.classList.add('check-completed');
+      checkSilhouette.classList.remove('check-partial');
+      checkSilhouette.title = isFr ? "Défi Silhouette complété aujourd'hui (2/2)" : "Silhouette daily completed (2/2)";
+    } else if (status.silhCount === 1) {
+      // 1 seul sur 2 est fini : COCHE ORANGE
+      checkSilhouette.style.display = 'inline-flex';
+      checkSilhouette.classList.add('check-partial');
+      checkSilhouette.classList.remove('check-completed');
+      const whichDone = status.silhHard ? (isFr ? 'Difficile' : 'Hard') : (isFr ? 'Normal' : 'Normal');
+      checkSilhouette.title = isFr ? `1/2 défi Silhouette complété (${whichDone})` : `1/2 Silhouette completed (${whichDone})`;
+    } else {
+      // Aucun fini : masqué
+      checkSilhouette.style.display = 'none';
+      checkSilhouette.classList.remove('check-completed', 'check-partial');
+    }
   }
 
-  // 3. Jauge de progression globale
+  // 3. Bouton / Pillule Mode Voiles (2 jeux en 1 : Normal & Difficile)
+  const pillSails = document.getElementById('mpill-sails');
+  const checkSails = document.getElementById('mcheck-sails');
+  if (pillSails) {
+    pillSails.classList.toggle('active', isSailsPage);
+    pillSails.classList.toggle('is-completed', Boolean(status.sailsCount === 2));
+    pillSails.classList.toggle('is-partial', Boolean(status.sailsCount === 1));
+    const iconImg = pillSails.querySelector('.mode-pill-img');
+    if (iconImg) {
+      iconImg.src = isSailsPage ? 'images/icons/mode_sails_active.svg' : 'images/icons/mode_sails.svg';
+    }
+  }
+  if (checkSails) {
+    if (status.sailsCount === 2) {
+      // Les 2 sont finis : COCHE VERTE
+      checkSails.style.display = 'inline-flex';
+      checkSails.classList.add('check-completed');
+      checkSails.classList.remove('check-partial');
+      checkSails.title = isFr ? "Défi Voiles complété aujourd'hui (2/2)" : "Sails daily completed (2/2)";
+    } else if (status.sailsCount === 1) {
+      // 1 seul sur 2 est fini : COCHE ORANGE
+      checkSails.style.display = 'inline-flex';
+      checkSails.classList.add('check-partial');
+      checkSails.classList.remove('check-completed');
+      const whichDone = status.sailsHard ? (isFr ? 'Difficile' : 'Hard') : (isFr ? 'Normal' : 'Normal');
+      checkSails.title = isFr ? `1/2 défi Voiles complété (${whichDone})` : `1/2 Sails completed (${whichDone})`;
+    } else {
+      // Aucun fini : masqué
+      checkSails.style.display = 'none';
+      checkSails.classList.remove('check-completed', 'check-partial');
+    }
+  }
+
+  // 4. Bouton / Pillule Mode Shanty (1 seul mode)
+  const pillShanty = document.getElementById('mpill-shanty');
+  const checkShanty = document.getElementById('mcheck-shanty');
+  if (pillShanty) {
+    pillShanty.classList.toggle('active', isShantyPage);
+    pillShanty.classList.toggle('is-completed', Boolean(status.shanty));
+    pillShanty.classList.remove('is-partial');
+    const iconImg = pillShanty.querySelector('.mode-pill-img');
+    if (iconImg) {
+      iconImg.src = isShantyPage ? 'images/icons/mode_shanty.svg' : 'images/icons/mode_shanty.svg';
+    }
+  }
+  if (checkShanty) {
+    if (status.shanty) {
+      checkShanty.style.display = 'inline-flex';
+      checkShanty.classList.add('check-completed');
+      checkShanty.classList.remove('check-partial');
+      checkShanty.title = isFr ? "Défi Shanty complété aujourd'hui" : "Shanty daily completed today";
+    } else {
+      checkShanty.style.display = 'none';
+      checkShanty.classList.remove('check-completed', 'check-partial');
+    }
+  }
+
+  // 5. Jauge de progression globale (4 défis quotidiens : Classique, Silhouette, Voiles, Shanty)
   const fractionEl = document.getElementById('modes-prog-fraction');
   const fillEl = document.getElementById('modes-prog-fill');
-  const solvedCount = (status.classic ? 1 : 0) + (status.silhCount > 0 ? 1 : 0);
+  const fullyCompleted = (status.classic ? 1 : 0) + (status.silhCount === 2 ? 1 : 0) + (status.sailsCount === 2 ? 1 : 0) + (status.shanty ? 1 : 0);
+  const progressScore = (status.classic ? 1 : 0) + (status.silhCount * 0.5) + (status.sailsCount * 0.5) + (status.shanty ? 1 : 0);
+
   if (fractionEl) {
-    fractionEl.textContent = `${solvedCount} / 2`;
+    fractionEl.textContent = `${fullyCompleted} / 4`;
   }
   if (fillEl) {
-    fillEl.style.width = `${(solvedCount / 2) * 100}%`;
+    fillEl.style.width = `${Math.min(100, (progressScore / 4) * 100)}%`;
   }
 
-  // 4. Bouton Mode Suivant (bien en évidence)
+  // 6. Bouton Mode Suivant (bien en évidence)
   const nextBtn = document.getElementById('btn-next-mode-action');
   const nextText = document.getElementById('btn-next-mode-text');
   if (nextBtn && nextText) {
@@ -1904,21 +2093,31 @@ function updateLoldleModesBar() {
       } else {
         nextBtn.classList.remove('highlight');
       }
-      nextText.textContent = 'Silhouette 💎 ➔';
+      nextText.textContent = isFr ? 'Silhouette ➔' : 'Silhouette ➔';
     } else if (isSilhouettePage) {
-      if (!status.classic) {
-        nextBtn.href = 'classic.html';
+      nextBtn.href = 'sails.html';
+      if (status.silhouette || status.silhCount > 0) {
         nextBtn.classList.add('highlight');
-        nextText.textContent = isFr ? 'Classique 🏴‍☠️ ➔' : 'Classic 🏴‍☠️ ➔';
-      } else if (status.silhouette || status.silhCount > 0) {
-        nextBtn.href = 'index.html#leaderboard';
-        nextBtn.classList.add('highlight');
-        nextText.textContent = isFr ? 'Classement 🏆 ➔' : 'Leaderboard 🏆 ➔';
       } else {
-        nextBtn.href = 'classic.html';
         nextBtn.classList.remove('highlight');
-        nextText.textContent = isFr ? 'Classique 🏴‍☠️ ➔' : 'Classic 🏴‍☠️ ➔';
       }
+      nextText.textContent = isFr ? 'Voiles ➔' : 'Sails ➔';
+    } else if (isSailsPage) {
+      nextBtn.href = 'shanty.html';
+      if (status.sails || status.sailsCount > 0) {
+        nextBtn.classList.add('highlight');
+      } else {
+        nextBtn.classList.remove('highlight');
+      }
+      nextText.textContent = isFr ? 'Shanty ➔' : 'Shanty ➔';
+    } else if (isShantyPage) {
+      nextBtn.href = 'classic.html';
+      if (status.shanty) {
+        nextBtn.classList.add('highlight');
+      } else {
+        nextBtn.classList.remove('highlight');
+      }
+      nextText.textContent = isFr ? 'Classique ➔' : 'Classic ➔';
     }
   }
 
@@ -1963,7 +2162,7 @@ function updateDailyHomeCards(status) {
   if (barEl) barEl.style.width = `${(status.completedCount / status.totalCount) * 100}%`;
   if (statusTextEl) {
     if (status.completedCount === status.totalCount) {
-      statusTextEl.innerHTML = `<span style="color:#22c55e;font-weight:700;">${isFr ? 'Tous réussis ! 🏆 (3/3)' : 'All Solved! 🏆 (3/3)'}</span>`;
+      statusTextEl.innerHTML = `<span style="color:#22c55e;font-weight:700;">${isFr ? 'Tous réussis ! (3/3)' : 'All Solved! (3/3)'}</span>`;
     } else {
       statusTextEl.innerHTML = `<span id="daily-completed-count">${status.completedCount}</span> / ${status.totalCount} ${isFr ? 'Complétés' : 'Completed'}`;
     }
@@ -2065,6 +2264,51 @@ function updateDailyHomeCards(status) {
     } else {
       btnSilh.innerHTML = isFr ? 'Jouer (2 en 1) ➔' : 'Play (2 in 1) ➔';
       btnSilh.classList.remove('is-completed');
+    }
+  }
+
+  // Carte Mode Voiles sur la page d'accueil (2 jeux en 1 : Normal & Difficile)
+  const cardSails = document.getElementById('card-sails');
+  const checkSails = document.getElementById('card-check-sails');
+  const btnSails = document.getElementById('btn-sails-play');
+
+  if (cardSails) {
+    cardSails.classList.toggle('card-completed', status.sailsCount === 2);
+  }
+  if (checkSails) {
+    checkSails.style.display = status.sailsCount === 2 ? 'inline-flex' : 'none';
+  }
+  if (btnSails) {
+    if (status.sailsCount === 2) {
+      btnSails.innerHTML = isFr ? '<span>Revoir (2/2)</span> ➔' : '<span>Review (2/2)</span> ➔';
+      btnSails.classList.add('is-completed');
+    } else if (status.sailsCount === 1) {
+      btnSails.innerHTML = isFr ? '<span>Continuer (1/2)</span> ➔' : '<span>Continue (1/2)</span> ➔';
+      btnSails.classList.remove('is-completed');
+    } else {
+      btnSails.innerHTML = isFr ? '<span>Jouer</span> ➔' : '<span>Play</span> ➔';
+      btnSails.classList.remove('is-completed');
+    }
+  }
+
+  // Carte Mode Shanty sur la page d'accueil
+  const cardShanty = document.getElementById('card-shanty');
+  const checkShanty = document.getElementById('card-check-shanty');
+  const btnShanty = document.getElementById('btn-shanty-play');
+
+  if (cardShanty) {
+    cardShanty.classList.toggle('card-completed', Boolean(status.shanty));
+  }
+  if (checkShanty) {
+    checkShanty.style.display = status.shanty ? 'inline-flex' : 'none';
+  }
+  if (btnShanty) {
+    if (status.shanty) {
+      btnShanty.innerHTML = isFr ? '<span>Revoir</span> ➔' : '<span>Review</span> ➔';
+      btnShanty.classList.add('is-completed');
+    } else {
+      btnShanty.innerHTML = isFr ? '<span>Jouer</span> ➔' : '<span>Play</span> ➔';
+      btnShanty.classList.remove('is-completed');
     }
   }
 

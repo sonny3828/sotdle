@@ -7,7 +7,7 @@
   <meta name="description" content="Devinez le trésor Sea of Thieves à partir de sa silhouette. Mode facile avec indices de prix et variantes, ou mode normal pour les vrais pirates." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Pirata+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400;1,700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Pirata+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="prefetch" href="index.html" />
   <link rel="prefetch" href="classic.html" />
@@ -123,29 +123,39 @@
       <div class="modes-progression-bar" id="modes-progression-bar" role="navigation" aria-label="Progression des modes du jour">
         <div class="modes-pills-row">
           <a href="classic.html" class="mode-pill-btn" id="mpill-classic" title="Mode Classique (Devinez le Pirate)">
-            <span class="mode-pill-icon">🏴‍☠️</span>
+            <span class="mode-pill-icon"><img src="images/icons/mode_classic.svg" class="mode-pill-img" alt="" /></span>
             <span class="mode-pill-title" data-i18n="modes_bar_classic">Classique</span>
-            <span class="mode-pill-check" id="mcheck-classic" title="Défi complété aujourd'hui">✓</span>
+            <span class="mode-pill-check" id="mcheck-classic" style="display: none;" title="Défi complété aujourd'hui">✓</span>
           </a>
           <a href="silhouette.html" class="mode-pill-btn active" id="mpill-silhouette" title="Mode Silhouette (Devinez le Trésor)">
-            <span class="mode-pill-icon">💎</span>
+            <span class="mode-pill-icon"><img src="images/icons/mode_silhouette_active.svg" class="mode-pill-img" alt="" /></span>
             <span class="mode-pill-title" data-i18n="modes_bar_silhouette">Silhouette</span>
-            <span class="mode-pill-check" id="mcheck-silhouette" title="Défi complété aujourd'hui">✓</span>
+            <span class="mode-pill-check" id="mcheck-silhouette" style="display: none;" title="Défi complété aujourd'hui">✓</span>
+          </a>
+          <a href="sails.html" class="mode-pill-btn" id="mpill-sails" title="Mode Voiles Floutées (Devinez la Voile)">
+            <span class="mode-pill-icon"><img src="images/icons/mode_sails.svg" class="mode-pill-img" alt="" /></span>
+            <span class="mode-pill-title" data-i18n="modes_bar_sails">Voiles</span>
+            <span class="mode-pill-check" id="mcheck-sails" style="display: none;" title="Défi complété aujourd'hui">✓</span>
+          </a>
+          <a href="shanty.html" class="mode-pill-btn" id="mpill-shanty" title="Mode Shanty (Devinez la Musique)">
+            <span class="mode-pill-icon"><img src="images/icons/mode_shanty.svg" class="mode-pill-img" alt="" /></span>
+            <span class="mode-pill-title" data-i18n="modes_bar_shanty">Shanty</span>
+            <span class="mode-pill-check" id="mcheck-shanty" style="display: none;" title="Défi complété aujourd'hui">&#10003;</span>
           </a>
         </div>
 
         <div class="modes-prog-track-wrap" title="Progression des défis du jour">
           <div class="modes-prog-meta">
             <span class="modes-prog-label" data-i18n="daily_prog_label">Défis du Jour</span>
-            <span class="modes-prog-fraction" id="modes-prog-fraction">0 / 2</span>
+            <span class="modes-prog-fraction" id="modes-prog-fraction">0 / 4</span>
           </div>
           <div class="modes-prog-bar-bg">
             <div class="modes-prog-bar-fill" id="modes-prog-fill" style="width: 0%;"></div>
           </div>
         </div>
 
-        <a href="classic.html" class="btn-next-mode-prominent" id="btn-next-mode-action" title="Passer au mode suivant">
-          <span class="btn-next-mode-text" id="btn-next-mode-text">Classique 🏴‍☠️ ➔</span>
+        <a href="sails.html" class="btn-next-mode-prominent" id="btn-next-mode-action" title="Passer au mode suivant">
+          <span class="btn-next-mode-text" id="btn-next-mode-text">Voiles ➔</span>
         </a>
       </div>
 
@@ -158,13 +168,11 @@
       <!-- Sélecteur de Difficulté (Normal avec indices vs Difficile pur) -->
       <div class="difficulty-selector-wrap">
         <div class="difficulty-tabs" role="tablist" aria-label="Choix de la difficulté">
-          <button class="diff-tab active" id="tab-diff-normal" role="tab" aria-selected="true" data-mode="normal" title="Mode Normal : Silhouette + indices (prix, catégorie, etc.)">
-            <span class="diff-tab-icon">✨</span>
+          <button type="button" class="diff-tab active" id="tab-diff-normal" role="tab" aria-selected="true" data-mode="normal" title="Mode Normal : Silhouette + indices (prix, catégorie, etc.)">
             <span data-i18n="diff_normal">Mode Normal</span>
             <span class="diff-tab-check" id="check-diff-normal" style="display: none;" title="Défi Normal réussi aujourd'hui !">✓</span>
           </button>
-          <button class="diff-tab" id="tab-diff-hard" role="tab" aria-selected="false" data-mode="hard" title="Mode Difficile : Silhouette pure sans aucun indice">
-            <span class="diff-tab-icon">💀</span>
+          <button type="button" class="diff-tab" id="tab-diff-hard" role="tab" aria-selected="false" data-mode="hard" title="Mode Difficile : Silhouette pure sans aucun indice">
             <span data-i18n="diff_hard">Mode Difficile</span>
             <span class="diff-tab-check" id="check-diff-hard" style="display: none;" title="Défi Difficile réussi aujourd'hui !">✓</span>
           </button>
@@ -194,7 +202,7 @@
       <!-- Bannière Trésor Découvert (visible si résolu) -->
       <div class="solved-banner" id="solved-banner" style="display: none;" role="status">
         <div class="solved-banner-inner">
-          <span class="solved-badge-icon" aria-hidden="true">💎</span>
+          <span class="solved-badge-icon" aria-hidden="true"><img src="images/icons/mode_silhouette.svg" width="24" height="24" alt="" /></span>
           <div class="solved-banner-text">
             <span class="solved-banner-title" data-i18n="banner_loot_found">Trésor Découvert avec Succès !</span>
             <span class="solved-banner-rank" id="solved-banner-rank" style="display: none;"></span>
@@ -203,7 +211,7 @@
             </span>
           </div>
           <button class="solved-reopen-btn" id="reopen-result-btn" aria-label="Revoir le trésor" data-i18n="btn_reopen_result">
-            👑 Revoir le résultat du jour
+            Revoir le résultat du jour
           </button>
         </div>
       </div>
@@ -297,7 +305,7 @@
 
       <!-- État vide -->
       <div class="empty-state" id="empty-state">
-        <div class="empty-icon" aria-hidden="true">💎</div>
+        <div class="empty-icon" aria-hidden="true"><img src="images/icons/mode_silhouette.svg" width="48" height="48" alt="" style="opacity: 0.65;" /></div>
         <p data-i18n="empty_guesses_loot">Aucune devinette pour l'instant.<br/>Examinez la silhouette ci-dessus et faites votre première proposition !</p>
       </div>
     </section>
@@ -363,6 +371,8 @@
           <div class="footer-link-title">Jeux</div>
           <a href="classic.html" class="footer-link" id="flink-classic">Mode Classique</a>
           <a href="silhouette.html" class="footer-link" id="flink-silhouette">Mode Silhouette</a>
+          <a href="sails.html" class="footer-link" id="flink-sails">Mode Voiles</a>
+          <a href="shanty.html" class="footer-link" id="flink-shanty">Mode Shanty</a>
         </div>
         <div class="footer-link-group">
           <div class="footer-link-title">Communauté</div>
@@ -491,7 +501,7 @@
           <!-- Mode Classique -->
           <div class="profile-mode-card" id="profile-classic-card">
             <div class="profile-mode-header">
-              <span class="mode-icon">🏴‍☠️</span>
+              <img src="images/icons/mode_classic.svg" class="profile-mode-img" alt="" />
               <span class="mode-title" data-i18n="mode_classic_title">Mode Classique</span>
             </div>
             <div class="profile-stats-grid">
@@ -517,7 +527,7 @@
           <!-- Mode Silhouette -->
           <div class="profile-mode-card" id="profile-silhouette-card">
             <div class="profile-mode-header">
-              <span class="mode-icon">💎</span>
+              <img src="images/icons/mode_silhouette.svg" class="profile-mode-img" alt="" />
               <span class="mode-title" data-i18n="mode_silhouette_title">Mode Silhouette</span>
             </div>
             <div class="profile-stats-grid">
@@ -558,7 +568,7 @@
       <button class="result-close-corner" id="rules-corner-close" aria-label="Fermer la fenêtre" title="Fermer">✕</button>
       
       <div class="result-header">
-        <div class="result-emoji" aria-hidden="true">💎</div>
+        <div class="result-emoji" aria-hidden="true"><img src="images/icons/mode_silhouette.svg" width="48" height="48" alt="" style="vertical-align:middle;" /></div>
         <h2 class="result-title win" id="rules-title" data-i18n="rules_silhouette_title">Comment Jouer — Mode Silhouette</h2>
         <p class="rules-modal-sub" data-i18n="rules_silhouette_sub">Identifiez le trésor ou butin de Sea of Thieves à partir de son ombre</p>
       </div>

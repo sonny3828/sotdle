@@ -1,0 +1,100 @@
+  1 | Admiral Sails                                 | Voiles de l'Amiral
+  2 | Ancient Tribute Sails                         | Voiles Ancient Tribute
+  3 | Ancient Vault Sails                           | Voiles du Coffre Ancien
+  4 | Aristocrat Sails                              | Voiles de l'Aristocrate
+  5 | Athena's Fortune Inaugural Guardian Sails     | Voiles Athena's Fortune Inaugural Guardian
+  6 | Athena's Fortune Inaugural Legend Sails       | Voiles Athena's Fortune Inaugural Legend
+  7 | Bear & Bird Sails                             | Voiles d'Ours et d'Oiseau
+  8 | Bilge Rat Sails                               | Voiles du Fond de Cale
+  9 | Boarhunter Collector's Sails                  | Voiles Boarhunter Collector's
+ 10 | Boarhunter Sails                              | Voiles Boarhunter
+ 11 | Bone Crusher Sails                            | Voiles du Broyeur d'Os
+ 12 | Boreal Aurora Sails                           | Voiles d'Aurore Boreale
+ 13 | Burning Blade Reborn Sails                    | Voiles Burning Blade Reborn
+ 14 | Burning Blade Sails                           | Voiles du Burning Blade
+ 15 | Cardinal Lodestar Sails                       | Voiles Cardinal Lodestar
+ 16 | Castaway Bilge Rat Sails                      | Voiles du Fond de Cale Naufrage
+ 17 | Ceremonial Admiral Sails                      | Voiles de l'Amiral de Ceremonie
+ 18 | Collector's Bear & Bird Sails                 | Voiles Collector's Bear & Bird
+ 19 | Collector's Boreal Aurora Sails               | Voiles de Collectionneur d'Aurore Boreale
+ 20 | Collector's Cardinal Lodestar Sails           | Voiles Collector's Cardinal Lodestar
+ 21 | Collector's Cursed Ferryman Sails             | Voiles de Collectionneur du Passeur Maudit
+ 22 | Collector's Cutthroat Sails                   | Voiles de Collectionneur Coupe-Gorge
+ 23 | Collector's Eternal Freedom Sails             | Voiles de Collectionneur de Liberte Eternelle
+ 24 | Collector's Lionfish Sails                    | Voiles Collector's Lionfish
+ 25 | Collector's Lodestar Sails                    | Voiles de Collectionneur d'Etoile Polaire
+ 26 | Collector's Royal Revenge Sails               | Voiles de Collectionneur de Vengeance Royale
+ 27 | Collector's Shining Pegasus Sails             | Voiles de Collectionneur de Pegase Brillant
+ 28 | Collector's Shrouded Ghost Hunter Sails       | Voiles Collector's Shrouded Ghost Hunter
+ 29 | Collector's Soulflame Sails                   | Voiles de Collectionneur de Flamme Spirituelle
+ 30 | Crimson Crypt Collector's Sails               | Voiles Crimson Crypt Collector's
+ 31 | Crimson Crypt Sails                           | Voiles de la Crypte Pourpre
+ 32 | Cultured Aristocrat Sails                     | Voiles Cultured Aristocrat
+ 33 | Cursed Ferryman Sails                         | Voiles du Passeur Maudit
+ 34 | Cutthroat Sails                               | Voiles Coupe-Gorge
+ 35 | Dark Adventurers Sails                        | Voiles de l'Aventurier Tenebreux
+ 36 | Dawn Hunter Sails                             | Voiles Dawn Hunter
+ 37 | Eternal Freedom Sails                         | Voiles de Liberte Eternelle
+ 38 | Fallen Sea Dog Sails                          | Voiles Fallen Sea Dog
+ 39 | Fearless Bone Crusher Sails                   | Voiles Fearless Bone Crusher
+ 40 | Ghost Captain Sails                           | Voiles du Capitaine Fantome
+ 41 | Ghost Sails                                   | Voiles Fantomes
+ 42 | Gilded Sovereign Sails                        | Voiles Gilded Sovereign
+ 43 | Glitterbeard's Sails                          | Voiles de Barbe-Paillette
+ 44 | Glorious Sea Dog Sails                        | Voiles de Loup de Mer Glorieux
+ 45 | Gold Hoarders Inaugural Captain Sails         | Voiles Gold Hoarders Inaugural Captain
+ 46 | Gold Hoarders Inaugural Marauder Sails        | Voiles Gold Hoarders Inaugural Marauder
+ 47 | Gold Hoarders Sails                           | Voiles des Collectionneurs d'Or
+ 48 | Golden Gatherer Merchant Sail                 | Golden Gatherer Merchant Sail
+ 49 | Grand Admiral Sails                           | Voiles du Grand Amiral
+ 50 | Guardian Ghost Sails                          | Voiles Guardian Ghost
+ 51 | Hunter Sails                                  | Voiles du Chasseur
+ 52 | Hunter's Call Inaugural Explorer Sails        | Voiles Hunter's Call Inaugural Explorer
+ 53 | Hunter's Call Inaugural Forager Sails         | Voiles Hunter's Call Inaugural Forager
+ 54 | Imperial Sovereign Sails                      | Voiles du Souverain Imperial
+ 55 | Inky Kraken Sails                             | Voiles du Kraken d'Encre
+ 56 | Kraken Sails                                  | Voiles du Kraken
+ 57 | Kraken's Ruin Collector's Sails               | Voiles Kraken's Ruin Collector's
+ 58 | Kraken's Ruin Sails                           | Voiles Kraken's Ruin
+ 59 | Lionfish Sails                                | Voiles de la Rascasse
+ 60 | Lodestar Sails                                | Voiles d'Etoile Polaire
+ 61 | Magpie's Wing Sails                           | Voiles de l'Aile de la Pie
+ 62 | Merchant Alliance Inaugural Admiral Sails     | Voiles Merchant Alliance Inaugural Admiral
+ 63 | Merchant Alliance Inaugural Commander Sails   | Voiles Merchant Alliance Inaugural Commander
+ 64 | Merchant Alliance Sails                       | Voiles de l'Alliance des Marchands
+ 65 | Merchant Pathfinder Sail                      | Merchant Pathfinder Sail
+ 66 | Obsidian Bone Crusher Sails                   | Voiles Obsidian Bone Crusher
+ 67 | Order of Souls Inaugural Chief Sails          | Voiles Order of Souls Inaugural Chief
+ 68 | Order of Souls Inaugural Grandee Sails        | Voiles Order of Souls Inaugural Grandee
+ 69 | Order of Souls Sails                          | Voiles de l'Ordre des Ames
+ 70 | Party Boat Sails                              | Voiles Festives
+ 71 | Reaper's Bones Inaugural Keeper Sails         | Voiles Reaper's Bones Inaugural Keeper
+ 72 | Reaper's Bones Inaugural Master Sails         | Voiles Reaper's Bones Inaugural Master
+ 73 | Reaper's Bones Sails                          | Voiles des Os de la Faucheuse
+ 74 | Rogue Sea Dog Sails                           | Voiles de Loup de Mer Renegat
+ 75 | Royal Revenge Sails                           | Voiles de Vengeance Royale
+ 76 | Royal Sovereign Sails                         | Voiles du Souverain Royal
+ 77 | Ruffian Sea Dog Sails                         | Voiles de Loup de Mer Ruffian
+ 78 | Sails of the Ashen Dragon                     | Voiles de the Ashen Dragon
+ 79 | Sails of the Silent Barnacle                  | Voiles de the Silent Barnacle
+ 80 | Sails of the Wailing Barnacle                 | Voiles de the Wailing Barnacle
+ 81 | Scurvy Bilge Rat Sails                        | Voiles du Fond de Cale Scorbutique
+ 82 | Sea Dog Sails                                 | Voiles de Loup de Mer
+ 83 | Shark Hunter Sails                            | Voiles Shark Hunter
+ 84 | Shining Pegasus Sails                         | Voiles de Pegase Brillant
+ 85 | Shrouded Ghost Hunter Sails                   | Voiles Shrouded Ghost Hunter
+ 86 | Silver Blade Sails                            | Voiles de la Lame d'Argent
+ 87 | Soulflame Sails                               | Voiles de Flamme Spirituelle
+ 88 | Sovereign Sails                               | Voiles du Souverain
+ 89 | The Killer Whale Sails                        | Voiles The Killer Whale
+ 90 | Tribute Peak Sails                            | Voiles du Pic de l'Hommage
+ 91 | Triumphant Sea Dog Sails                      | Voiles de Loup de Mer Triomphant
+ 92 | Twilight Hunter Sails                         | Voiles Twilight Hunter
+ 93 | Vanguard Sails                                | Voiles d'Avant-garde
+ 94 | Veil of the Ancients Sails                    | Voiles du Voile des Anciens
+ 95 | Venomous Kraken Sails                         | Voiles du Kraken Venimeux
+ 96 | Affiliate Alliance Sails                      | Voiles Affiliate Alliance
+ 97 | Alter Ego Collector's Sails                   | Voiles Alter Ego Collector's
+ 98 | Alter Ego Sails                               | Voiles Alter Ego
+ 99 | Amethyst Mercenary Sails                      | Voiles Amethyst Mercenary
+100 | Ancestral Collector's Sails                   | Voiles Ancestral Collector's
