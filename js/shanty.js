@@ -141,7 +141,7 @@
     DOM.guessBtn = document.getElementById('btn-shanty-guess');
     DOM.attemptsList = document.getElementById('shanty-attempts-list');
     DOM.modalOverlay = document.getElementById('shanty-modal-overlay');
-    DOM.modalCard = DOM.modalOverlay ? DOM.modalOverlay.querySelector('.shanty-modal-card') : null;
+    DOM.modalCard = document.getElementById('shanty-result-card') || (DOM.modalOverlay ? DOM.modalOverlay.querySelector('.result-card, .shanty-modal-card') : null);
     DOM.solvedBanner = document.getElementById('shanty-solved-banner');
     DOM.bannerTitle = document.getElementById('shanty-banner-title');
     DOM.bannerSub = document.getElementById('shanty-banner-sub');
@@ -683,6 +683,10 @@
       updateUI();
       saveLocalGameState();
       notifySupabaseSolver();
+      if (typeof recordUserGameWin === 'function') {
+        recordUserGameWin('shanty');
+      }
+      updateShantyStatsOnGameEnd(true);
 
       setTimeout(() => {
         showResultModal();
@@ -940,85 +944,332 @@
     }
   }
 
+  // ============================================================
+  // STATISTIQUES DU JOUEUR SHANTY (PERSISTÉES)
+  // ============================================================
+
+  const SHANTY_STATS_KEY = 'sotdle_shanty_stats';
+
+  function getShantyStats() {
+    try {
+      const raw = localStorage.getItem(SHANTY_STATS_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return {
+      played: 0,
+      wins: 0,
+      currentStreak: 0,
+      maxStreak: 0
+    };
+  }
+
+  function updateShantyStatsOnGameEnd(won) {
+    const today = getTodayString();
+    const countedKey = `sotdle_shanty_stat_counted_${today}`;
+    if (localStorage.getItem(countedKey) === 'true') {
+      return getShantyStats();
+    }
+    const stats = getShantyStats();
+    stats.played += 1;
+    if (won) {
+      stats.wins += 1;
+      stats.currentStreak += 1;
+      if (stats.currentStreak > (stats.maxStreak || 0)) {
+        stats.maxStreak = stats.currentStreak;
+      }
+    } else {
+      stats.currentStreak = 0;
+    }
+    try {
+      localStorage.setItem(SHANTY_STATS_KEY, JSON.stringify(stats));
+      localStorage.setItem(countedKey, 'true');
+    } catch (e) {}
+
+    if (typeof recordGameHistory === 'function') {
+      recordGameHistory({
+        mode: 'shanty',
+        won: won,
+        attempts: state.guesses.length,
+        date: today
+      });
+    }
+
+    return stats;
+  }
+
+  function getRankMedal(rank) {
+    const num = parseInt(rank, 10);
+    if (num === 1) return '🥇';
+    if (num === 2) return '🥈';
+    if (num === 3) return '🥉';
+    return '🏆';
+  }
+
   function showResultModal() {
     if (!DOM.modalOverlay || !state.target) return;
+    if (!DOM.modalCard) {
+      DOM.modalCard = document.getElementById('shanty-result-card') || DOM.modalOverlay.querySelector('.result-card');
+    }
+    if (!DOM.modalCard) return;
+
     const fr = isFrench();
     const t = state.target;
+    const todayStr = getTodayString();
+    const sotdleNum = typeof getSotdleNumber === 'function' ? getSotdleNumber(0) : 1;
+    const rankKey = `sotdle_shanty_rank_${todayStr}`;
+    const solversKey = `sotdle_shanty_solvers_${todayStr}`;
+    const localCount = parseInt(localStorage.getItem(solversKey) || '0', 10);
+    const countVal = localCount > 0 ? localCount : (state.won ? 1 : 0);
+    let myRank = parseInt(localStorage.getItem(rankKey) || '0', 10);
+    if (!myRank && state.won) {
+      myRank = countVal || 1;
+      try { localStorage.setItem(rankKey, String(myRank)); } catch (e) {}
+    }
+    if (!myRank) myRank = 1;
 
-    if (DOM.modalIcon && t.icon_path) {
-      DOM.modalIcon.src = t.icon_path;
-      DOM.modalIcon.alt = t.name;
+    const stats = updateShantyStatsOnGameEnd(state.won);
+
+    DOM.modalCard.classList.remove('win', 'lose');
+    DOM.modalCard.classList.add(state.won ? 'win' : 'lose');
+
+    const modalTitle = state.won
+      ? (fr ? 'Triomphe Musical !' : 'Musical Triumph!')
+      : (fr ? 'Échec en Mer !' : 'Lost at Sea!');
+
+    const dName = fr ? (t.french_name || t.name) : t.name;
+    let sourceText = t.source || 'Default item';
+    if (fr) {
+      if (sourceText === 'Default item') sourceText = 'Objet par défaut';
+      else if (sourceText.includes('The Lair of LeChuck')) sourceText = 'Le repaire de LeChuck';
+      else if (sourceText.includes('The Quest for Guybrush')) sourceText = 'La quête de Guybrush';
+      else if (sourceText.includes('Mysterious Stranger')) sourceText = 'Étranger Mystérieux';
+      else if (sourceText.includes('Lords of the Sea')) sourceText = 'Seigneurs de la mer';
     }
 
-    if (DOM.modalTitle) {
-      DOM.modalTitle.textContent = state.won
-        ? (fr ? "Triomphe Musical !" : "Musical Triumph!")
-        : (fr ? "Echec en Mer !" : "Lost at Sea!");
+    const SQ_GREEN = String.fromCodePoint(0x1F7E9);
+    const SQ_RED   = String.fromCodePoint(0x1F7E5);
+    const SQ_BLK   = String.fromCodePoint(0x2B1B);
+    const SQ_WHT   = String.fromCodePoint(0x2B1C);
+
+    let shareGrid = '';
+    state.guesses.forEach(g => {
+      if (g.correct) shareGrid += SQ_GREEN;
+      else if (g.skipped) shareGrid += SQ_BLK;
+      else shareGrid += SQ_RED;
+    });
+    for (let i = state.guesses.length; i < 5; i++) {
+      shareGrid += SQ_WHT;
     }
 
-    if (DOM.modalSub) {
-      DOM.modalSub.textContent = state.won
-        ? (fr ? `Vous avez reconnu la Shanty en ${state.guesses.length} essai(s) !` : `You guessed the Shanty in ${state.guesses.length} attempt(s)!`)
-        : (fr ? `La Shanty mystere etait : ${t.french_name || t.name}` : `The mystery Shanty was: ${t.name}`);
-    }
-
-    if (DOM.modalMetaBox) {
-      const dName = fr ? (t.french_name || t.name) : t.name;
-      let sourceText = t.source || 'Default item';
-      if (fr) {
-        if (sourceText === 'Default item') sourceText = 'Objet par défaut';
-        else if (sourceText.includes('The Lair of LeChuck')) sourceText = 'Le repaire de LeChuck';
-        else if (sourceText.includes('The Quest for Guybrush')) sourceText = 'La quête de Guybrush';
-        else if (sourceText.includes('Mysterious Stranger')) sourceText = 'Étranger Mystérieux';
-        else if (sourceText.includes('Lords of the Sea')) sourceText = 'Seigneurs de la mer';
-      }
-      DOM.modalMetaBox.innerHTML = `
-        <div class="shanty-modal-meta-row">
-          <span>${fr ? 'Shanty :' : 'Shanty:'}</span>
-          <strong>${escapeHtml(dName)}</strong>
+    // Enchainement séquentiel LoLdle
+    let nextModeHtml = '';
+    if (typeof isSilhouetteSolvedToday === 'function' && !isSilhouetteSolvedToday()) {
+      const silhAny = typeof isSilhouetteAnySolvedToday === 'function' ? isSilhouetteAnySolvedToday() : false;
+      nextModeHtml = `
+        <div class="result-next-mode-card">
+          <div class="next-mode-badge">${silhAny ? (fr ? 'DÉFI DISPONIBLE (1/2 FAIT)' : 'CHALLENGE AVAILABLE (1/2 DONE)') : (fr ? 'DÉFI SUIVANT (2 EN 1)' : 'NEXT CHALLENGE (2 IN 1)')}</div>
+          <div class="next-mode-content">
+            <div class="next-mode-left">
+              <div class="next-mode-icon"><img src="images/icons/mode_silhouette.svg" class="next-mode-token" width="34" height="34" alt="" /></div>
+              <div class="next-mode-info">
+                <div class="next-mode-title">${fr ? 'Mode Silhouette' : 'Silhouette Mode'} ${silhAny ? '• 1/2' : ''}</div>
+                <div class="next-mode-desc">${fr ? 'Devinez le trésor pirate à partir de son ombre !' : 'Guess the pirate treasure from its shadow!'}</div>
+              </div>
+            </div>
+            <a href="silhouette.html" class="btn-next-mode-action" id="btn-next-mode-silh">
+              <span>${fr ? 'Jouer' : 'Play'}</span> &#x2794;
+            </a>
+          </div>
         </div>
-        <div class="shanty-modal-meta-row">
-          <span>${fr ? 'Titre Original :' : 'Original Title:'}</span>
-          <span>${escapeHtml(t.name)}</span>
+      `;
+    } else if (typeof isSailsSolvedToday === 'function' && !isSailsSolvedToday()) {
+      const sailsAny = typeof isSailsAnySolvedToday === 'function' ? isSailsAnySolvedToday() : false;
+      nextModeHtml = `
+        <div class="result-next-mode-card">
+          <div class="next-mode-badge">${sailsAny ? (fr ? 'DÉFI DISPONIBLE (1/2 FAIT)' : 'CHALLENGE AVAILABLE (1/2 DONE)') : (fr ? 'DÉFI SUIVANT (2 EN 1)' : 'NEXT CHALLENGE (2 IN 1)')}</div>
+          <div class="next-mode-content">
+            <div class="next-mode-left">
+              <div class="next-mode-icon"><img src="images/icons/mode_sails.svg" class="next-mode-token" width="34" height="34" alt="" /></div>
+              <div class="next-mode-info">
+                <div class="next-mode-title">${fr ? 'Mode Voiles Floutées' : 'Blurred Sails Mode'} ${sailsAny ? '• 1/2' : ''}</div>
+                <div class="next-mode-desc">${fr ? 'Devinez la voile mystère en 5 essais max !' : 'Identify the mystery sail in up to 5 tries!'}</div>
+              </div>
+            </div>
+            <a href="sails.html" class="btn-next-mode-action" id="btn-next-mode-sails">
+              <span>${fr ? 'Jouer' : 'Play'}</span> &#x2794;
+            </a>
+          </div>
         </div>
-        <div class="shanty-modal-meta-row">
-          <span>${fr ? 'Origine :' : 'Source:'}</span>
-          <span>${escapeHtml(sourceText)}</span>
+      `;
+    } else if (typeof isClassicSolvedToday === 'function' && !isClassicSolvedToday()) {
+      nextModeHtml = `
+        <div class="result-next-mode-card">
+          <div class="next-mode-badge">${fr ? 'DÉFI DISPONIBLE (1 RESTANT)' : 'CHALLENGE AVAILABLE (1 LEFT)'}</div>
+          <div class="next-mode-content">
+            <div class="next-mode-left">
+              <div class="next-mode-icon"><img src="images/icons/mode_classic.svg" class="next-mode-token" width="34" height="34" alt="" /></div>
+              <div class="next-mode-info">
+                <div class="next-mode-title">${fr ? 'Mode Classique' : 'Classic Mode'}</div>
+                <div class="next-mode-desc">${fr ? 'Devinez le personnage avec des indices.' : 'Guess the character with clues.'}</div>
+              </div>
+            </div>
+            <a href="classic.html" class="btn-next-mode-action" id="btn-next-mode-classic">
+              <span>${fr ? 'Jouer' : 'Play'}</span> &#x2794;
+            </a>
+          </div>
+        </div>
+      `;
+    } else {
+      nextModeHtml = `
+        <div class="result-next-mode-card next-mode-locked">
+          <div class="next-mode-badge">${fr ? 'TOUS LES DÉFIS RÉUSSIS (4/4)' : 'ALL CHALLENGES COMPLETE (4/4)'}</div>
+          <div class="next-mode-content">
+            <div class="next-mode-left">
+              <div class="next-mode-icon" style="font-size: 1.6rem; display: flex; align-items: center; justify-content: center;">🏆</div>
+              <div class="next-mode-info">
+                <div class="next-mode-title">${fr ? 'Tous les défis du jour' : 'All daily challenges'}</div>
+                <div class="next-mode-desc">${fr ? 'Félicitations pirate ! Reviens demain à minuit UTC.' : 'Well done pirate! Return tomorrow at midnight UTC.'}</div>
+              </div>
+            </div>
+            <span class="btn-next-mode-action btn-next-mode-disabled">
+              <span>${fr ? 'Terminé' : 'Completed'}</span> &#x2713;
+            </span>
+          </div>
         </div>
       `;
     }
 
-    const modalSolversEl = document.getElementById('shanty-modal-solvers');
-    const modalResetLabelEl = document.getElementById('shanty-modal-reset-label');
-    const today = getTodayString();
-    const localCount = parseInt(localStorage.getItem(`sotdle_shanty_solvers_${today}`) || '0', 10);
-    const countVal = localCount > 0 ? localCount : (state.won ? 1 : 0);
+    DOM.modalCard.innerHTML = `
+      <button class="result-close-corner" id="modal-corner-close" aria-label="${fr ? 'Fermer la fenêtre' : 'Close window'}" title="${fr ? 'Fermer' : 'Close'}">&#x2715;</button>
 
-    if (modalSolversEl) {
-      modalSolversEl.innerHTML = `<strong>${countVal.toLocaleString(fr ? 'fr-FR' : 'en-US')}</strong> ${fr ? 'pirates ont trouvé' : 'pirates found it'}`;
-    }
-    if (modalResetLabelEl) {
-      modalResetLabelEl.textContent = fr ? 'Reset dans :' : 'Reset in:';
-    }
-    const modalResetTzEl = document.getElementById('shanty-modal-reset-tz');
-    if (modalResetTzEl) {
-      modalResetTzEl.textContent = fr ? '(Minuit UTC+2)' : '(Midnight UTC+2)';
-    }
-    updateCountdown();
+      <div class="result-header">
+        <div class="result-emoji" aria-hidden="true"><img src="images/icons/mode_shanty.svg" width="48" height="48" alt="" style="vertical-align:middle;" /></div>
+        <h2 class="result-title ${state.won ? 'win' : 'lose'}">${modalTitle}</h2>
+        ${state.won ? `
+        <div class="result-solver-rank-badge" id="modal-rank-badge">
+          <span class="rank-badge-medal">${getRankMedal(myRank)}</span>
+          <div class="rank-badge-text">
+            ${fr ? `Tu es le <strong class="rank-badge-ordinal">${typeof formatOrdinal === 'function' ? formatOrdinal(myRank) : myRank}</strong> pirate à avoir trouvé aujourd'hui !` : `You are the <strong class="rank-badge-ordinal">${typeof formatOrdinal === 'function' ? formatOrdinal(myRank) : myRank}</strong> pirate to find today's shanty!`}
+          </div>
+        </div>
+        ` : ''}
+      </div>
 
-    if (DOM.modalCard) {
-      DOM.modalCard.classList.remove('win', 'lose');
-      if (!state.won) {
-        DOM.modalCard.classList.add('lose');
-      }
-    }
+      <div class="result-answer" style="margin: 0.8rem 0;">
+        <div class="result-char-showcase">
+          <div class="result-char-card" style="border-color: var(--sot-gold-main, #d4af37); background: radial-gradient(circle at 50% 30%, rgba(212, 175, 55, 0.2), #070e19);">
+            <img src="${t.icon_path || 'images/icons/mode_shanty.svg'}" alt="${escapeHtml(dName)}" class="result-char-full-img" onerror="this.src='images/icons/mode_shanty.svg';" />
+          </div>
+          <div class="result-answer-details">
+            <div class="result-answer-label">${fr ? `Chant de Marin du Jour • Sotdle #${sotdleNum}` : `Shanty of the Day • Sotdle #${sotdleNum}`}</div>
+            <div class="result-answer-name" style="color: var(--sot-gold-bright, #f4d06f); font-size: 1.2rem; font-weight: 700;">🎵 ${escapeHtml(dName)}</div>
+            <div class="result-answer-sub">📜 ${fr ? 'Titre Original :' : 'Original Title:'} <strong>${escapeHtml(t.name)}</strong></div>
+            <div class="result-answer-sub">⚓ ${fr ? 'Origine :' : 'Source:'} <span>${escapeHtml(sourceText)}</span></div>
+            ${(t.requires && t.requires !== 'n/a') ? `<div class="result-answer-sub" style="color: #cbd5e1; font-size: 0.8rem;">🗝️ ${fr ? 'Requis :' : 'Requires:'} ${escapeHtml(t.requires)}</div>` : ''}
+          </div>
+        </div>
+      </div>
 
+      <!-- Statistiques du Joueur -->
+      <div class="result-stats">
+        <div class="result-stat">
+          <div class="result-stat-val">${state.guesses.length}</div>
+          <div class="result-stat-label">${state.guesses.length > 1 ? (fr ? 'Tentatives' : 'Attempts') : (fr ? 'Tentative' : 'Attempt')}</div>
+        </div>
+        <div class="result-stat">
+          <div class="result-stat-val">${stats.currentStreak}</div>
+          <div class="result-stat-label">${fr ? 'Série' : 'Streak'}</div>
+        </div>
+        <div class="result-stat">
+          <div class="result-stat-val">${stats.maxStreak || stats.currentStreak}</div>
+          <div class="result-stat-label">${fr ? 'Record' : 'Best'}</div>
+        </div>
+        <div class="result-stat">
+          <div class="result-stat-val">${stats.played > 0 ? Math.round((stats.wins / stats.played) * 100) : (state.won ? 100 : 0)}%</div>
+          <div class="result-stat-label">${fr ? 'Victoires' : 'Win Rate'}</div>
+        </div>
+      </div>
+
+      <!-- Enchainement séquentiel LoLdle -->
+      ${nextModeHtml}
+
+      <!-- Grille de résultat -->
+      <div class="result-share-grid" aria-label="${fr ? 'Résultat à copier' : 'Result to copy'}">${shareGrid}</div>
+
+      <!-- Compte à rebours minuit & communauté -->
+      <div class="result-community-card">
+        <div class="result-community-solvers">
+          <span class="live-pulse" aria-hidden="true"></span>
+          <span><strong>${countVal.toLocaleString(fr ? 'fr-FR' : 'en-US')}</strong> ${fr ? 'pirates ont trouvé' : 'pirates found it'}</span>
+        </div>
+        <div class="result-reset-timer">
+          <span>${fr ? 'Reset dans :' : 'Reset in:'}</span>
+          <span class="next-countdown-val countdown-glow result-reset-val">--:--:--</span>
+          <span class="result-reset-tz">(${fr ? 'Minuit UTC+2' : 'Midnight UTC+2'})</span>
+        </div>
+      </div>
+
+      <!-- Carte Profil Pirate & Classement -->
+      ${typeof getResultPirateCardHtml === 'function' ? getResultPirateCardHtml(fr, 'modal') : ''}
+
+      <!-- Actions : Rejouer 20s, Copier résultat, Continuer -->
+      <div class="result-actions" style="flex-wrap: wrap; gap: 0.6rem;">
+        <button class="result-btn" id="btn-modal-replay-audio" style="background: linear-gradient(135deg, #1b384f, #102434); border-color: var(--sot-gold-dim, #8b733e); flex: 1 1 100%; justify-content: center;">
+          ▶️ ${fr ? "Rejouer l'extrait complet (20s)" : 'Replay full clip (20s)'}
+        </button>
+        <button class="result-btn result-btn-share" id="btn-modal-share" style="flex: 1 1 auto; justify-content: center;">
+          📋 ${fr ? 'Copier résultat' : 'Copy result'}
+        </button>
+        <button class="result-btn result-btn-retry" id="close-overlay-btn" style="flex: 1 1 auto; justify-content: center;">
+          ${fr ? 'Continuer' : 'Continue'}
+        </button>
+      </div>
+    `;
+
+    DOM.modalOverlay.classList.add('visible');
     DOM.modalOverlay.classList.add('active');
+    DOM.modalOverlay.setAttribute('aria-hidden', 'false');
+    DOM.modalOverlay.style.display = 'flex';
+    updateCountdown();
+    if (typeof updateLoldleModesBar === 'function') updateLoldleModesBar();
+
+    if (typeof setupResultPirateCard === 'function') {
+      setupResultPirateCard(stats, 'modal');
+    }
+
+    const closeBtn = document.getElementById('modal-corner-close');
+    const contBtn = document.getElementById('close-overlay-btn');
+    const replayBtn = document.getElementById('btn-modal-replay-audio');
+    const shareBtn = document.getElementById('btn-modal-share');
+
+    if (closeBtn) closeBtn.onclick = closeResultModal;
+    if (contBtn) contBtn.onclick = closeResultModal;
+
+    if (replayBtn) {
+      replayBtn.onclick = () => {
+        closeResultModal();
+        toggleAudioPlayback();
+      };
+    }
+
+    if (shareBtn) {
+      shareBtn.onclick = () => {
+        shareResult();
+      };
+    }
+
+    DOM.modalOverlay.onclick = (e) => {
+      if (e.target === DOM.modalOverlay) closeResultModal();
+    };
   }
+  window.showResultModal = showResultModal;
 
   function closeResultModal() {
     if (DOM.modalOverlay) {
+      DOM.modalOverlay.classList.remove('visible');
       DOM.modalOverlay.classList.remove('active');
+      DOM.modalOverlay.setAttribute('aria-hidden', 'true');
+      DOM.modalOverlay.style.display = 'none';
     }
   }
 
@@ -1027,34 +1278,72 @@
     const today = getTodayString();
     const triesCount = state.won ? state.guesses.length : 'X';
 
+    const SQ_GREEN = String.fromCodePoint(0x1F7E9);
+    const SQ_RED   = String.fromCodePoint(0x1F7E5);
+    const SQ_BLK   = String.fromCodePoint(0x2B1B);
+    const SQ_WHT   = String.fromCodePoint(0x2B1C);
+
     let grid = '';
     state.guesses.forEach(g => {
-      if (g.correct) grid += '[V] ';
-      else if (g.skipped) grid += '[-] ';
-      else grid += '[X] ';
+      if (g.correct) grid += SQ_GREEN;
+      else if (g.skipped) grid += SQ_BLK;
+      else grid += SQ_RED;
     });
     for (let i = state.guesses.length; i < 5; i++) {
-      grid += '[ ] ';
+      grid += SQ_WHT;
     }
 
-    const textToCopy = `Sotdle Shanty #${today} (${triesCount}/5)\n${grid.trim()}\nhttps://sotdle.com/shanty.html`;
+    const textToCopy = `Sotdle Shanty #${today} (${triesCount}/5)\n\n${grid.trim()}\nhttps://sotdle.com/shanty.html`;
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(textToCopy).then(() => {
-        showToast(fr ? "Resultat copie dans le presse-papier !" : "Result copied to clipboard!");
+        showToast(fr ? "Résultat copié dans le presse-papiers !" : "Result copied to clipboard!");
+      }).catch(() => {
+        showToast(fr ? "Erreur lors de la copie." : "Error copying to clipboard.");
       });
     } else {
       showToast(textToCopy);
     }
   }
 
-  function notifySupabaseSolver() {
+  async function notifySupabaseSolver() {
     try {
       const today = getTodayString();
       const key = `shanty_daily_${today}`;
-      if (typeof incrementSupabaseDailySolvers === 'function') {
-        incrementSupabaseDailySolvers(key);
+      const sentKey = `sotdle_shanty_sent_${today}`;
+      const rankKey = `sotdle_shanty_rank_${today}`;
+      let myRank = parseInt(localStorage.getItem(rankKey) || '0', 10);
+      if (!myRank) {
+        const localCount = parseInt(localStorage.getItem(`sotdle_shanty_solvers_${today}`) || '0', 10);
+        myRank = Math.max(localCount + 1, 1);
+        try {
+          localStorage.setItem(rankKey, String(myRank));
+          localStorage.setItem(`sotdle_shanty_solvers_${today}`, String(myRank));
+        } catch (e) {}
       }
+
+      if (localStorage.getItem(sentKey) === 'true') {
+        return myRank;
+      }
+      try {
+        localStorage.setItem(sentKey, 'true');
+      } catch (e) {}
+
+      const incFn = (typeof incrementSupabaseDailySolver === 'function')
+        ? incrementSupabaseDailySolver
+        : ((typeof incrementSupabaseDailySolvers === 'function') ? incrementSupabaseDailySolvers : null);
+
+      if (incFn) {
+        const sbNew = await incFn(key);
+        if (typeof sbNew === 'number') {
+          myRank = sbNew;
+          try {
+            localStorage.setItem(rankKey, String(myRank));
+            localStorage.setItem(`sotdle_shanty_solvers_${today}`, String(sbNew));
+          } catch (e) {}
+        }
+      }
+      return myRank;
     } catch (e) {}
   }
 

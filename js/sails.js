@@ -590,7 +590,11 @@
       displayGameOverBanner();
       if (state.won) {
         recordRealDailySailWin();
+        if (typeof recordUserGameWin === 'function') {
+          recordUserGameWin('sails');
+        }
       }
+      updateSailsStatsOnGameEnd(state.won);
       updateDifficultyTabsBadges();
       if (typeof updateLoldleModesBar === 'function') {
         updateLoldleModesBar();
@@ -1157,7 +1161,68 @@
   }
 
   // ============================================================
-  // MODALE DE RESULTAT & VICTOIRE (STYLE SILHOUETTE)
+  // STATISTIQUES DU JOUEUR (PERSISTÉES)
+  // ============================================================
+
+  const SAILS_STATS_KEY = 'sotdle_sails_stats';
+
+  function getSailsStats() {
+    try {
+      const raw = localStorage.getItem(SAILS_STATS_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return {
+      played: 0,
+      wins: 0,
+      currentStreak: 0,
+      maxStreak: 0
+    };
+  }
+
+  function updateSailsStatsOnGameEnd(won) {
+    const today = getTodayString();
+    const countedKey = `sotdle_sails_stat_counted_${state.mode}_${today}`;
+    if (localStorage.getItem(countedKey) === 'true') {
+      return getSailsStats();
+    }
+    const stats = getSailsStats();
+    stats.played += 1;
+    if (won) {
+      stats.wins += 1;
+      stats.currentStreak += 1;
+      if (stats.currentStreak > (stats.maxStreak || 0)) {
+        stats.maxStreak = stats.currentStreak;
+      }
+    } else {
+      stats.currentStreak = 0;
+    }
+    try {
+      localStorage.setItem(SAILS_STATS_KEY, JSON.stringify(stats));
+      localStorage.setItem(countedKey, 'true');
+    } catch (e) {}
+
+    if (typeof recordGameHistory === 'function') {
+      recordGameHistory({
+        mode: `sails_${state.mode}`,
+        won: won,
+        attempts: state.attempts,
+        date: today
+      });
+    }
+
+    return stats;
+  }
+
+  function getRankMedal(rank) {
+    const num = parseInt(rank, 10);
+    if (num === 1) return '🥇';
+    if (num === 2) return '🥈';
+    if (num === 3) return '🥉';
+    return '🏆';
+  }
+
+  // ============================================================
+  // MODALE DE RESULTAT & VICTOIRE (STYLE SILHOUETTE & CLASSIQUE)
   // ============================================================
 
   function openResultModal() {
@@ -1168,11 +1233,14 @@
     const attempts = state.attempts;
     const finalImg = getSailImageUrl(target, 0);
     const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
+    const sotdleNum = typeof getSotdleNumber === 'function' ? getSotdleNumber(0) : 1;
+    const todayStr = getTodayString();
+    const rankKey = `sotdle_sails_${state.mode}_rank_${todayStr}`;
+    const myRank = parseInt(localStorage.getItem(rankKey) || '0', 10) || dailySolversCount || 1;
+    const stats = updateSailsStatsOnGameEnd(isWin);
 
     elements.resultCard.classList.remove('win', 'lose');
-    if (!isWin) {
-      elements.resultCard.classList.add('lose');
-    }
+    elements.resultCard.classList.add(isWin ? 'win' : 'lose');
 
     let shareGrid = '';
     state.guesses.forEach(g => {
@@ -1193,9 +1261,6 @@
     const modalTitle = isWin
       ? (isFr ? 'Voile Identifiée !' : 'Sail Identified!')
       : (isFr ? 'Partie Terminée' : 'Game Over');
-    const modalSub = isWin
-      ? (isFr ? `Trouvée en ${attempts} tentative(s) sur 5 !` : `Solved in ${attempts} attempt(s) of 5!`)
-      : (isFr ? 'Tous les essais ont été épuisés.' : 'All attempts have been used.');
 
     const targetPrimaryName = isFr ? target.name : (target.englishName || target.name);
     const targetSecondaryName = isFr ? (target.englishName || '') : (target.name || '');
@@ -1203,39 +1268,172 @@
 
     let targetCurrLocalized = target.currency || 'N/A';
     const lowerCurr = (target.currency || '').toLowerCase();
-    if (lowerCurr.includes('gold') || lowerCurr.includes('or')) targetCurrLocalized = isFr ? 'Or' : 'Gold';
-    else if (lowerCurr.includes('doubloon') || lowerCurr.includes('doublon')) targetCurrLocalized = isFr ? 'Doublons' : 'Doubloons';
-    else if (lowerCurr.includes('ancient') || lowerCurr.includes('anciennes')) targetCurrLocalized = isFr ? 'Pièces Anciennes' : 'Ancient Coins';
+    if (lowerCurr.includes('gold') || lowerCurr.includes('or')) targetCurrLocalized = isFr ? 'Or 🪙' : 'Gold 🪙';
+    else if (lowerCurr.includes('doubloon') || lowerCurr.includes('doublon')) targetCurrLocalized = isFr ? 'Doublons 🔷' : 'Doubloons 🔷';
+    else if (lowerCurr.includes('ancient') || lowerCurr.includes('anciennes')) targetCurrLocalized = isFr ? 'Pièces Anciennes 🪙' : 'Ancient Coins 🪙';
 
     const priceFormatted = typeof target.price === 'number'
       ? target.price.toLocaleString(isFr ? 'fr-FR' : 'en-US')
       : (isFr ? target.price : (String(target.price).toLowerCase().includes('evenement') || String(target.price).toLowerCase().includes('événement') ? 'Event' : target.price));
 
-    const lumVal = isFr ? (target.luminescent ? 'Oui' : 'Non') : (target.luminescent ? 'Yes' : 'No');
+    const lumVal = isFr ? (target.luminescent ? 'Oui ✨' : 'Non') : (target.luminescent ? 'Yes ✨' : 'No');
+
+    // Carte Défi Suivant (Enchainement LoLdle)
+    const otherMode = state.mode === 'hard' ? 'normal' : 'hard';
+    const otherWon = otherMode === 'hard'
+      ? (typeof isSailsHardSolvedToday === 'function' && isSailsHardSolvedToday())
+      : (typeof isSailsNormalSolvedToday === 'function' && isSailsNormalSolvedToday());
+
+    let nextModeHtml = '';
+    if (!otherWon) {
+      nextModeHtml = `
+        <div class="result-next-mode-card">
+          <div class="next-mode-badge">${isFr ? 'DÉFI DISPONIBLE (2 EN 1)' : 'CHALLENGE AVAILABLE (2 IN 1)'}</div>
+          <div class="next-mode-content">
+            <div class="next-mode-left">
+              <div class="next-mode-icon"><img src="images/icons/mode_sails.svg" class="next-mode-token" width="34" height="34" alt="" /></div>
+              <div class="next-mode-info">
+                <div class="next-mode-title">${isFr ? (otherMode === 'hard' ? 'Mode Voiles Difficile' : 'Mode Voiles Normal') : (otherMode === 'hard' ? 'Hard Sails Mode' : 'Normal Sails Mode')}</div>
+                <div class="next-mode-desc">${isFr ? (otherMode === 'hard' ? 'Voile mystère différente sans aucun indice !' : 'Voile mystère avec indices complets !') : (otherMode === 'hard' ? 'Different mystery sail with zero clues!' : 'Mystery sail with full clues!')}</div>
+              </div>
+            </div>
+            <button type="button" class="btn-next-mode-action" id="btn-switch-to-other-sails" data-target-mode="${otherMode}">
+              <span>${isFr ? 'Jouer' : 'Play'}</span> &#x2794;
+            </button>
+          </div>
+        </div>
+      `;
+    } else if (typeof isSilhouetteSolvedToday === 'function' && !isSilhouetteSolvedToday()) {
+      const silhAny = typeof isSilhouetteAnySolvedToday === 'function' ? isSilhouetteAnySolvedToday() : false;
+      nextModeHtml = `
+        <div class="result-next-mode-card">
+          <div class="next-mode-badge">${silhAny ? (isFr ? 'DÉFI DISPONIBLE (1/2 FAIT)' : 'CHALLENGE AVAILABLE (1/2 DONE)') : (isFr ? 'DÉFI SUIVANT (2 EN 1)' : 'NEXT CHALLENGE (2 IN 1)')}</div>
+          <div class="next-mode-content">
+            <div class="next-mode-left">
+              <div class="next-mode-icon"><img src="images/icons/mode_silhouette.svg" class="next-mode-token" width="34" height="34" alt="" /></div>
+              <div class="next-mode-info">
+                <div class="next-mode-title">${isFr ? 'Mode Silhouette' : 'Silhouette Mode'} ${silhAny ? '• 1/2' : ''}</div>
+                <div class="next-mode-desc">${isFr ? 'Devinez le trésor pirate à partir de son ombre !' : 'Guess the pirate treasure from its shadow!'}</div>
+              </div>
+            </div>
+            <a href="silhouette.html" class="btn-next-mode-action" id="btn-next-mode-silh">
+              <span>${isFr ? 'Jouer' : 'Play'}</span> &#x2794;
+            </a>
+          </div>
+        </div>
+      `;
+    } else if (typeof isShantySolvedToday === 'function' && !isShantySolvedToday()) {
+      nextModeHtml = `
+        <div class="result-next-mode-card">
+          <div class="next-mode-badge">${isFr ? 'DÉFI SUIVANT (AUDIO)' : 'NEXT CHALLENGE (AUDIO)'}</div>
+          <div class="next-mode-content">
+            <div class="next-mode-left">
+              <div class="next-mode-icon"><img src="images/icons/mode_shanty.svg" class="next-mode-token" width="34" height="34" alt="" /></div>
+              <div class="next-mode-info">
+                <div class="next-mode-title">${isFr ? 'Mode Chant de Marin' : 'Shanty Mode'}</div>
+                <div class="next-mode-desc">${isFr ? 'Reconnaissez le chant pirate aux premières notes !' : 'Identify the pirate song from its opening notes!'}</div>
+              </div>
+            </div>
+            <a href="shanty.html" class="btn-next-mode-action" id="btn-next-mode-shanty">
+              <span>${isFr ? 'Jouer' : 'Play'}</span> &#x2794;
+            </a>
+          </div>
+        </div>
+      `;
+    } else if (typeof isClassicSolvedToday === 'function' && !isClassicSolvedToday()) {
+      nextModeHtml = `
+        <div class="result-next-mode-card">
+          <div class="next-mode-badge">${isFr ? 'DÉFI DISPONIBLE (1 RESTANT)' : 'CHALLENGE AVAILABLE (1 LEFT)'}</div>
+          <div class="next-mode-content">
+            <div class="next-mode-left">
+              <div class="next-mode-icon"><img src="images/icons/mode_classic.svg" class="next-mode-token" width="34" height="34" alt="" /></div>
+              <div class="next-mode-info">
+                <div class="next-mode-title">${isFr ? 'Mode Classique' : 'Classic Mode'}</div>
+                <div class="next-mode-desc">${isFr ? 'Devinez le personnage avec des indices.' : 'Guess the character with clues.'}</div>
+              </div>
+            </div>
+            <a href="classic.html" class="btn-next-mode-action" id="btn-next-mode-classic">
+              <span>${isFr ? 'Jouer' : 'Play'}</span> &#x2794;
+            </a>
+          </div>
+        </div>
+      `;
+    } else {
+      nextModeHtml = `
+        <div class="result-next-mode-card next-mode-locked">
+          <div class="next-mode-badge">${isFr ? 'TOUS LES DÉFIS RÉUSSIS (4/4)' : 'ALL CHALLENGES COMPLETE (4/4)'}</div>
+          <div class="next-mode-content">
+            <div class="next-mode-left">
+              <div class="next-mode-icon" style="font-size: 1.6rem; display: flex; align-items: center; justify-content: center;">🏆</div>
+              <div class="next-mode-info">
+                <div class="next-mode-title">${isFr ? 'Tous les défis du jour' : 'All daily challenges'}</div>
+                <div class="next-mode-desc">${isFr ? 'Félicitations pirate ! Reviens demain à minuit UTC.' : 'Well done pirate! Return tomorrow at midnight UTC.'}</div>
+              </div>
+            </div>
+            <span class="btn-next-mode-action btn-next-mode-disabled">
+              <span>${isFr ? 'Terminé' : 'Completed'}</span> ✓
+            </span>
+          </div>
+        </div>
+      `;
+    }
 
     elements.resultCard.innerHTML = `
-      <button class="result-close-corner" id="modal-corner-close" aria-label="Fermer la fenetre" title="Fermer">✕</button>
+      <button class="result-close-corner" id="modal-corner-close" aria-label="${isFr ? 'Fermer la fenêtre' : 'Close window'}" title="${isFr ? 'Fermer' : 'Close'}">&#x2715;</button>
 
       <div class="result-header">
         <div class="result-emoji" aria-hidden="true"><img src="images/icons/mode_sails.svg" width="48" height="48" alt="" style="vertical-align:middle;" /></div>
         <h2 class="result-title ${isWin ? 'win' : 'lose'}">${modalTitle}</h2>
-        <p class="rules-modal-sub">${modalSub}</p>
+        ${isWin ? `
+        <div class="result-solver-rank-badge" id="modal-rank-badge">
+          <span class="rank-badge-medal">${getRankMedal(myRank)}</span>
+          <div class="rank-badge-text">
+            ${isFr ? `Tu es le <strong class="rank-badge-ordinal">${typeof formatOrdinal === 'function' ? formatOrdinal(myRank) : myRank}</strong> pirate à avoir trouvé aujourd'hui !` : `You are the <strong class="rank-badge-ordinal">${typeof formatOrdinal === 'function' ? formatOrdinal(myRank) : myRank}</strong> pirate to find today's sail!`}
+          </div>
+        </div>
+        ` : ''}
       </div>
 
       <div class="result-answer" style="margin: 0.8rem 0;">
         <div class="result-char-showcase">
-          <div class="result-char-card" style="border-color: var(--sot-gold-main); background: radial-gradient(circle at 50% 30%, rgba(212, 175, 55, 0.2), #070e19);">
+          <div class="result-char-card" style="border-color: var(--sot-gold-main, #d4af37); background: radial-gradient(circle at 50% 30%, rgba(212, 175, 55, 0.2), #070e19);">
             <img src="${finalImg}" alt="${targetPrimaryName}" class="result-char-full-img" />
           </div>
           <div class="result-answer-details">
-            <div class="result-answer-label">${isFr ? `Voile du Jour • Mode ${state.mode === 'hard' ? 'Difficile' : 'Normal'}` : `Sail of the Day • ${state.mode === 'hard' ? 'Hard' : 'Normal'} Mode`}</div>
-            <div class="result-answer-name" style="color: var(--sot-gold-bright, #f4d06f); font-size: 1.2rem; font-weight: 700;">${targetPrimaryName}</div>
+            <div class="result-answer-label">${isFr ? `Voile du Jour • Mode ${state.mode === 'hard' ? 'Difficile' : 'Normal'} #${sotdleNum}` : `Sail of the Day • ${state.mode === 'hard' ? 'Hard' : 'Normal'} Mode #${sotdleNum}`}</div>
+            <div class="result-answer-name" style="color: var(--sot-gold-bright, #f4d06f); font-size: 1.2rem; font-weight: 700;">⛵ ${targetPrimaryName}</div>
             <div class="result-answer-sub">${targetSecondaryName ? targetSecondaryName + ' • ' : ''}<strong>${targetCategory}</strong></div>
             <div class="result-answer-sub" style="color: #fef08a; font-weight: 600;">${isFr ? 'Monnaie :' : 'Currency:'} ${targetCurrLocalized} • ${isFr ? 'Prix :' : 'Price:'} ${priceFormatted}</div>
             <div class="result-answer-sub" style="color: #cbd5e1; font-size: 0.8rem;">${isFr ? 'Sortie en' : 'Released in'} ${target.release_year || '2020'} • ${isFr ? 'Luminescente :' : 'Luminescent:'} ${lumVal}</div>
           </div>
         </div>
       </div>
+
+      <!-- Statistiques du Joueur -->
+      <div class="result-stats">
+        <div class="result-stat">
+          <div class="result-stat-val">${attempts}</div>
+          <div class="result-stat-label">${attempts > 1 ? (isFr ? 'Tentatives' : 'Attempts') : (isFr ? 'Tentative' : 'Attempt')}</div>
+        </div>
+        <div class="result-stat">
+          <div class="result-stat-val">${stats.currentStreak}</div>
+          <div class="result-stat-label">${isFr ? 'Série' : 'Streak'}</div>
+        </div>
+        <div class="result-stat">
+          <div class="result-stat-val">${stats.maxStreak || stats.currentStreak}</div>
+          <div class="result-stat-label">${isFr ? 'Record' : 'Best'}</div>
+        </div>
+        <div class="result-stat">
+          <div class="result-stat-val">${stats.played > 0 ? Math.round((stats.wins / stats.played) * 100) : (isWin ? 100 : 0)}%</div>
+          <div class="result-stat-label">${isFr ? 'Victoires' : 'Win Rate'}</div>
+        </div>
+      </div>
+
+      <!-- Enchainement séquentiel LoLdle -->
+      ${nextModeHtml}
+
+      <!-- Grille de résultat -->
+      <div class="result-share-grid" aria-label="${isFr ? 'Résultat à copier' : 'Result to copy'}">${shareGrid.trim()}</div>
 
       <!-- Compte à rebours minuit & communauté -->
       <div class="result-community-card">
@@ -1250,25 +1448,13 @@
         </div>
       </div>
 
-      <div class="result-next-mode-card" style="margin: 0.8rem 0;">
-        <div class="next-mode-badge">${isFr ? 'AUTRES DÉFIS DU JOUR' : 'OTHER DAILY CHALLENGES'}</div>
-        <div class="next-mode-content">
-          <div class="next-mode-left">
-            <div class="next-mode-icon"><img src="images/icons/mode_silhouette.svg" width="32" height="32" alt="" /></div>
-            <div class="next-mode-info">
-              <div class="next-mode-title">${isFr ? 'Mode Silhouette' : 'Silhouette Mode'}</div>
-              <div class="next-mode-desc">${isFr ? 'Devinez le trésor pirate à partir de son ombre !' : 'Guess the pirate treasure from its shadow!'}</div>
-            </div>
-          </div>
-          <a href="silhouette.html" class="btn-next-mode-action">
-            <span>${isFr ? 'Jouer' : 'Play'}</span> ➔
-          </a>
-        </div>
-      </div>
+      <!-- Carte Profil Pirate & Classement -->
+      ${typeof getResultPirateCardHtml === 'function' ? getResultPirateCardHtml(isFr, 'modal') : ''}
 
+      <!-- Actions de partage & fermeture -->
       <div class="result-actions">
         <button class="result-btn result-btn-share" id="btn-share-result">
-          ${isFr ? 'Copier le résultat' : 'Share result'}
+          📋 ${isFr ? 'Copier résultat' : 'Copy result'}
         </button>
         <button class="result-btn result-btn-retry" id="close-overlay-btn">
           ${isFr ? 'Continuer' : 'Continue'}
@@ -1280,10 +1466,17 @@
     elements.resultOverlay.setAttribute('aria-hidden', 'false');
     elements.resultOverlay.style.display = 'flex';
     updateCountdown();
+    if (typeof updateLoldleModesBar === 'function') updateLoldleModesBar();
+
+    // Initialiser la carte profil pirate & classement sur l'écran de fin
+    if (typeof setupResultPirateCard === 'function') {
+      setupResultPirateCard(stats, 'modal');
+    }
 
     const closeBtn = document.getElementById('modal-corner-close');
     const contBtn = document.getElementById('close-overlay-btn');
     const shareBtn = document.getElementById('btn-share-result');
+    const switchOtherBtn = document.getElementById('btn-switch-to-other-sails');
 
     const closeModal = () => {
       elements.resultOverlay.classList.remove('visible');
@@ -1291,11 +1484,20 @@
       elements.resultOverlay.style.display = 'none';
     };
 
-    if (closeBtn) closeBtn.addEventListener('click', closeModal);
-    if (contBtn) contBtn.addEventListener('click', closeModal);
+    if (closeBtn) closeBtn.onclick = closeModal;
+    if (contBtn) contBtn.onclick = closeModal;
+
+    if (switchOtherBtn) {
+      switchOtherBtn.onclick = () => {
+        const nextM = switchOtherBtn.getAttribute('data-target-mode');
+        closeModal();
+        if (nextM) switchMode(nextM);
+      };
+    }
+
     if (shareBtn) {
-      shareBtn.addEventListener('click', () => {
-        const textToCopy = `Sotdle ${isFr ? 'Voiles' : 'Sails'} #${getTodayString()} (${isWin ? attempts : 'X'}/5)\n\n${shareGrid}https://sotdle.com/sails.html`;
+      shareBtn.onclick = () => {
+        const textToCopy = `Sotdle ${isFr ? 'Voiles' : 'Sails'} #${todayStr} (${isWin ? attempts : 'X'}/5)\n\n${shareGrid.trim()}\nhttps://sotdle.com/sails.html`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(textToCopy).then(() => {
             showToast(isFr ? "Résultat copié dans le presse-papiers !" : "Result copied to clipboard!");
@@ -1303,9 +1505,14 @@
             showToast(isFr ? "Erreur lors de la copie." : "Error copying to clipboard.");
           });
         }
-      });
+      };
     }
+
+    elements.resultOverlay.onclick = (e) => {
+      if (e.target === elements.resultOverlay) closeModal();
+    };
   }
+  window.openResultModal = openResultModal;
 
   function switchMode(newMode) {
     if (state.mode === newMode) return;

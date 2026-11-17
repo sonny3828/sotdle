@@ -355,6 +355,17 @@ const TRANSLATIONS = {
     sails_next_in: "Prochaine voile dans :",
     shanty_next_in: "Prochaine shanty dans :",
     shanty_reopen_btn: "Revoir le résultat du jour",
+    shanty_rules_btn: "Comment Jouer ?",
+    shanty_rules_btn_title: "Comment jouer au Mode Shanty",
+    shanty_rules_title: "Comment Jouer — Mode Chant de Marin",
+    shanty_rules_sub: "Reconnaissez le chant pirate de Sea of Thieves en 5 essais maximum",
+    shanty_rules_step1_title: "Écoutez les Premières Notes",
+    shanty_rules_step1_desc: "Au départ, vous ne disposez que d'un court extrait d'une seconde pour identifier la mélodie pirate.",
+    shanty_rules_step2_title: "Débloquez Plus de Temps",
+    shanty_rules_step2_desc: "À chaque essai incorrect ou passé, la durée d'écoute augmente : 1s ➔ 3s ➔ 6s ➔ 10s ➔ 20s !",
+    shanty_rules_step3_title: "Proposez Votre Titre",
+    shanty_rules_step3_desc: "Recherchez le chant dans la liste déroulante et validez pour voir si vous avez l'oreille d'un vrai loup de mer !",
+    shanty_rules_gotit: "Compris, à l'abordage ! ➔",
 
     // Factions (Traductions Officielles)
     factions: {
@@ -794,6 +805,17 @@ const TRANSLATIONS = {
     sails_next_in: "Next sail in:",
     shanty_next_in: "Next shanty in:",
     shanty_reopen_btn: "View today's result",
+    shanty_rules_btn: "How to Play?",
+    shanty_rules_btn_title: "How to play Shanty Mode",
+    shanty_rules_title: "How to Play — Sea Shanty Mode",
+    shanty_rules_sub: "Identify the Sea of Thieves shanty in 5 attempts maximum",
+    shanty_rules_step1_title: "Listen to the Opening Notes",
+    shanty_rules_step1_desc: "At first, you only have a short 1-second clip to identify the pirate melody.",
+    shanty_rules_step2_title: "Unlock More Listening Time",
+    shanty_rules_step2_desc: "With each incorrect guess or skip, clip duration extends: 1s ➔ 3s ➔ 6s ➔ 10s ➔ 20s!",
+    shanty_rules_step3_title: "Submit Your Guess",
+    shanty_rules_step3_desc: "Search for the shanty in the dropdown list and submit to prove you have the ears of a true sea captain!",
+    shanty_rules_gotit: "Got it, anchors aweigh! ➔",
 
     // Factions (Official Game Terms)
     factions: {

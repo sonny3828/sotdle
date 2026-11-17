@@ -70,18 +70,20 @@
 
       <nav class="nav-links" id="nav-links" aria-label="Navigation principale">
         <a href="index.html" class="nav-link" id="nav-home" data-i18n="nav_home">Accueil</a>
-        <span class="nav-separator" aria-hidden="true">/</span>
+        <span class="nav-separator" aria-hidden="true">☠</span>
         <a href="index.html#leaderboard" class="nav-link" id="nav-board" data-i18n="nav_board">Classement</a>
       </nav>
 
       <div class="navbar-actions-group">
-        <!-- Bouton Selecteur de Langue -->
+        <!-- Bouton Sélecteur de Langue (FR 🇫🇷 / EN 🇬🇧) -->
         <button class="nav-lang-btn" id="nav-lang-btn" title="Changer de langue / Change language" aria-label="Langue">
+          <span class="lang-flag" id="lang-flag">🇫🇷</span>
           <span class="lang-code" id="lang-code">FR</span>
         </button>
 
         <!-- Badge Profil Pirate -->
         <button class="nav-auth-badge" id="nav-auth-badge" title="Mon Profil Pirate & Sauvegarde" data-i18n-title="nav_profile" aria-label="Mon Profil Pirate">
+          <span class="nav-auth-icon" id="nav-auth-icon">🏴‍☠️</span>
           <span class="nav-auth-text" id="nav-auth-text" data-i18n="nav_profile">Mon Profil</span>
         </button>
 
@@ -94,10 +96,10 @@
       <a href="index.html" class="mobile-nav-link" data-i18n="nav_home">Accueil</a>
       <a href="index.html#leaderboard" class="mobile-nav-link" data-i18n="nav_board">Classement</a>
       <button class="mobile-nav-lang-btn" id="mnav-lang-btn">
-        <span id="mnav-lang-text">English (EN)</span>
+        <span id="mnav-lang-flag">🇫🇷</span> <span id="mnav-lang-text">Passer en Anglais (EN)</span>
       </button>
       <button class="mobile-nav-link" id="mnav-auth-badge">
-        <span id="mnav-auth-text" data-i18n="nav_profile">Mon Profil Pirate</span>
+        🏴‍☠️ <span id="mnav-auth-text" data-i18n="nav_profile">Mon Profil Pirate</span>
       </button>
     </div>
   </header>
@@ -112,22 +114,22 @@
           <a href="classic.html" class="mode-pill-btn" id="mpill-classic" title="Mode Classique (Devinez le Pirate)" data-i18n-title="mode_classic_title">
             <span class="mode-pill-icon"><img src="images/icons/mode_classic.svg" class="mode-pill-img" alt="" /></span>
             <span class="mode-pill-title" data-i18n="modes_bar_classic">Classique</span>
-            <span class="mode-pill-check" id="mcheck-classic" style="display: none;">[OK]</span>
+            <span class="mode-pill-check" id="mcheck-classic" style="display: none;" title="Défi complété aujourd'hui">✓</span>
           </a>
           <a href="silhouette.html" class="mode-pill-btn" id="mpill-silhouette" title="Mode Silhouette (Devinez le Tresor)" data-i18n-title="mode_silhouette_title">
             <span class="mode-pill-icon"><img src="images/icons/mode_silhouette.svg" class="mode-pill-img" alt="" /></span>
             <span class="mode-pill-title" data-i18n="modes_bar_silhouette">Silhouette</span>
-            <span class="mode-pill-check" id="mcheck-silhouette" style="display: none;">[OK]</span>
+            <span class="mode-pill-check" id="mcheck-silhouette" style="display: none;" title="Défi complété aujourd'hui">✓</span>
           </a>
           <a href="sails.html" class="mode-pill-btn" id="mpill-sails" title="Mode Voiles (Devinez la Voile)" data-i18n-title="sails_title">
             <span class="mode-pill-icon"><img src="images/icons/mode_sails.svg" class="mode-pill-img" alt="" /></span>
             <span class="mode-pill-title" data-i18n="modes_bar_sails">Voiles</span>
-            <span class="mode-pill-check" id="mcheck-sails" style="display: none;">[OK]</span>
+            <span class="mode-pill-check" id="mcheck-sails" style="display: none;" title="Défi complété aujourd'hui">✓</span>
           </a>
           <a href="shanty.html" class="mode-pill-btn active" id="mpill-shanty" title="Mode Shanty (Devinez la Musique)" data-i18n-title="shanty_title">
             <span class="mode-pill-icon"><img src="images/icons/mode_shanty.svg" class="mode-pill-img" alt="" onerror="this.style.display='none'" /></span>
             <span class="mode-pill-title" data-i18n="modes_bar_shanty">Shanty</span>
-            <span class="mode-pill-check" id="mcheck-shanty" style="display: none;">[OK]</span>
+            <span class="mode-pill-check" id="mcheck-shanty" style="display: none;" title="Défi complété aujourd'hui">✓</span>
           </a>
         </div>
 
@@ -154,10 +156,14 @@
           <span id="date-display"></span>
         </div>
         <div class="meta-pill" id="daily-solvers" title="Pirates ayant deviné la Shanty aujourd'hui" data-i18n-title="shanty_solvers_title">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="live-pulse" aria-hidden="true"></span>
           <span id="solvers-count">0</span>
           <span class="meta-label" data-i18n="solvers_label">trouvés aujourd'hui</span>
         </div>
+        <button type="button" class="btn-rules-trigger" id="btn-open-rules" aria-haspopup="dialog" aria-expanded="false" title="Comment jouer au Mode Shanty" data-i18n-title="shanty_rules_btn_title">
+          <span class="rules-icon">📜</span>
+          <span class="rules-label" data-i18n="shanty_rules_btn">Comment Jouer ?</span>
+        </button>
       </div>
 
       <div class="game-intro-box" style="text-align: center; margin-top: 1rem;">
@@ -281,39 +287,10 @@
 
   </main>
 
-  <!-- Modale de Fin de Partie (Victoire / Defaite) -->
-  <div class="shanty-modal-overlay" id="shanty-modal-overlay" aria-hidden="true">
-    <div class="shanty-modal-card">
-      <img src="" alt="" class="shanty-modal-icon" id="shanty-modal-icon" />
-      <h2 class="shanty-modal-title" id="shanty-modal-title" data-i18n="shanty_win_modal_title">Triomphe Musical !</h2>
-      <p class="shanty-modal-sub" id="shanty-modal-sub">Vous avez reconnu la Shanty !</p>
-
-      <div class="shanty-modal-meta-box" id="shanty-modal-meta-box"></div>
-
-      <!-- Compte a rebours minuit & communaute (identique au mode silhouette) -->
-      <div class="result-community-card">
-        <div class="result-community-solvers">
-          <span class="live-pulse" aria-hidden="true"></span>
-          <span id="shanty-modal-solvers"><strong>0</strong> trouvés aujourd'hui</span>
-        </div>
-        <div class="result-reset-timer">
-          <span id="shanty-modal-reset-label">Reset dans :</span>
-          <span class="next-countdown-val countdown-glow result-reset-val">--:--:--</span>
-          <span id="shanty-modal-reset-tz" class="result-reset-tz">(Minuit UTC+2)</span>
-        </div>
-      </div>
-
-      <div class="shanty-modal-actions">
-        <button class="btn-shanty-modal-replay" id="btn-shanty-modal-replay" data-i18n="shanty_btn_replay">
-          Rejouer l'extrait complet (20s)
-        </button>
-        <button class="btn-shanty-share" id="btn-shanty-share" data-i18n="shanty_btn_share">
-          Partager le résultat
-        </button>
-        <button class="btn-shanty-close" id="btn-shanty-close" data-i18n="shanty_btn_close">
-          Fermer
-        </button>
-      </div>
+  <!-- ===================== WIN / RESULT OVERLAY ===================== -->
+  <div class="result-overlay" id="shanty-modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div class="result-card" id="shanty-result-card">
+      <!-- Rempli dynamiquement par js/shanty.js -->
     </div>
   </div>
 
@@ -323,7 +300,7 @@
       <button class="result-close-corner" id="profile-corner-close" aria-label="Fermer la fenêtre" title="Fermer">✕</button>
 
       <div class="result-header">
-        <div class="result-emoji" aria-hidden="true"></div>
+        <div class="result-emoji" aria-hidden="true">🏴‍☠️</div>
         <h2 class="result-title win" id="profile-title" data-i18n="profile_title">Mon Profil Pirate</h2>
       </div>
 
@@ -342,7 +319,7 @@
         <!-- ÉTAT 2 : INVITÉ AVEC SAISIE DU PSEUDO -->
         <div id="profile-guest-section">
           <div class="pirate-card-header">
-            <span class="pirate-card-icon"></span>
+            <span class="pirate-card-icon">⚓</span>
             <div class="pirate-card-title-group">
               <div class="pirate-card-title" data-i18n="profile_name_label">Nom de Pirate (Classement)</div>
               <div class="pirate-card-sub" id="profile-modal-status" data-i18n="profile_status_default">Ce nom sera affiché publiquement au Panthéon des pirates.</div>
@@ -381,10 +358,10 @@
         <!-- ONGLETS STATISTIQUES / HISTORIQUE -->
         <div class="profile-tabs-nav" role="tablist">
           <button type="button" class="profile-tab-btn active" id="ptab-btn-stats" role="tab" aria-selected="true" data-tab="stats">
-            <span data-i18n="tab_stats">Statistiques</span>
+            📊 <span data-i18n="tab_stats">Statistiques</span>
           </button>
           <button type="button" class="profile-tab-btn" id="ptab-btn-history" role="tab" aria-selected="false" data-tab="history">
-            <span data-i18n="tab_history">Journal de Bord</span> <span class="profile-tab-count" id="profile-history-count">0</span>
+            📜 <span data-i18n="tab_history">Journal de Bord</span> <span class="profile-tab-count" id="profile-history-count">0</span>
           </button>
         </div>
 
@@ -393,7 +370,7 @@
           <!-- Total Cumulé Flotte -->
           <div class="profile-fleet-summary" id="profile-fleet-summary">
             <div class="fleet-summary-header">
-              <span data-i18n="total_fleet">Total Flotte (Tous Modes)</span>
+              <span>⚓</span> <span data-i18n="total_fleet">Total Flotte (Tous Modes)</span>
             </div>
             <div class="fleet-summary-grid">
               <div class="fleet-stat-cell">
@@ -479,6 +456,49 @@
     </div>
   </div>
 
+  <!-- ===================== MODAL REGLES DU MODE SHANTY ===================== -->
+  <div class="result-overlay" id="rules-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="result-card rules-modal-card" id="rules-modal-card">
+      <button class="result-close-corner" id="rules-corner-close" aria-label="Fermer la fenêtre" title="Fermer">✕</button>
+
+      <div class="result-header">
+        <div class="result-emoji" aria-hidden="true"><img src="images/icons/mode_shanty.svg" width="48" height="48" alt="" style="vertical-align:middle;" /></div>
+        <h2 class="result-title win" id="rules-title" data-i18n="shanty_rules_title">Comment Jouer — Mode Chant de Marin</h2>
+        <p class="rules-modal-sub" data-i18n="shanty_rules_sub">Reconnaissez le chant pirate de Sea of Thieves en 5 essais maximum</p>
+      </div>
+
+      <div class="rules-modal-body">
+        <div class="rules-step-item">
+          <div class="rules-step-badge">1</div>
+          <div class="rules-step-content">
+            <div class="rules-step-title" data-i18n="shanty_rules_step1_title">Écoutez les Premières Notes</div>
+            <div class="rules-step-desc" data-i18n="shanty_rules_step1_desc">Au départ, vous ne disposez que d'un court extrait d'une seconde pour identifier la mélodie pirate.</div>
+          </div>
+        </div>
+
+        <div class="rules-step-item">
+          <div class="rules-step-badge">2</div>
+          <div class="rules-step-content">
+            <div class="rules-step-title" data-i18n="shanty_rules_step2_title">Débloquez Plus de Temps</div>
+            <div class="rules-step-desc" data-i18n="shanty_rules_step2_desc">À chaque essai incorrect ou passé, la durée d'écoute augmente : 1s ➔ 3s ➔ 6s ➔ 10s ➔ 20s !</div>
+          </div>
+        </div>
+
+        <div class="rules-step-item">
+          <div class="rules-step-badge">3</div>
+          <div class="rules-step-content">
+            <div class="rules-step-title" data-i18n="shanty_rules_step3_title">Proposez Votre Titre</div>
+            <div class="rules-step-desc" data-i18n="shanty_rules_step3_desc">Recherchez le chant dans la liste déroulante et validez pour voir si vous avez l'oreille d'un vrai loup de mer !</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rules-modal-footer">
+        <button type="button" class="btn-rules-gotit" id="rules-btn-gotit" data-i18n="shanty_rules_gotit">Compris, à l'abordage ! ➔</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================== FOOTER ===================== -->
   <footer class="footer" id="footer">
     <div class="footer-rope" aria-hidden="true"></div>
@@ -509,7 +529,8 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <p class="footer-copy">© 2026 Sotdle - Fan Project. Sea of Thieves est une marque deposee de Rare Ltd.</p>
+      <p class="footer-copy">© 2026 Sotdle — Fan Project. Sea of Thieves est une marque déposée de Rare Ltd.</p>
+      <div class="footer-skull" aria-hidden="true">☠</div>
     </div>
   </footer>
 
