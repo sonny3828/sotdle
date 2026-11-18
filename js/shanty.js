@@ -604,6 +604,10 @@
     AudioFX.init();
     if (state.gameOver) return;
 
+    if (typeof window.recordGameStarted === 'function') {
+      window.recordGameStarted('shanty');
+    }
+
     let guessVal = '';
     if (state.selectedShanty) {
       guessVal = state.selectedShanty.name;
@@ -683,6 +687,9 @@
       updateUI();
       saveLocalGameState();
       notifySupabaseSolver();
+      if (typeof window.recordGameFinished === 'function') {
+        window.recordGameFinished('shanty', true);
+      }
       if (typeof recordUserGameWin === 'function') {
         recordUserGameWin('shanty');
       }
@@ -719,6 +726,9 @@
         renderAttemptsSlots();
         updateUI();
         saveLocalGameState();
+        if (typeof window.recordGameFinished === 'function') {
+          window.recordGameFinished('shanty', false);
+        }
 
         setTimeout(() => {
           showResultModal();
@@ -730,6 +740,10 @@
   function skipAttempt() {
     AudioFX.init();
     if (state.gameOver) return;
+
+    if (typeof window.recordGameStarted === 'function') {
+      window.recordGameStarted('shanty');
+    }
 
     if (DOM.skipBtn) DOM.skipBtn.disabled = true;
 
@@ -1018,8 +1032,13 @@
     const sotdleNum = typeof getSotdleNumber === 'function' ? getSotdleNumber(0) : 1;
     const rankKey = `sotdle_shanty_rank_${todayStr}`;
     const solversKey = `sotdle_shanty_solvers_${todayStr}`;
-    const localCount = parseInt(localStorage.getItem(solversKey) || '0', 10);
-    const countVal = localCount > 0 ? localCount : (state.won ? 1 : 0);
+    let countVal = 0;
+    if (typeof window.getModeSolversCount === 'function') {
+      countVal = window.getModeSolversCount('shanty');
+    } else {
+      const localCount = parseInt(localStorage.getItem(solversKey) || '0', 10);
+      countVal = localCount > 0 ? localCount : (state.won ? 1 : 0);
+    }
     let myRank = parseInt(localStorage.getItem(rankKey) || '0', 10);
     if (!myRank && state.won) {
       myRank = countVal || 1;
@@ -1200,7 +1219,7 @@
       <div class="result-community-card">
         <div class="result-community-solvers">
           <span class="live-pulse" aria-hidden="true"></span>
-          <span><strong>${countVal.toLocaleString(fr ? 'fr-FR' : 'en-US')}</strong> ${fr ? 'pirates ont trouvé' : 'pirates found it'}</span>
+          <span><strong id="modal-solvers-count">${countVal.toLocaleString(fr ? 'fr-FR' : 'en-US')}</strong> ${fr ? 'pirates ont trouvé' : 'pirates found it'}</span>
         </div>
         <div class="result-reset-timer">
           <span>${fr ? 'Reset dans :' : 'Reset in:'}</span>
@@ -1215,10 +1234,10 @@
       <!-- Actions : Rejouer 20s, Copier résultat, Continuer -->
       <div class="result-actions" style="flex-wrap: wrap; gap: 0.6rem;">
         <button class="result-btn" id="btn-modal-replay-audio" style="background: linear-gradient(135deg, #1b384f, #102434); border-color: var(--sot-gold-dim, #8b733e); flex: 1 1 100%; justify-content: center;">
-          ▶️ ${fr ? "Rejouer l'extrait complet (20s)" : 'Replay full clip (20s)'}
+          ${fr ? "Rejouer l'extrait complet (20s)" : 'Replay full clip (20s)'}
         </button>
         <button class="result-btn result-btn-share" id="btn-modal-share" style="flex: 1 1 auto; justify-content: center;">
-          📋 ${fr ? 'Copier résultat' : 'Copy result'}
+          ${fr ? 'Copier résultat' : 'Copy result'}
         </button>
         <button class="result-btn result-btn-retry" id="close-overlay-btn" style="flex: 1 1 auto; justify-content: center;">
           ${fr ? 'Continuer' : 'Continue'}
@@ -1309,39 +1328,17 @@
   async function notifySupabaseSolver() {
     try {
       const today = getTodayString();
-      const key = `shanty_daily_${today}`;
-      const sentKey = `sotdle_shanty_sent_${today}`;
       const rankKey = `sotdle_shanty_rank_${today}`;
+      if (typeof window.recordModeSolverWin === 'function') {
+        window.recordModeSolverWin('shanty');
+      }
       let myRank = parseInt(localStorage.getItem(rankKey) || '0', 10);
       if (!myRank) {
-        const localCount = parseInt(localStorage.getItem(`sotdle_shanty_solvers_${today}`) || '0', 10);
-        myRank = Math.max(localCount + 1, 1);
+        let count = (typeof window.getModeSolversCount === 'function') ? window.getModeSolversCount('shanty') : 1;
+        myRank = count || 1;
         try {
           localStorage.setItem(rankKey, String(myRank));
-          localStorage.setItem(`sotdle_shanty_solvers_${today}`, String(myRank));
         } catch (e) {}
-      }
-
-      if (localStorage.getItem(sentKey) === 'true') {
-        return myRank;
-      }
-      try {
-        localStorage.setItem(sentKey, 'true');
-      } catch (e) {}
-
-      const incFn = (typeof incrementSupabaseDailySolver === 'function')
-        ? incrementSupabaseDailySolver
-        : ((typeof incrementSupabaseDailySolvers === 'function') ? incrementSupabaseDailySolvers : null);
-
-      if (incFn) {
-        const sbNew = await incFn(key);
-        if (typeof sbNew === 'number') {
-          myRank = sbNew;
-          try {
-            localStorage.setItem(rankKey, String(myRank));
-            localStorage.setItem(`sotdle_shanty_solvers_${today}`, String(sbNew));
-          } catch (e) {}
-        }
       }
       return myRank;
     } catch (e) {}
@@ -1429,7 +1426,12 @@
 
     if (DOM.solversCount) {
       const today = getTodayString();
-      const localCount = parseInt(localStorage.getItem(`sotdle_shanty_solvers_${today}`) || '0', 10);
+      let localCount = 0;
+      if (typeof window.getModeSolversCount === 'function') {
+        localCount = window.getModeSolversCount('shanty');
+      } else {
+        localCount = parseInt(localStorage.getItem(`sotdle_solvers_shanty_${today}`) || '0', 10);
+      }
       DOM.solversCount.textContent = (localCount > 0 ? localCount : (state.won ? 1 : 0)).toLocaleString(isFr ? 'fr-FR' : 'en-US');
     }
   }
@@ -1454,6 +1456,13 @@
       state.guesses = saved.guesses || [];
       state.gameOver = Boolean(saved.gameOver);
       state.won = Boolean(saved.won);
+
+      if (state.guesses && state.guesses.length > 0 && typeof window.recordGameStarted === 'function') {
+        window.recordGameStarted('shanty');
+      }
+      if (state.gameOver && typeof window.recordGameFinished === 'function') {
+        window.recordGameFinished('shanty', state.won);
+      }
     } else {
       state.currentAttempt = 1;
       state.unlockedTry = 1;

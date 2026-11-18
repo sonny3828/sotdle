@@ -1795,10 +1795,12 @@ if (typeof window !== 'undefined') {
 function isClassicSolvedToday() {
   try {
     const today = getTodayString();
+    if (localStorage.getItem(`sotdle_finished_classic_${today}`) === 'true') return true;
+    if (localStorage.getItem(`sotdle_won_${today}`) === 'true') return true;
     const raw = localStorage.getItem('sotdle_classic');
     if (raw) {
       const data = JSON.parse(raw);
-      return Boolean(data && data.won && (data.date === today));
+      return Boolean(data && (data.won || data.gameOver) && (data.date === today || !data.date));
     }
   } catch (e) {}
   return false;
@@ -1807,15 +1809,17 @@ function isClassicSolvedToday() {
 function isSilhouetteNormalSolvedToday() {
   try {
     const today = getTodayString();
+    if (localStorage.getItem(`sotdle_finished_silhouette_normal_${today}`) === 'true') return true;
+    if (localStorage.getItem(`sotdle_won_silhouette_normal_${today}`) === 'true') return true;
     const rawNormal = localStorage.getItem(`sotdle_silhouette_normal_${today}`);
     if (rawNormal) {
       const data = JSON.parse(rawNormal);
-      if (data && data.won) return true;
+      if (data && (data.won || data.gameOver)) return true;
     }
     const rawLegacy = localStorage.getItem(`sotdle_silhouette_game_${today}`);
     if (rawLegacy) {
       const data = JSON.parse(rawLegacy);
-      if (data && data.won && (data.difficulty === 'easy' || data.difficulty === 'normal' || !data.difficulty)) return true;
+      if (data && (data.won || data.gameOver) && (data.difficulty === 'easy' || data.difficulty === 'normal' || !data.difficulty)) return true;
     }
   } catch (e) {}
   return false;
@@ -1824,22 +1828,24 @@ function isSilhouetteNormalSolvedToday() {
 function isSilhouetteHardSolvedToday() {
   try {
     const today = getTodayString();
+    if (localStorage.getItem(`sotdle_finished_silhouette_hard_${today}`) === 'true') return true;
+    if (localStorage.getItem(`sotdle_won_silhouette_hard_${today}`) === 'true') return true;
     const rawHard = localStorage.getItem(`sotdle_silhouette_hard_${today}`);
     if (rawHard) {
       const data = JSON.parse(rawHard);
-      if (data && data.won) return true;
+      if (data && (data.won || data.gameOver)) return true;
     }
     const rawLegacy = localStorage.getItem(`sotdle_silhouette_game_${today}`);
     if (rawLegacy) {
       const data = JSON.parse(rawLegacy);
-      if (data && data.won && data.difficulty === 'hard') return true;
+      if (data && (data.won || data.gameOver) && data.difficulty === 'hard') return true;
     }
   } catch (e) {}
   return false;
 }
 
 function isSilhouetteSolvedToday() {
-  // Les deux modes (Normal et Difficile) doivent être réussis pour considérer Silhouette complété à 100%
+  // Les deux modes (Normal et Difficile) doivent etre termines pour considerer Silhouette complete a 100%
   return isSilhouetteNormalSolvedToday() && isSilhouetteHardSolvedToday();
 }
 
@@ -1850,10 +1856,17 @@ function isSilhouetteAnySolvedToday() {
 function isSailsNormalSolvedToday() {
   try {
     const today = getTodayString();
+    if (localStorage.getItem(`sotdle_finished_sails_normal_${today}`) === 'true') return true;
+    if (localStorage.getItem(`sotdle_won_sails_normal_${today}`) === 'true') return true;
     const rawNormal = localStorage.getItem(`sotdle_sails_game_normal_${today}`);
     if (rawNormal) {
       const data = JSON.parse(rawNormal);
-      if (data && data.won) return true;
+      if (data && (data.won || data.gameOver)) return true;
+    }
+    const rawLegacy = localStorage.getItem(`sotdle_sails_game_${today}`);
+    if (rawLegacy) {
+      const data = JSON.parse(rawLegacy);
+      if (data && (data.won || data.gameOver)) return true;
     }
   } catch (e) {}
   return false;
@@ -1862,17 +1875,19 @@ function isSailsNormalSolvedToday() {
 function isSailsHardSolvedToday() {
   try {
     const today = getTodayString();
+    if (localStorage.getItem(`sotdle_finished_sails_hard_${today}`) === 'true') return true;
+    if (localStorage.getItem(`sotdle_won_sails_hard_${today}`) === 'true') return true;
     const rawHard = localStorage.getItem(`sotdle_sails_game_hard_${today}`);
     if (rawHard) {
       const data = JSON.parse(rawHard);
-      if (data && data.won) return true;
+      if (data && (data.won || data.gameOver)) return true;
     }
   } catch (e) {}
   return false;
 }
 
 function isSailsSolvedToday() {
-  // Les deux modes (Normal et Difficile) doivent être réussis pour considérer Voiles complété à 100%
+  // Les deux modes (Normal et Difficile) doivent etre termines pour considerer Voiles complete a 100%
   return isSailsNormalSolvedToday() && isSailsHardSolvedToday();
 }
 
@@ -1883,10 +1898,12 @@ function isSailsAnySolvedToday() {
 function isShantySolvedToday() {
   try {
     const today = getTodayString();
+    if (localStorage.getItem(`sotdle_finished_shanty_${today}`) === 'true') return true;
+    if (localStorage.getItem(`sotdle_won_shanty_${today}`) === 'true') return true;
     const raw = localStorage.getItem(`sotdle_shanty_game_${today}`);
     if (raw) {
       const data = JSON.parse(raw);
-      if (data && (data.won || data.gameOver)) return Boolean(data.won);
+      if (data && (data.won || data.gameOver)) return true;
     }
   } catch (e) {}
   return false;

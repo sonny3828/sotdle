@@ -150,8 +150,12 @@
   function loadLocalState() {
     try {
       const raw = localStorage.getItem(getStorageKey(state.mode));
-      if (!raw) return null;
-      return JSON.parse(raw);
+      if (raw) return JSON.parse(raw);
+      if (state.mode === 'normal') {
+        const legacy = localStorage.getItem(`${STORAGE_PREFIX}${getTodayString()}`);
+        if (legacy) return JSON.parse(legacy);
+      }
+      return null;
     } catch (e) {
       return null;
     }
@@ -193,23 +197,33 @@
     const checkNormal = document.getElementById('check-diff-normal');
     const checkHard = document.getElementById('check-diff-hard');
 
-    let normalWon = false;
-    let hardWon = false;
+    let normalDone = false;
+    let hardDone = false;
     try {
       const rawN = localStorage.getItem(`${STORAGE_PREFIX}normal_${today}`);
       if (rawN) {
         const d = JSON.parse(rawN);
-        if (d && d.won) normalWon = true;
+        if (d && (d.won || d.gameOver)) normalDone = true;
       }
+      const rawLeg = localStorage.getItem(`${STORAGE_PREFIX}${today}`);
+      if (rawLeg) {
+        const d = JSON.parse(rawLeg);
+        if (d && (d.won || d.gameOver)) normalDone = true;
+      }
+      if (localStorage.getItem(`sotdle_finished_sails_normal_${today}`) === 'true') normalDone = true;
+      if (localStorage.getItem(`sotdle_won_sails_normal_${today}`) === 'true') normalDone = true;
+
       const rawH = localStorage.getItem(`${STORAGE_PREFIX}hard_${today}`);
       if (rawH) {
         const d = JSON.parse(rawH);
-        if (d && d.won) hardWon = true;
+        if (d && (d.won || d.gameOver)) hardDone = true;
       }
+      if (localStorage.getItem(`sotdle_finished_sails_hard_${today}`) === 'true') hardDone = true;
+      if (localStorage.getItem(`sotdle_won_sails_hard_${today}`) === 'true') hardDone = true;
     } catch (e) {}
 
-    if (checkNormal) checkNormal.style.display = normalWon ? 'inline-flex' : 'none';
-    if (checkHard) checkHard.style.display = hardWon ? 'inline-flex' : 'none';
+    if (checkNormal) checkNormal.style.display = normalDone ? 'inline-flex' : 'none';
+    if (checkHard) checkHard.style.display = hardDone ? 'inline-flex' : 'none';
   }
 
   function updateSolversUI(count, myRank) {
@@ -233,18 +247,12 @@
 
   async function refreshDailySolvers() {
     const today = getTodayString();
-    let count = null;
-    const key = `sails_${state.mode}_${today}`;
+    let count = 0;
 
-    if (typeof fetchSupabaseDailySolvers === 'function') {
-      try {
-        const sbCount = await fetchSupabaseDailySolvers(key);
-        if (typeof sbCount === 'number') count = sbCount;
-      } catch (e) {}
-    }
-
-    if (count === null) {
-      count = parseInt(localStorage.getItem(`sotdle_sails_${state.mode}_solvers_${today}`) || '0', 10);
+    if (typeof window.getModeSolversCount === 'function') {
+      count = window.getModeSolversCount('sails');
+    } else {
+      count = parseInt(localStorage.getItem(`sotdle_solvers_sails_${today}`) || '0', 10);
     }
 
     if (state.won) {
@@ -252,10 +260,6 @@
     }
 
     dailySolversCount = count || 0;
-    try {
-      localStorage.setItem(`sotdle_sails_${state.mode}_solvers_${today}`, String(dailySolversCount));
-    } catch (e) {}
-
     const rankKey = `sotdle_sails_${state.mode}_rank_${today}`;
     const myRank = parseInt(localStorage.getItem(rankKey) || '0', 10);
     updateSolversUI(dailySolversCount, myRank);
@@ -263,43 +267,22 @@
 
   async function recordRealDailySailWin() {
     const today = getTodayString();
-    const key = `sails_${state.mode}_${today}`;
-    const sentKey = `sotdle_sails_${state.mode}_sent_${today}`;
     const rankKey = `sotdle_sails_${state.mode}_rank_${today}`;
+
+    if (typeof window.recordModeSolverWin === 'function') {
+      dailySolversCount = window.recordModeSolverWin('sails', state.mode);
+    } else {
+      dailySolversCount = Math.max(dailySolversCount + 1, 1);
+    }
 
     let myRank = parseInt(localStorage.getItem(rankKey) || '0', 10);
     if (!myRank) {
-      dailySolversCount = Math.max(dailySolversCount + 1, 1);
       myRank = dailySolversCount;
       try {
         localStorage.setItem(rankKey, String(myRank));
       } catch (e) {}
     }
     updateSolversUI(dailySolversCount, myRank);
-
-    if (localStorage.getItem(sentKey) === 'true') {
-      return myRank;
-    }
-    try {
-      localStorage.setItem(sentKey, 'true');
-    } catch (e) {}
-
-    if (typeof incrementSupabaseDailySolver === 'function') {
-      try {
-        const sbNew = await incrementSupabaseDailySolver(key);
-        if (typeof sbNew === 'number') {
-          dailySolversCount = Math.max(dailySolversCount, sbNew);
-          myRank = sbNew;
-          try {
-            localStorage.setItem(rankKey, String(myRank));
-            localStorage.setItem(`sotdle_sails_${state.mode}_solvers_${today}`, String(dailySolversCount));
-          } catch (e) {}
-          updateSolversUI(dailySolversCount, myRank);
-          return myRank;
-        }
-      } catch (e) {}
-    }
-
     return myRank;
   }
 
@@ -519,10 +502,14 @@
     updateSailImage(state.unlockedBlurLevel);
     renderAllGuesses(false);
 
+    if (state.guesses && state.guesses.length > 0 && typeof window.recordGameStarted === 'function') {
+      window.recordGameStarted('sails', state.mode);
+    }
+
     if (state.gameOver) {
       displayGameOverBanner();
-      if (state.won) {
-        recordRealDailySailWin();
+      if (typeof window.recordGameFinished === 'function') {
+        window.recordGameFinished('sails', state.won, state.mode);
       }
     }
 
@@ -545,6 +532,10 @@
     if (already) {
       showToast("Cette voile a deja ete proposee lors de cette partie.");
       return;
+    }
+
+    if (typeof window.recordGameStarted === 'function') {
+      window.recordGameStarted('sails', state.mode);
     }
 
     state.attempts += 1;
@@ -588,6 +579,9 @@
 
     if (state.gameOver) {
       displayGameOverBanner();
+      if (typeof window.recordGameFinished === 'function') {
+        window.recordGameFinished('sails', state.won, state.mode);
+      }
       if (state.won) {
         recordRealDailySailWin();
         if (typeof recordUserGameWin === 'function') {
@@ -1439,7 +1433,7 @@
       <div class="result-community-card">
         <div class="result-community-solvers">
           <span class="live-pulse" aria-hidden="true"></span>
-          <span><strong>${dailySolversCount.toLocaleString(isFr ? 'fr-FR' : 'en-US')}</strong> ${isFr ? 'pirates ont trouvé' : 'pirates found it'}</span>
+          <span><strong id="modal-solvers-count">${dailySolversCount.toLocaleString(isFr ? 'fr-FR' : 'en-US')}</strong> ${isFr ? 'pirates ont trouvé' : 'pirates found it'}</span>
         </div>
         <div class="result-reset-timer">
           <span>${isFr ? 'Reset dans :' : 'Reset in:'}</span>
@@ -1454,7 +1448,7 @@
       <!-- Actions de partage & fermeture -->
       <div class="result-actions">
         <button class="result-btn result-btn-share" id="btn-share-result">
-          📋 ${isFr ? 'Copier résultat' : 'Copy result'}
+          ${isFr ? 'Copier résultat' : 'Copy result'}
         </button>
         <button class="result-btn result-btn-retry" id="close-overlay-btn">
           ${isFr ? 'Continuer' : 'Continue'}

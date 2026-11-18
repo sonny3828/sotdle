@@ -232,13 +232,33 @@ function initDifficultyTabs() {
 }
 
 function updateDifficultyTabsBadges() {
+  const today = getTodayString();
   const checkNormal = document.getElementById('check-diff-normal');
   const checkHard = document.getElementById('check-diff-hard');
+
+  let normalDone = Boolean(modeStates.normal && (modeStates.normal.won || modeStates.normal.gameOver));
+  let hardDone = Boolean(modeStates.hard && (modeStates.hard.won || modeStates.hard.gameOver));
+
+  if (!normalDone) {
+    if (localStorage.getItem(`sotdle_finished_silhouette_normal_${today}`) === 'true') normalDone = true;
+    if (localStorage.getItem(`sotdle_won_silhouette_normal_${today}`) === 'true') normalDone = true;
+    const rawN = Storage.getJSON(`sotdle_silhouette_normal_${today}`);
+    if (rawN && (rawN.won || rawN.gameOver)) normalDone = true;
+    const rawLeg = Storage.getJSON(`${SILHOUETTE_STORAGE_PREFIX}${today}`);
+    if (rawLeg && (rawLeg.won || rawLeg.gameOver)) normalDone = true;
+  }
+  if (!hardDone) {
+    if (localStorage.getItem(`sotdle_finished_silhouette_hard_${today}`) === 'true') hardDone = true;
+    if (localStorage.getItem(`sotdle_won_silhouette_hard_${today}`) === 'true') hardDone = true;
+    const rawH = Storage.getJSON(`sotdle_silhouette_hard_${today}`);
+    if (rawH && (rawH.won || rawH.gameOver)) hardDone = true;
+  }
+
   if (checkNormal) {
-    checkNormal.style.display = modeStates.normal.won ? 'inline-flex' : 'none';
+    checkNormal.style.display = normalDone ? 'inline-flex' : 'none';
   }
   if (checkHard) {
-    checkHard.style.display = modeStates.hard.won ? 'inline-flex' : 'none';
+    checkHard.style.display = hardDone ? 'inline-flex' : 'none';
   }
   if (typeof updateLoldleModesBar === 'function') {
     updateLoldleModesBar();
@@ -428,10 +448,14 @@ function initGame() {
   updateDifficultyTabsBadges();
 
   // Si déjà résolu, afficher la bannière et réinitialiser les boutons
+  if (gameState.guesses && gameState.guesses.length > 0 && typeof window.recordGameStarted === 'function') {
+    window.recordGameStarted('silhouette', currentDifficulty);
+  }
+
   if (gameState.gameOver) {
     applyGameOverUI();
-    if (gameState.won) {
-      recordRealDailyLootWin();
+    if (typeof window.recordGameFinished === 'function') {
+      window.recordGameFinished('silhouette', Boolean(gameState.won), currentDifficulty);
     }
   } else {
     enableGameInputUI();
@@ -1215,6 +1239,10 @@ function handleGuess() {
     comparison: comparison
   });
 
+  if (typeof window.recordGameStarted === 'function') {
+    window.recordGameStarted('silhouette', currentDifficulty);
+  }
+
   // Comptabiliser la partie jouée au niveau mondial (une seule fois par partie)
   if (!gameState.gameCounted && typeof incrementSupabaseGamesPlayed === 'function') {
     gameState.gameCounted = true;
@@ -1239,6 +1267,9 @@ function handleGuess() {
   if (isWin) {
     gameState.gameOver = true;
     gameState.won = true;
+    if (typeof window.recordGameFinished === 'function') {
+      window.recordGameFinished('silhouette', true, currentDifficulty);
+    }
     updateStatsOnWin();
     recordRealDailyLootWin();
     if (typeof recordUserGameWin === 'function') {
@@ -1608,17 +1639,12 @@ async function syncSupabaseScore(stats) {
 
 async function refreshDailySolvers() {
   const today = getTodayString();
-  let count = null;
+  let count = 0;
 
-  if (typeof fetchSupabaseDailySolvers === 'function') {
-    try {
-      const sbCount = await fetchSupabaseDailySolvers(`silhouette_${currentDifficulty}_${today}`);
-      if (typeof sbCount === 'number') count = sbCount;
-    } catch (e) {}
-  }
-
-  if (count === null) {
-    count = parseInt(Storage.get(`sotdle_silhouette_${currentDifficulty}_solvers_${today}`) || '0', 10);
+  if (typeof window.getModeSolversCount === 'function') {
+    count = window.getModeSolversCount('silhouette');
+  } else {
+    count = parseInt(Storage.get(`sotdle_solvers_silhouette_${today}`) || '0', 10);
   }
 
   if (gameState.won) {
@@ -1626,51 +1652,39 @@ async function refreshDailySolvers() {
   }
 
   dailySolversCount = count || 0;
-  Storage.set(`sotdle_silhouette_${currentDifficulty}_solvers_${today}`, String(dailySolversCount));
   updateSolversUI(dailySolversCount, gameState.solverRank);
 }
 
 async function recordRealDailyLootWin() {
   const today = getTodayString();
-  const sentKey = `sotdle_silhouette_${currentDifficulty}_sent_${today}`;
   const rankKey = `sotdle_silhouette_${currentDifficulty}_rank_${today}`;
+
+  if (typeof window.recordModeSolverWin === 'function') {
+    dailySolversCount = window.recordModeSolverWin('silhouette', currentDifficulty);
+  } else {
+    dailySolversCount = Math.max(dailySolversCount + 1, 1);
+  }
 
   let myRank = parseInt(Storage.get(rankKey) || '0', 10);
   if (!myRank) {
-    dailySolversCount = Math.max(dailySolversCount + 1, 1);
     myRank = dailySolversCount;
     Storage.set(rankKey, String(myRank));
   }
   gameState.solverRank = myRank;
   updateSolversUI(dailySolversCount, myRank);
-
-  if (Storage.get(sentKey) === 'true') {
-    return myRank;
-  }
-  Storage.set(sentKey, 'true');
-
-  if (typeof incrementSupabaseDailySolver === 'function') {
-    try {
-      const sbNew = await incrementSupabaseDailySolver(`silhouette_${currentDifficulty}_${today}`);
-      if (typeof sbNew === 'number') {
-        dailySolversCount = Math.max(dailySolversCount, sbNew);
-        myRank = sbNew;
-        gameState.solverRank = myRank;
-        Storage.set(rankKey, String(myRank));
-        updateSolversUI(dailySolversCount, myRank);
-        return myRank;
-      }
-    } catch (e) {}
-  }
-
   return myRank;
 }
 
 function updateSolversUI(count, myRank) {
   const isFr = typeof getLanguage === 'function' ? getLanguage() === 'fr' : true;
+  const formatted = (count > 0 ? count : 0).toLocaleString(isFr ? 'fr-FR' : 'en-US');
   const solversCountEl = document.getElementById('solvers-count');
   if (solversCountEl) {
-    solversCountEl.textContent = count > 0 ? count.toLocaleString(isFr ? 'fr-FR' : 'en-US') : '0';
+    solversCountEl.textContent = formatted;
+  }
+  const modalCountEl = document.getElementById('modal-solvers-count');
+  if (modalCountEl) {
+    modalCountEl.textContent = formatted;
   }
 
   const rankBannerEl = document.getElementById('solved-banner-rank');

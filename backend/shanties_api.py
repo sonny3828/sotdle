@@ -296,6 +296,27 @@ def submit_shanty_guess():
     }
 
     if session["shanty_game_over"]:
+        if not session.get("shanty_stats_counted", False):
+            session["shanty_stats_counted"] = True
+            try:
+                stats_file = os.path.join(BASE_DIR, "data", "global_stats.json")
+                today_str = datetime.utcfromtimestamp(time.time() + 2 * 3600).strftime("%Y-%m-%d")
+                stats_data = {}
+                if os.path.exists(stats_file):
+                    with open(stats_file, "r", encoding="utf-8") as f:
+                        stats_data = json.load(f)
+                if "shanty" not in stats_data:
+                    stats_data["shanty"] = {"total_completed": 0, "games_today": 0, "last_reset_date": today_str}
+                if stats_data["shanty"].get("last_reset_date") != today_str:
+                    stats_data["shanty"]["games_today"] = 0
+                    stats_data["shanty"]["last_reset_date"] = today_str
+                stats_data["shanty"]["games_today"] = stats_data["shanty"].get("games_today", 0) + 1
+                stats_data["shanty"]["total_completed"] = stats_data["shanty"].get("total_completed", 0) + 1
+                with open(stats_file, "w", encoding="utf-8") as f:
+                    json.dump(stats_data, f, indent=2)
+            except Exception:
+                pass
+
         resp_data["target"] = {
             "name": target_shanty["name"],
             "french_name": target_shanty.get("french_name", target_shanty["name"]),
@@ -358,6 +379,27 @@ def skip_shanty_attempt():
     }
 
     if session["shanty_game_over"]:
+        if not session.get("shanty_stats_counted", False):
+            session["shanty_stats_counted"] = True
+            try:
+                stats_file = os.path.join(BASE_DIR, "data", "global_stats.json")
+                today_str = datetime.utcfromtimestamp(time.time() + 2 * 3600).strftime("%Y-%m-%d")
+                stats_data = {}
+                if os.path.exists(stats_file):
+                    with open(stats_file, "r", encoding="utf-8") as f:
+                        stats_data = json.load(f)
+                if "shanty" not in stats_data:
+                    stats_data["shanty"] = {"total_completed": 0, "games_today": 0, "last_reset_date": today_str}
+                if stats_data["shanty"].get("last_reset_date") != today_str:
+                    stats_data["shanty"]["games_today"] = 0
+                    stats_data["shanty"]["last_reset_date"] = today_str
+                stats_data["shanty"]["games_today"] = stats_data["shanty"].get("games_today", 0) + 1
+                stats_data["shanty"]["total_completed"] = stats_data["shanty"].get("total_completed", 0) + 1
+                with open(stats_file, "w", encoding="utf-8") as f:
+                    json.dump(stats_data, f, indent=2)
+            except Exception:
+                pass
+
         resp_data["target"] = {
             "name": target_shanty["name"],
             "french_name": target_shanty.get("french_name", target_shanty["name"]),

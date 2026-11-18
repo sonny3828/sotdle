@@ -206,7 +206,21 @@ const TRANSLATIONS = {
     yesterday_char_prefix: "Personnage d'hier :",
     yesterday_view_sheet: "Voir la fiche",
     yesterday_hide_sheet: "Masquer la fiche",
-    hero_badge: "DÉFI QUOTIDIEN DISPONIBLE",
+    hero_badge: "DEFIS QUOTIDIENS DISPONIBLES",
+    hero_badge_all_done: "TOUS LES DEFIS DU JOUR SONT TERMINES",
+    hero_desc: "Quatre defis quotidiens directs et accessibles a tous les pirates, sans inscription et sans classement.",
+    card_classic_title: "Classique",
+    card_silhouette_title: "Silhouette",
+    card_sails_title: "Voiles Floutees",
+    card_shanty_title: "Shanty",
+    card_classic_desc: "Devinez le pirate mystere.",
+    card_silhouette_desc: "Devinez le tresor secret.",
+    card_sails_desc: "Identifiez la voile floutee.",
+    card_shanty_desc: "Reconnaissez le chant pirate.",
+    card_btn_play: "Jouer -&gt;",
+    footer_fan_disclaimer: "Sotdle est un projet fan non officiel inspire de Sea of Thieves.",
+    footer_rights_disclaimer: "Rare Ltd. et Microsoft sont proprietaires de l'ensemble des droits sur Sea of Thieves.",
+    btn_settings_title: "Parametres",
     hero_tagline: "Devinez les personnages et trésors de Sea of Thieves chaque jour.",
     hero_btn_play: "Jouer maintenant",
     hero_btn_how: "Comment jouer",
@@ -319,7 +333,7 @@ const TRANSLATIONS = {
     sails_copy_error: "Erreur lors de la copie.",
 
     // Mode Shanty
-    shanty_title: "Devine la Shanty",
+    shanty_title: "Quelle est cette Shanty ?",
     shanty_subtitle: "Écoutez l'extrait musical et devinez la Shanty en 5 tentatives. La durée d'écoute augmente à chaque échec.",
     shanty_unlocked_time: "Durée débloquée",
     shanty_search_placeholder: "Rechercher une Shanty de Sea of Thieves...",
@@ -656,7 +670,21 @@ const TRANSLATIONS = {
     yesterday_char_prefix: "Yesterday's character:",
     yesterday_view_sheet: "View sheet",
     yesterday_hide_sheet: "Hide sheet",
-    hero_badge: "DAILY CHALLENGE AVAILABLE",
+    hero_badge: "DAILY CHALLENGES AVAILABLE",
+    hero_badge_all_done: "ALL DAILY CHALLENGES COMPLETED",
+    hero_desc: "Four daily challenges direct and accessible to all pirates, no registration and no leaderboard.",
+    card_classic_title: "Classic",
+    card_silhouette_title: "Silhouette",
+    card_sails_title: "Blurred Sails",
+    card_shanty_title: "Shanty",
+    card_classic_desc: "Guess the mystery pirate.",
+    card_silhouette_desc: "Guess the secret treasure.",
+    card_sails_desc: "Identify the blurred sail.",
+    card_shanty_desc: "Recognize the pirate shanty.",
+    card_btn_play: "Play -&gt;",
+    footer_fan_disclaimer: "Sotdle is an unofficial fan project inspired by Sea of Thieves.",
+    footer_rights_disclaimer: "Rare Ltd. and Microsoft own all rights to Sea of Thieves.",
+    btn_settings_title: "Settings",
     hero_tagline: "Guess Sea of Thieves characters and treasures every day.",
     hero_btn_play: "Play Now",
     hero_btn_how: "How to Play",
@@ -769,7 +797,7 @@ const TRANSLATIONS = {
     sails_copy_error: "Error copying to clipboard.",
 
     // Shanty Mode
-    shanty_title: "Guess the Shanty",
+    shanty_title: "What is this Shanty?",
     shanty_subtitle: "Listen to the musical clip and guess the Shanty in 5 attempts. Clip duration extends after each failure.",
     shanty_unlocked_time: "Unlocked duration",
     shanty_search_placeholder: "Search for a Sea of Thieves Shanty...",
@@ -991,9 +1019,9 @@ function applyLanguageToDOM() {
   const mnavLangFlag = document.getElementById('mnav-lang-flag');
   const mnavLangText = document.getElementById('mnav-lang-text');
 
-  langFlags.forEach(el => el.textContent = currentLang === 'fr' ? '🇫🇷' : '🇬🇧');
+  langFlags.forEach(el => el.textContent = currentLang.toUpperCase());
   langCodes.forEach(el => el.textContent = currentLang.toUpperCase());
-  if (mnavLangFlag) mnavLangFlag.textContent = currentLang === 'fr' ? '🇫🇷' : '🇬🇧';
+  if (mnavLangFlag) mnavLangFlag.textContent = currentLang.toUpperCase();
   if (mnavLangText) mnavLangText.textContent = currentLang === 'fr' ? 'Passer en Anglais (EN)' : 'Switch to French (FR)';
 
   // 2. Éléments avec data-i18n
@@ -1033,8 +1061,10 @@ function applyLanguageToDOM() {
 function initI18n() {
   applyLanguageToDOM();
 
-  // Attacher les écouteurs sur tous les boutons de changement de langue
+  // Attacher les écouteurs sur tous les boutons de changement de langue (sans doublon)
   document.querySelectorAll('#nav-lang-btn, .btn-lang-toggle, #mnav-lang-btn').forEach(btn => {
+    if (btn.dataset.i18nBound === 'true') return;
+    btn.dataset.i18nBound = 'true';
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       toggleLanguage();

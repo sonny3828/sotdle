@@ -122,11 +122,15 @@ function initGame() {
   [...state.guesses].reverse().forEach(g => renderGuessRow(g, false));
   updateAttemptCounter();
 
-  // Si la partie est déjà terminée, appliquer l'UI
+  if (state.guesses && state.guesses.length > 0 && typeof window.recordGameStarted === 'function') {
+    window.recordGameStarted('classic');
+  }
+
+  // Si la partie est deja terminee, appliquer l'UI
   if (state.gameOver) {
     applyGameOverUI();
-    if (state.won) {
-      recordRealDailyWin();
+    if (typeof window.recordGameFinished === 'function') {
+      window.recordGameFinished('classic', Boolean(state.won));
     }
   }
 }
@@ -141,7 +145,7 @@ function initNavbar() {
   const mobileNav    = document.getElementById('mobile-nav');
 
   window.addEventListener('scroll', () => {
-    navbar.classList.toggle('scrolled', window.scrollY > 10);
+    if (navbar) navbar.classList.toggle('scrolled', window.scrollY > 10);
   }, { passive: true });
 
   if (hamburgerBtn && mobileNav) {
@@ -378,44 +382,20 @@ let dailySolversCount = 0;
  * Synchronisé avec le fuseau Europe (Minuit UTC+2).
  */
 async function refreshDailySolvers() {
-  const key = SOLVERS_CONFIG.getDailyKey();
   const today = getTodayString();
-  let count = null;
-
-  // 1. Tenter la lecture depuis Supabase Cloud en priorité si configuré
-  if (typeof fetchSupabaseDailySolvers === 'function') {
-    try {
-      const sbCount = await fetchSupabaseDailySolvers(today);
-      if (typeof sbCount === 'number') {
-        count = sbCount;
-      }
-    } catch (e) {}
+  let count = 0;
+  if (typeof window.getModeSolversCount === 'function') {
+    count = window.getModeSolversCount('classic');
+  } else {
+    count = parseInt(Storage.get(`sotdle_solvers_classic_${today}`) || '0', 10);
   }
 
-  // 2. Si Supabase n'est pas encore configuré, interroger le serveur CountAPI
-  if (count === null) {
-    try {
-      const res = await fetch(`${SOLVERS_CONFIG.apiBase}/get/${encodeURIComponent(key)}`);
-      if (res.ok) {
-        const data = await res.json();
-        count = typeof data.value === 'number' ? data.value : 0;
-      } else if (res.status === 404) {
-        count = 0;
-      }
-    } catch (e) {
-      console.warn('API distante non joignable, lecture locale/cookies :', e);
-      count = parseInt(Storage.get(key) || '0', 10);
-    }
-  }
-
-  // Si le joueur actuel a déjà gagné aujourd'hui, le compteur ne peut PAS être inférieur à 1
   const wonToday = state.won || Storage.get(`sotdle_won_${today}`) === 'true';
   if (wonToday) {
     count = Math.max(count || 0, 1);
   }
 
   dailySolversCount = count || 0;
-  Storage.set(key, String(dailySolversCount));
   updateSolversUI(dailySolversCount);
 }
 
@@ -437,70 +417,28 @@ function updateWinRankBadge(myRank) {
  * Sauvegarde le rang du joueur (1er, 2ème, 20ème...) pour aujourd'hui.
  */
 async function recordRealDailyWin() {
-  const key = SOLVERS_CONFIG.getDailyKey();
   const today = getTodayString();
-  const wonKey = `sotdle_won_${today}`;
-  const sentKey = `sotdle_server_sent_${today}`;
   const rankKey = `sotdle_solver_rank_${today}`;
 
-  // Enregistrer immédiatement la victoire
-  Storage.set(wonKey, 'true');
+  if (typeof window.recordModeSolverWin === 'function') {
+    dailySolversCount = window.recordModeSolverWin('classic');
+  } else {
+    dailySolversCount = Math.max(dailySolversCount + 1, 1);
+  }
 
   let myRank = parseInt(Storage.get(rankKey) || '0', 10);
   if (!myRank) {
-    dailySolversCount = Math.max(dailySolversCount + 1, 1);
     myRank = dailySolversCount;
     Storage.set(rankKey, String(myRank));
   }
 
-  Storage.set(key, String(dailySolversCount));
   updateSolversUI(dailySolversCount, myRank);
-
-  // Vérifier si la requête au serveur distant a déjà été comptabilisée aujourd'hui
-  if (Storage.get(sentKey) === 'true') {
-    return myRank;
-  }
-  Storage.set(sentKey, 'true');
-
-  // 1. Enregistrer dans Supabase Cloud si configuré
-  if (typeof incrementSupabaseDailySolver === 'function') {
-    try {
-      const sbNew = await incrementSupabaseDailySolver(today);
-      if (typeof sbNew === 'number') {
-        dailySolversCount = Math.max(dailySolversCount, sbNew);
-        Storage.set(key, String(dailySolversCount));
-        myRank = sbNew;
-        Storage.set(rankKey, String(myRank));
-        updateSolversUI(dailySolversCount, myRank);
-        updateWinRankBadge(myRank);
-        return myRank;
-      }
-    } catch (e) {}
-  }
-
-  // 2. Repli automatique sur l'API CountAPI
-  try {
-    const res = await fetch(`${SOLVERS_CONFIG.apiBase}/hit/${encodeURIComponent(key)}`);
-    if (res.ok) {
-      const data = await res.json();
-      if (typeof data.value === 'number') {
-        dailySolversCount = Math.max(dailySolversCount, data.value);
-        Storage.set(key, String(dailySolversCount));
-        myRank = dailySolversCount;
-        Storage.set(rankKey, String(myRank));
-        updateSolversUI(dailySolversCount, myRank);
-        updateWinRankBadge(myRank);
-      }
-    }
-  } catch (e) {
-    console.warn('API distante injoignable, incrément sauvegardé en local/cookies :', e);
-  }
-
+  updateWinRankBadge(myRank);
   return myRank;
 }
 
 function updateSolversUI(count, myRank) {
-  const formatted = count.toLocaleString('fr-FR');
+  const formatted = Number(count || 0).toLocaleString('fr-FR');
   const badgeCount = document.getElementById('solvers-count');
   if (badgeCount) badgeCount.textContent = formatted;
   const modalCount = document.getElementById('modal-solvers-count');
@@ -986,6 +924,10 @@ function submitGuess() {
   // Ajouter à l'état
   state.guesses.push(result);
 
+  if (typeof window.recordGameStarted === 'function') {
+    window.recordGameStarted('classic');
+  }
+
   // Comptabiliser la partie jouée au niveau mondial (une seule fois par partie)
   if (!state.gameCounted && typeof incrementSupabaseGamesPlayed === 'function') {
     state.gameCounted = true;
@@ -1001,6 +943,9 @@ function submitGuess() {
   if (result.isCorrect) {
     state.gameOver = true;
     state.won      = true;
+    if (typeof window.recordGameFinished === 'function') {
+      window.recordGameFinished('classic', true);
+    }
     applyGameOverUI();
     recordRealDailyWin();
     recordPlayerStats(true);

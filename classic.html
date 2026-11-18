@@ -63,51 +63,6 @@
     })();
   </script>
 
-  <!-- ===================== NAVIGATION ===================== -->
-  <header class="navbar scrolled" id="navbar">
-    <div class="navbar-inner">
-      <div class="navbar-brand-group">
-        <a href="index.html" class="logo" id="logo-link">
-          <span class="logo-text">SOTDLE</span>
-        </a>
-      </div>
-
-      <nav class="nav-links" id="nav-links" aria-label="Navigation principale">
-        <a href="index.html" class="nav-link" id="nav-home" data-i18n="nav_home">Accueil</a>
-        <span class="nav-separator" aria-hidden="true">☠</span>
-        <a href="index.html#leaderboard" class="nav-link" id="nav-board" data-i18n="nav_board">Classement</a>
-      </nav>
-
-      <div class="navbar-actions-group">
-        <!-- Bouton Sélecteur de Langue (FR 🇫🇷 / EN 🇬🇧) -->
-        <button class="nav-lang-btn" id="nav-lang-btn" title="Changer de langue / Change language" aria-label="Langue">
-          <span class="lang-flag" id="lang-flag">🇫🇷</span>
-          <span class="lang-code" id="lang-code">FR</span>
-        </button>
-
-        <!-- Badge Profil Pirate / Auth -->
-        <button class="nav-auth-badge" id="nav-auth-badge" title="Mon Profil Pirate & Sauvegarde" aria-label="Mon Profil Pirate">
-          <span class="nav-auth-icon" id="nav-auth-icon">🏴‍☠️</span>
-          <span class="nav-auth-text" id="nav-auth-text" data-i18n="nav_profile">Mon Profil</span>
-        </button>
-
-        <button class="hamburger" id="hamburger-btn" aria-label="Ouvrir le menu" aria-expanded="false">
-          <span></span><span></span><span></span>
-        </button>
-      </div>
-    </div>
-    <div class="mobile-nav" id="mobile-nav" aria-hidden="true">
-      <a href="index.html" class="mobile-nav-link" data-i18n="nav_home">Accueil</a>
-      <a href="index.html#leaderboard" class="mobile-nav-link" data-i18n="nav_board">Classement</a>
-      <button class="mobile-nav-lang-btn" id="mnav-lang-btn">
-        <span id="mnav-lang-flag">🇫🇷</span> <span id="mnav-lang-text">Passer en Anglais (EN)</span>
-      </button>
-      <button class="mobile-nav-link" id="mnav-auth-badge">
-        🏴‍☠️ <span id="mnav-auth-text">Mon Profil Pirate</span>
-      </button>
-    </div>
-  </header>
-
   <!-- ===================== MAIN GAME AREA ===================== -->
   <main class="game-main" id="game-main">
 
@@ -119,6 +74,23 @@
 
     <!-- Game Header -->
     <div class="game-header">
+      <!-- En-tete du site identique a l'accueil -->
+      <header class="site-header-clean game-page-header">
+        <div class="site-header-brand-row">
+          <button type="button" class="site-header-action btn-settings" id="btn-settings-header" aria-label="Paramètres" title="Paramètres" data-i18n-title="btn_settings_title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+          <h1 class="site-title-clean"><a href="index.html" class="site-title-link" title="Retour a l'accueil">SOTDLE</a></h1>
+          <button type="button" class="site-header-action btn-lang-toggle" id="nav-lang-btn" aria-label="Changer de langue" title="Changer de langue" data-i18n-title="lang_toggle_title">
+            <span class="lang-code">FR</span>
+          </button>
+        </div>
+        <span class="site-sub-clean">Sea of Thieves</span>
+      </header>
+
       <!-- Barre de Progression & Navigation des Modes (LoLdle Style) -->
       <div class="modes-progression-bar" id="modes-progression-bar" role="navigation" aria-label="Progression des modes du jour">
         <div class="modes-pills-row">
@@ -143,20 +115,6 @@
             <span class="mode-pill-check" id="mcheck-shanty" style="display: none;" title="Défi complété aujourd'hui">&#10003;</span>
           </a>
         </div>
-
-        <div class="modes-prog-track-wrap" title="Progression des défis du jour">
-          <div class="modes-prog-meta">
-            <span class="modes-prog-label" data-i18n="daily_prog_label">Défis du Jour</span>
-            <span class="modes-prog-fraction" id="modes-prog-fraction">0 / 4</span>
-          </div>
-          <div class="modes-prog-bar-bg">
-            <div class="modes-prog-bar-fill" id="modes-prog-fill" style="width: 0%;"></div>
-          </div>
-        </div>
-
-        <a href="silhouette.html" class="btn-next-mode-prominent" id="btn-next-mode-action" title="Passer au mode suivant">
-          <span class="btn-next-mode-text" id="btn-next-mode-text">Silhouette ➔</span>
-        </a>
       </div>
 
       <h1 class="game-title" data-i18n="classic_title">Quel est ce Pirate ?</h1>
@@ -176,7 +134,7 @@
 
         <div class="meta-pill" id="solvers-badge" title="Pirates ayant résolu le défi aujourd'hui">
           <span class="live-pulse" aria-hidden="true"></span>
-          <span id="solvers-count">--</span> <span data-i18n="solvers_today_char">pirates ont trouvé</span>
+          <span id="solvers-count">0</span> <span data-i18n="solvers_today_char">pirates ont trouvé</span>
         </div>
 
         <button type="button" class="btn-rules-trigger" id="btn-open-rules" aria-haspopup="dialog" aria-expanded="false" title="Comment jouer au Mode Classique">
@@ -361,168 +319,6 @@
     </div>
   </div>
 
-  <!-- ===================== PROFILE / AUTH MODAL ===================== -->
-  <div class="result-overlay" id="profile-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="profile-title">
-    <div class="result-card profile-modal-card" id="profile-modal-card">
-      <button class="result-close-corner" id="profile-corner-close" aria-label="Fermer la fenêtre" title="Fermer">✕</button>
-      
-      <div class="result-header">
-        <div class="result-emoji" aria-hidden="true">🏴‍☠️</div>
-        <h2 class="result-title win" id="profile-title" data-i18n="profile_title">Mon Profil Pirate</h2>
-      </div>
-
-      <div class="result-pirate-card">
-        
-        <!-- ÉTAT 1 : UTILISATEUR CONNECTÉ (DISCORD / GOOGLE) -->
-        <div class="pirate-connected-row" id="profile-connected-row" style="display: none;">
-          <img id="profile-user-avatar" class="connected-user-avatar" src="" alt="Avatar" />
-          <div class="connected-user-info">
-            <div class="connected-user-name" id="profile-user-name"></div>
-            <div class="connected-user-badge" id="profile-user-badge" data-i18n="profile_linked">Compte Lié ✓</div>
-          </div>
-          <button type="button" id="profile-btn-signout" class="btn-signout" title="Se déconnecter" data-i18n="profile_signout">Déconnexion</button>
-        </div>
-
-        <!-- ÉTAT 2 : INVITÉ AVEC SAISIE DU PSEUDO -->
-        <div id="profile-guest-section">
-          <div class="pirate-card-header">
-            <span class="pirate-card-icon">⚓</span>
-            <div class="pirate-card-title-group">
-              <div class="pirate-card-title" data-i18n="profile_name_label">Nom de Pirate (Classement)</div>
-              <div class="pirate-card-sub" id="profile-modal-status" data-i18n="profile_status_default">Ce nom sera affiché publiquement au Panthéon des pirates.</div>
-            </div>
-          </div>
-          <div class="pirate-pseudo-input-row" id="profile-pseudo-row">
-            <input type="text" id="profile-pseudo-input" class="pirate-pseudo-input" placeholder="Ex: Capitaine Flamme..." maxlength="24" autocomplete="off" />
-            <button type="button" id="profile-save-pseudo-btn" class="save-pseudo-btn" data-i18n="profile_btn_save">Valider</button>
-          </div>
-
-          <div class="pirate-auth-optional" id="profile-auth-optional">
-            <div class="auth-optional-divider">
-              <span data-i18n="profile_or_link">OU LIER UN COMPTE (FACULTATIF)</span>
-            </div>
-            <p class="auth-optional-desc" data-i18n="profile_link_desc">Pour sécuriser ton pseudo et synchroniser tes victoires sur tous tes appareils :</p>
-            <div class="auth-oauth-btns">
-              <button type="button" class="btn-oauth btn-oauth-discord" id="profile-oauth-discord">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.893.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
-                </svg>
-                <span>Discord</span>
-              </button>
-              <button type="button" class="btn-oauth btn-oauth-google" id="profile-oauth-google">
-                <svg width="18" height="18" viewBox="0 0 24 24">
-                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-                </svg>
-                <span>Google</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- ONGLETS STATISTIQUES / HISTORIQUE -->
-        <div class="profile-tabs-nav" role="tablist">
-          <button type="button" class="profile-tab-btn active" id="ptab-btn-stats" role="tab" aria-selected="true" data-tab="stats">
-            📊 <span data-i18n="tab_stats">Statistiques</span>
-          </button>
-          <button type="button" class="profile-tab-btn" id="ptab-btn-history" role="tab" aria-selected="false" data-tab="history">
-            📜 <span data-i18n="tab_history">Journal de Bord</span> <span class="profile-tab-count" id="profile-history-count">0</span>
-          </button>
-        </div>
-
-        <!-- CONTENU ONGLET 1 : STATS PAR JEU -->
-        <div class="profile-tab-pane" id="ptab-pane-stats" role="tabpanel">
-          <!-- Total Cumulé Flotte -->
-          <div class="profile-fleet-summary" id="profile-fleet-summary">
-            <div class="fleet-summary-header">
-              <span>⚓</span> <span data-i18n="total_fleet">Total Flotte (Tous Modes)</span>
-            </div>
-            <div class="fleet-summary-grid">
-              <div class="fleet-stat-cell">
-                <span class="fleet-stat-val" id="fleet-stat-played">0</span>
-                <span class="fleet-stat-lbl" data-i18n="hero_stat_played">Parties</span>
-              </div>
-              <div class="fleet-stat-cell">
-                <span class="fleet-stat-val" id="fleet-stat-wins">0</span>
-                <span class="fleet-stat-lbl" data-i18n="lb_wins">Victoires</span>
-              </div>
-              <div class="fleet-stat-cell">
-                <span class="fleet-stat-val" id="fleet-stat-winrate">0%</span>
-                <span class="fleet-stat-lbl" data-i18n="hero_stat_wins">% Victoires</span>
-              </div>
-              <div class="fleet-stat-cell">
-                <span class="fleet-stat-val" id="fleet-stat-streak">0</span>
-                <span class="fleet-stat-lbl" data-i18n="win_stat_max_streak">Record Série</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Mode Classique -->
-          <div class="profile-mode-card" id="profile-classic-card">
-            <div class="profile-mode-header">
-              <img src="images/icons/mode_classic.svg" class="profile-mode-img" alt="" />
-              <span class="mode-title" data-i18n="mode_classic_title">Mode Classique</span>
-            </div>
-            <div class="profile-stats-grid">
-              <div class="profile-stat-box">
-                <span class="profile-stat-val" id="classic-stat-played">0</span>
-                <span class="profile-stat-lbl" data-i18n="hero_stat_played">Parties</span>
-              </div>
-              <div class="profile-stat-box">
-                <span class="profile-stat-val" id="classic-stat-wins">0</span>
-                <span class="profile-stat-lbl" data-i18n="lb_wins">Victoires</span>
-              </div>
-              <div class="profile-stat-box">
-                <span class="profile-stat-val" id="classic-stat-winrate">0%</span>
-                <span class="profile-stat-lbl" data-i18n="hero_stat_wins">% Victoires</span>
-              </div>
-              <div class="profile-stat-box">
-                <span class="profile-stat-val" id="classic-stat-streak">0</span>
-                <span class="profile-stat-lbl"><span data-i18n="hero_stat_streak">Série</span> (Max <span id="classic-stat-maxstreak">0</span>)</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Mode Silhouette -->
-          <div class="profile-mode-card" id="profile-silhouette-card">
-            <div class="profile-mode-header">
-              <img src="images/icons/mode_silhouette.svg" class="profile-mode-img" alt="" />
-              <span class="mode-title" data-i18n="mode_silhouette_title">Mode Silhouette</span>
-            </div>
-            <div class="profile-stats-grid">
-              <div class="profile-stat-box">
-                <span class="profile-stat-val" id="silhouette-stat-played">0</span>
-                <span class="profile-stat-lbl" data-i18n="hero_stat_played">Parties</span>
-              </div>
-              <div class="profile-stat-box">
-                <span class="profile-stat-val" id="silhouette-stat-wins">0</span>
-                <span class="profile-stat-lbl" data-i18n="lb_wins">Victoires</span>
-              </div>
-              <div class="profile-stat-box">
-                <span class="profile-stat-val" id="silhouette-stat-winrate">0%</span>
-                <span class="profile-stat-lbl" data-i18n="hero_stat_wins">% Victoires</span>
-              </div>
-              <div class="profile-stat-box">
-                <span class="profile-stat-val" id="silhouette-stat-streak">0</span>
-                <span class="profile-stat-lbl"><span data-i18n="hero_stat_streak">Série</span> (Max <span id="silhouette-stat-maxstreak">0</span>)</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- CONTENU ONGLET 2 : HISTORIQUE DES PARTIES JOUÉES -->
-        <div class="profile-tab-pane" id="ptab-pane-history" role="tabpanel" style="display: none;">
-          <div class="profile-history-container" id="profile-history-list">
-            <!-- Rempli dynamiquement avec chaque partie jouée -->
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </div>
-
   <!-- ===================== MODAL RÈGLES DU MODE CLASSIQUE ===================== -->
   <div class="result-overlay" id="rules-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="rules-title">
     <div class="result-card rules-modal-card" id="rules-modal-card">
@@ -577,6 +373,7 @@
   <script src="js/i18n.js"></script>
   <script src="js/backend.js"></script>
   <script src="js/characters.js"></script>
+  <script src="js/global_stats.js"></script>
   <script src="js/classic.js"></script>
 </body>
 </html>

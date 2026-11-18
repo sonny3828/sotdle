@@ -39,6 +39,49 @@ DATA_DIR = os.path.join(BASE_DIR, "data")
 BLURRED_DIR = os.path.join(BASE_DIR, "static", "blurred_sails")
 SAILS_JSON_PATH = os.path.join(DATA_DIR, "sails.json")
 TOKENS_JSON_PATH = os.path.join(DATA_DIR, "sail_tokens.json")
+STATS_JSON_PATH = os.path.join(DATA_DIR, "global_stats.json")
+
+def get_current_date_str():
+    utc_now = time.time() + 2 * 3600
+    return datetime.utcfromtimestamp(utc_now).strftime("%Y-%m-%d")
+
+def load_global_stats():
+    today = get_current_date_str()
+    default_stats = {
+        "classic": {"games_played": 0, "games_won": 0, "total_completed": 0, "games_today": 0, "last_reset_date": today},
+        "silhouette": {"games_played": 0, "games_won": 0, "total_completed": 0, "games_today": 0, "last_reset_date": today},
+        "sails": {"games_played": 0, "games_won": 0, "total_completed": 0, "games_today": 0, "last_reset_date": today},
+        "shanty": {"games_played": 0, "games_won": 0, "total_completed": 0, "games_today": 0, "last_reset_date": today}
+    }
+    if os.path.exists(STATS_JSON_PATH):
+        try:
+            with open(STATS_JSON_PATH, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                for m in ["classic", "silhouette", "sails", "shanty"]:
+                    if m not in data:
+                        data[m] = {"games_played": 0, "games_won": 0, "total_completed": 0, "games_today": 0, "last_reset_date": today}
+                    elif data[m].get("last_reset_date") != today:
+                        data[m]["games_played"] = 0
+                        data[m]["games_won"] = 0
+                        data[m]["games_today"] = 0
+                        data[m]["last_reset_date"] = today
+                    else:
+                        data[m]["games_played"] = data[m].get("games_played", data[m].get("games_today", 0))
+                        data[m]["games_won"] = data[m].get("games_won", data[m].get("total_completed", 0))
+                        data[m]["games_today"] = data[m]["games_played"]
+                        data[m]["total_completed"] = data[m]["games_won"]
+                return data
+        except Exception:
+            return default_stats
+    return default_stats
+
+def save_global_stats(stats):
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        with open(STATS_JSON_PATH, "w", encoding="utf-8") as f:
+            json.dump(stats, f, indent=2)
+    except Exception:
+        pass
 
 # Chargement en memoire des voiles et de l'index des jetons de fichiers
 SAILS = []
@@ -303,6 +346,18 @@ def submit_guess():
 
     # Si la partie est finie (victoire ou 5 echecs), on revele les informations completes de la cible
     if session["game_over"]:
+        if not session.get("stats_counted", False):
+            session["stats_counted"] = True
+            try:
+                g_stats = load_global_stats()
+                today_str = get_current_date_str()
+                g_stats["sails"]["games_today"] = g_stats["sails"].get("games_today", 0) + 1
+                g_stats["sails"]["total_completed"] = g_stats["sails"].get("total_completed", 0) + 1
+                g_stats["sails"]["last_reset_date"] = today_str
+                save_global_stats(g_stats)
+            except Exception:
+                pass
+
         response_data["target"] = {
             "name": target_sail["name"],
             "englishName": target_sail.get("englishName", ""),
@@ -371,6 +426,80 @@ def get_sail_image():
     response.headers["Expires"] = "0"
     response.headers["X-Content-Type-Options"] = "nosniff"
     return response
+
+
+# ==============================================================================
+# ROUTES DES STATISTIQUES GLOBALES ANONYMES (SANS AUTHENTIFICATION)
+# ==============================================================================
+
+@app.route("/api/stats", methods=["GET"])
+def get_global_stats():
+    """
+    Renvoie les compteurs globaux anonymes pour chaque mode de jeu.
+    Aucune donnee utilisateur, aucune session, aucun identifiant personnel.
+    """
+    stats = load_global_stats()
+    save_global_stats(stats)
+    return jsonify({
+        "success": True,
+        "stats": stats
+    })
+
+
+@app.route("/api/stats/game-started", methods=["POST"])
+def record_game_started():
+    """
+    Incremente les parties commencees aujourd'hui pour un mode.
+    """
+    data = request.get_json(silent=True) or {}
+    mode = (data.get("mode") or "").strip().lower()
+    valid_modes = ["classic", "silhouette", "sails", "shanty"]
+    if mode not in valid_modes:
+        return jsonify({"success": False, "error": "Mode de jeu invalide."}), 400
+
+    stats = load_global_stats()
+    today = get_current_date_str()
+    stats[mode]["games_played"] = stats[mode].get("games_played", 0) + 1
+    stats[mode]["games_today"] = stats[mode]["games_played"]
+    stats[mode]["last_reset_date"] = today
+    save_global_stats(stats)
+
+    return jsonify({
+        "success": True,
+        "mode": mode,
+        "stats": stats[mode]
+    })
+
+
+@app.route("/api/stats/game-ended", methods=["POST"])
+@app.route("/api/stats/increment", methods=["POST"])
+def increment_global_stats():
+    """
+    Incremente de facon anonyme les compteurs du mode indique.
+    Aucun cookie d'authentification requis, aucun utilisateur identifie.
+    """
+    data = request.get_json(silent=True) or {}
+    mode = (data.get("mode") or "").strip().lower()
+    valid_modes = ["classic", "silhouette", "sails", "shanty"]
+    if mode not in valid_modes:
+        return jsonify({"success": False, "error": "Mode de jeu invalide."}), 400
+
+    is_won = bool(data.get("won", False) or data.get("is_completed", False) or data.get("completed", False))
+
+    stats = load_global_stats()
+    today = get_current_date_str()
+    if is_won:
+        stats[mode]["games_won"] = stats[mode].get("games_won", 0) + 1
+        stats[mode]["total_completed"] = stats[mode]["games_won"]
+
+    stats[mode]["last_reset_date"] = today
+    save_global_stats(stats)
+
+    return jsonify({
+        "success": True,
+        "mode": mode,
+        "stats": stats[mode]
+    })
 
 
 # ==============================================================================
